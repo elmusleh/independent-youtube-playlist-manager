@@ -18,6 +18,8 @@
     "build-firefox": "node packages/build-tools/build-extension.js firefox",
     "build-edge": "node packages/build-tools/build-extension.js edge",
     "sign-firefox": "bash -c 'set -a && source .env && set +a && npx web-ext sign --source-dir=dist/firefox --artifacts-dir=dist/firefox/web-ext-artifacts --channel=unlisted'",
+    "publish:edge": "node packages/build-tools/publish-edge.js",
+    "publish:chrome": "node packages/build-tools/publish-chrome.js",
     "publish:firefox": "node packages/build-tools/publish-firefox.js",
     "pack:chrome": "node packages/build-tools/package-chrome-store.js",
     "pack:firefox": "(cd dist/firefox && zip -r -FS ../independent-youtube-playlist-manager-firefox.zip .)",

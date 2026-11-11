@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `publish-stores` release job plus `publish:edge` / `publish:chrome` scripts (approval-gated via the `store-release` environment; dry-run supported).
 - `docs/TODO_RELEASE_AUTOMATION.md`: checklist for automating store publishing.
 
 ### Changed

@@ -5,6 +5,15 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      stores:
+        description: "Stores to publish to (comma list: edge,chrome,firefox; empty = none)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run (no store calls)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -79,3 +88,50 @@ jobs:
           body_path: release-notes.md
           draft: false
           prerelease: false
+
+  publish-stores:
+    name: Publish to Browser Stores
+    needs: package-extensions
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.stores != ''
+    runs-on: ubuntu-latest
+    # Requires manual approval via the `store-release` environment's required reviewers.
+    environment: store-release
+    env:
+      STORES: ${{ github.event_name == 'push' && 'edge,chrome,firefox' || github.event.inputs.stores }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: independent-youtube-playlist-manager-extensions
+          path: dist
+      - name: Publish to Edge
+        if: contains(env.STORES, 'edge')
+        continue-on-error: true
+        env:
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: node packages/build-tools/publish-edge.js $DRY
+      - name: Publish to Chrome
+        if: contains(env.STORES, 'chrome')
+        continue-on-error: true
+        env:
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: node packages/build-tools/publish-chrome.js $DRY
+      - name: Publish to Firefox
+        if: contains(env.STORES, 'firefox') && env.DRY == ''
+        continue-on-error: true
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          mkdir -p dist/firefox && unzip -q -o dist/independent-youtube-playlist-manager-firefox.zip -d dist/firefox
+          npm ci --ignore-scripts
+          node packages/build-tools/publish-firefox.js
