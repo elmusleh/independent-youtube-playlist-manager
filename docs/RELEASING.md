@@ -118,6 +118,39 @@ without `enforce_admins` while `main` runs with it.
 6. creates the GitHub Release with the **changelog section for that tag** as its body
    and the ZIPs attached.
 
+## Store publishing automation
+
+The `publish-stores` job in `.github/workflows/release.yml` submits the packaged ZIPs to
+Edge, Chrome and Firefox after the release is built. It is gated by the **`store-release`**
+GitHub environment, so nothing is submitted until the reviewer approves the run.
+
+**Already configured** (via the GitHub API on 2026-11-11): environment `store-release`,
+required reviewer `elmusleh`, deployment limited to tags `v*` and branch `next`. To verify
+or change: repo → Settings → Environments → `store-release`.
+
+### Secrets to add
+
+Repo → Settings → Secrets and variables → Actions → **Environment secrets** (select
+`store-release`) → New secret. Never commit these.
+
+| Store   | Secret                               | How to get it                                                                                                                       |
+| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Edge    | `EDGE_PRODUCT_ID`                    | `20f9b17d-73e7-45f8-8692-796867b7ec80`                                                                                              |
+| Edge    | `EDGE_CLIENT_ID`, `EDGE_API_KEY`     | Partner Center → Microsoft Edge → Publish API → _Enable the new experience_ → **Create API credentials**. Keys expire ~72 days.     |
+| Chrome  | `CWS_EXTENSION_ID`                   | `dapjjdcnolpmfcnobilphjfpkmmokgid`                                                                                                  |
+| Chrome  | `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` | Google Cloud Console → enable **Chrome Web Store API** → Credentials → OAuth client ID (Desktop app).                               |
+| Chrome  | `CWS_REFRESH_TOKEN`                  | Authorize the OAuth client once with scope `https://www.googleapis.com/auth/chromewebstore`, exchange the code for a refresh token. |
+| Firefox | `AMO_API_KEY`, `AMO_API_SECRET`      | addons.mozilla.org → Developer Hub → Manage API Keys.                                                                               |
+
+### Using it
+
+1. **Dry run:** Actions → _Extension Release & Packaging_ → Run workflow, `stores=edge,chrome`,
+   `dry_run=true` (default). Approve the `store-release` prompt. No store is contacted.
+2. **Real release:** push a `v*` tag. After packaging, approve the `store-release` prompt;
+   the three stores are submitted independently (one failure does not block the others).
+3. Each store still reviews the submission (hours to days). Track status in each dashboard.
+4. Edge API keys expire: re-create them in Partner Center and update `EDGE_API_KEY`.
+
 ## Beta releases — testing `next` before an official release
 
 `.github/workflows/beta-release.yml` runs on **every push to `next`** (and manual

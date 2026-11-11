@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/RELEASING.md`: store publishing automation guide (environment, secrets, usage). `docs/EDGE_STORE_SUBMISSION.md`, `RELEASE_1.2.0.md`, `RELEASE_NOTES.md` updated: Edge is published.
 - `publish-stores` release job plus `publish:edge` / `publish:chrome` scripts (approval-gated via the `store-release` environment; dry-run supported).
 - `docs/TODO_RELEASE_AUTOMATION.md`: checklist for automating store publishing.
 

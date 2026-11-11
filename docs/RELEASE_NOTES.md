@@ -10,9 +10,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Edge (Chromium) build generated from the Chrome manifest, with `key` and `browser_specific_settings` removed.
 - Edge Add-ons store package via `npm run pack:edge`.
 - Manifest validation now enforces Edge = Chrome minus Chrome/Firefox-only fields.
-- Portal Edge install button, gated by `NEXT_PUBLIC_EDGE_STORE_URL` until the listing is approved.
+- Portal Edge install button, defaulting to the live Edge Add-ons URL (overridable via `NEXT_PUBLIC_EDGE_STORE_URL`).
 - Edge store submission guide and listing metadata.
-- Chrome and Firefox runtime behavior is unchanged; Edge support does not alter the pending 1.1.1 packages.
+- Chrome and Firefox runtime behavior is unchanged; Edge support does not alter the Chrome and Firefox packages. The Edge listing is now live.
 
 ## [1.0.0] - 2026-08-24
 

@@ -18,7 +18,7 @@ Store them as GitHub repo secrets (Settings → Secrets and variables → Action
 - [ ] Edge credentials created and added
 - [ ] Chrome credentials created and added
 - [ ] Firefox keys confirmed/added
-- [ ] Create GitHub environment `store-release` with required reviewer (manual approval gate)
+- [x] Create GitHub environment `store-release` with required reviewer (done; see `docs/RELEASING.md` → Store publishing automation for secret steps)
 
 ## 2. Implement (agent task)
 
