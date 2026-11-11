@@ -28,7 +28,7 @@ Patch release — fixes only, no new features, no breaking changes.
 | ---------------- | ----------------------------------------------- |
 | Chrome Web Store | Pending (v1.1.1 under review)                   |
 | Firefox AMO      | Pending (v1.1.1 unlisted test, v1.2.0.1 listed) |
-| Edge Add-ons     | Pending (v1.1.1 under review)                   |
+| Edge Add-ons     | Live (published 2026-11-11)                     |
 
 ## Verification
 

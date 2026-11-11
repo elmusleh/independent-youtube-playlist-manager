@@ -7,6 +7,7 @@
 **IYPM** is an open-source, local-first **browser extension** for saving and organizing YouTube playlists without signing in. Metadata lookups contact external services; optional Google sign-in and configured cloud sync support account features and cross-device use.
 
 <a href="https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome-141e24.svg?&style=for-the-badge&logo=google-chrome&logoColor=white" /></a>
+<a href="https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno"><img alt="Microsoft Edge Add-ons" src="https://img.shields.io/badge/Edge-141e24.svg?&style=for-the-badge&logo=microsoft-edge&logoColor=white" /></a>
 <a href="https://addons.mozilla.org/en-US/firefox/addon/iypm/"><img alt="Firefox Add-ons" src="https://img.shields.io/badge/Firefox-141e24.svg?&style=for-the-badge&logo=firefox-browser&logoColor=white" /></a>
 <a href="https://github.com/elmusleh/independent-youtube-playlist-manager/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/elmusleh/independent-youtube-playlist-manager?style=for-the-badge&color=141e24&labelColor=141e24" /></a>
 <a href="https://github.com/elmusleh/independent-youtube-playlist-manager/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/elmusleh/independent-youtube-playlist-manager?style=for-the-badge&color=141e24&labelColor=141e24" /></a>
@@ -23,14 +24,14 @@ _Demo GIF coming soon (see issue #117)._
 
 Install IYPM on any browser that supports WebExtensions. Chromium-based browsers all run the same build.
 
-| Browser                           | Status                        | Install                                                                                       |
-| --------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| Google Chrome                     | ✅ Live                       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid) |
-| Mozilla Firefox (desktop)         | ✅ Live                       | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                       |
-| Mozilla Firefox (Android / Fenix) | ✅ Live (unlisted test build) | [AMO unlisted](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                          |
-| Microsoft Edge                    | 🚧 Coming soon                | Link will be added once the Partner Center review finishes                                    |
-| Opera / Brave / Vivaldi / Arc     | ✅ Use the Chrome build       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid) |
-| Apple Safari (macOS / iOS)        | 🔜 Planned                    | Tracking in the roadmap; not yet available                                                    |
+| Browser                           | Status                        | Install                                                                                                                      |
+| --------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Google Chrome                     | ✅ Live                       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
+| Mozilla Firefox (desktop)         | ✅ Live                       | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                                                      |
+| Mozilla Firefox (Android / Fenix) | ✅ Live (unlisted test build) | [AMO unlisted](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                                                         |
+| Microsoft Edge                    | ✅ Live                       | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) |
+| Opera / Brave / Vivaldi / Arc     | ✅ Use the Chrome build       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
+| Apple Safari (macOS / iOS)        | 🔜 Planned                    | Tracking in the roadmap; not yet available                                                                                   |
 
 > **Coming soon** rows are placeholders: when a platform goes live, only the status emoji and the install link need to change — no README restructuring required.
 
@@ -290,6 +291,7 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)
 - [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno)
 - [Web Portal](https://iypm.vercel.app/)
 - [GitHub Repository](https://github.com/elmusleh/independent-youtube-playlist-manager)
 

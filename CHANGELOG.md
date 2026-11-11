@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Microsoft Edge is now live** on the Edge Add-ons store. README badge/table/links and the web portal "Add to Edge" button (now defaulting to the store URL) updated; Edge no longer "coming soon".
+
 ## [1.4.0] - 2026-11-05
 
 ### Added

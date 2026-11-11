@@ -83,8 +83,8 @@ On October 25, 2026, both replacement submissions were accepted for review:
   is uploaded but **not submitted** for certification and **not approved**, and no
   public store URL is available until publication. The earlier uploaded ZIP was
   stale; the rebuilt ZIP is recorded locally and must replace it before submission.
-  See `docs/EDGE_STORE_SUBMISSION.md` for the checklist. Do not claim Edge
-  availability until the listing is approved.
+  See `docs/EDGE_STORE_SUBMISSION.md` for the checklist. **Update 2026-11-11:** Microsoft approved and
+  published the listing: https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno.
 
 Final 1.1.1 verification: 130 unit tests, root check/build/pack, Chromium 90 checks,
 Firefox desktop 90 checks, Firefox Android-UA 90 checks, portal six viewport checks,
