@@ -43,3 +43,55 @@ Workflow built (`publish-stores` job in `release.yml`, `npm run publish:edge|chr
 - [ ] Add the secrets and `store-release` environment (section 1).
 - [ ] Run `workflow_dispatch` with `stores=edge,chrome` and `dry_run=true`, then a real run.
 - [ ] Update `docs/RELEASING.md` / `docs/EDGE_STORE_SUBMISSION.md` after first successful run.
+
+## 5. Secrets setup guide (do this next)
+
+Add all as **environment secrets** at
+<https://github.com/elmusleh/independent-youtube-playlist-manager/settings/environments>
+→ `store-release` → Add environment secret. 9 secrets total.
+
+### Edge (3)
+
+| Secret            | Value / where                                                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `EDGE_PRODUCT_ID` | `20f9b17d-73e7-45f8-8692-796867b7ec80`                                                                                                                 |
+| `EDGE_CLIENT_ID`  | [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge) → extension → Publish API → Enable the new experience → Create API credentials |
+| `EDGE_API_KEY`    | Same page; shown once, copy immediately. Expires ~72 days; recreate then.                                                                              |
+
+### Chrome (4)
+
+| Secret                               | Value / where                                                                                                                                                        |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CWS_EXTENSION_ID`                   | `dapjjdcnolpmfcnobilphjfpkmmokgid`                                                                                                                                   |
+| `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET` | [Google Cloud Console](https://console.cloud.google.com) → project → APIs & Services → enable **Chrome Web Store API** → Credentials → OAuth client ID (Desktop app) |
+| `CWS_REFRESH_TOKEN`                  | Generate once (below)                                                                                                                                                |
+
+Refresh token steps:
+
+1. Configure the OAuth consent screen; add your account as test user and publish to
+   Production (otherwise the token expires after 7 days).
+2. Open in a browser (replace `CLIENT_ID`):
+   `https://accounts.google.com/o/oauth2/auth?response_type=code&scope=https://www.googleapis.com/auth/chromewebstore&redirect_uri=urn:ietf:wg:oauth:2.0:oob&access_type=offline&client_id=CLIENT_ID`
+3. Approve with the Google account that owns the Chrome listing; copy the code.
+4. Exchange it:
+   ```bash
+   curl -s https://oauth2.googleapis.com/token \
+     -d client_id=CLIENT_ID -d client_secret=CLIENT_SECRET \
+     -d code=CODE -d grant_type=authorization_code \
+     -d redirect_uri=urn:ietf:wg:oauth:2.0:oob
+   ```
+5. Copy `refresh_token` from the response.
+
+> The `oob` redirect is being phased out for new OAuth clients. If step 2 errors, use a
+> localhost redirect (`http://localhost`) and copy the `code` from the failed redirect URL.
+
+### Firefox (2)
+
+| Secret                          | Where                                                                                                                                                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AMO_API_KEY`, `AMO_API_SECRET` | [AMO API keys](https://addons.mozilla.org/developers/addon/api/key/) → Generate new credentials (key = "JWT issuer", secret = "JWT secret"); may be in local `.env`. |
+
+### After adding
+
+- [ ] Run the workflow manually: stores=`edge,chrome`, `dry_run=true`; approve the `store-release` prompt.
+- [ ] Then push a `v*` tag for a real release and approve.
