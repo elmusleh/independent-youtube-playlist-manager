@@ -116,9 +116,9 @@
   {#if expanded}
     <div class="backend-detail">
       <p>
-        <strong>Local Storage</strong> changes where the extension keeps its live database (<code
-          >extension_data.json</code
-        >) instead of browser storage. It is <strong>not</strong> cross-device sync by itself.
+        <strong>Local Storage</strong> changes where the extension keeps its live database (<code>
+          extension_data.json
+        </code>) instead of browser storage. It is <strong>not</strong> cross-device sync by itself.
       </p>
       <p>
         <strong>File sync (Syncthing)</strong> is a separate sync backend that writes an encrypted snapshot

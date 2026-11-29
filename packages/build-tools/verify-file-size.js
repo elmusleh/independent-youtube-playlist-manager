@@ -33,13 +33,13 @@ const legacyAllowlist = new Map([
   ["apps/browser-extension/playlist-manager/src/components/PlaylistEditor.svelte", 1930],
   ["apps/browser-extension/playlist-manager/src/services/youtube-api.ts", 1770],
   ["apps/browser-extension/playlist-manager/src/services/storage-service.ts", 1230],
-  ["apps/browser-extension/playlist-manager/src/views/History.svelte", 746],
+  ["apps/browser-extension/playlist-manager/src/views/History.svelte", 748],
   ["apps/browser-extension/playlist-manager/src/views/DeveloperSetup.svelte", 743],
   // Data Manager view: async scan/refresh/retry coordination plus the embedded
   // repair queue. Split the action layer before it grows further.
   ["apps/browser-extension/playlist-manager/src/views/MetadataManager.svelte", 437],
   ["apps/browser-extension/playlist-manager/src/components/ReleaseNotesModal.svelte", 350],
-  ["apps/browser-extension/playlist-manager/src/components/PlaylistVideo.svelte", 648],
+  ["apps/browser-extension/playlist-manager/src/components/PlaylistVideo.svelte", 654],
   ["apps/browser-extension/playlist-manager/src/components/Header.svelte", 488],
   ["apps/browser-extension/playlist-manager/src/components/ProfileDropdown.svelte", 475],
   ["apps/browser-extension/playlist-manager/src/services/video-service.ts", 623],

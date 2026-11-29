@@ -33,8 +33,10 @@
           Format follows <a
             href="https://keepachangelog.com/en/1.0.0/"
             target="_blank"
-            rel="noopener noreferrer">Keep a Changelog</a
-          >. Generated from <code>CHANGELOG.md</code>.
+            rel="noopener noreferrer"
+          >
+            Keep a Changelog
+          </a>. Generated from <code>CHANGELOG.md</code>.
         </p>
 
         {#each releaseNotes as entry (entry.version)}

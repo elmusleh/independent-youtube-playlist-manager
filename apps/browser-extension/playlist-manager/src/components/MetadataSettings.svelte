@@ -53,9 +53,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Auto-fetch metadata</span>
-      <span class="sub-text"
-        >Automatically fetch missing video titles and durations when loading a playlist</span
-      >
+      <span class="sub-text">
+        Automatically fetch missing video titles and durations when loading a playlist
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.autoFetchMetadata ?? false}
@@ -88,9 +88,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Multi-Client Innertube Engine</span>
-      <span class="sub-text"
-        >Fast mobile/web endpoint (MWEB/WEB) — zero quota, complete duration and views</span
-      >
+      <span class="sub-text">
+        Fast mobile/web endpoint (MWEB/WEB) — zero quota, complete duration and views
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.enableInnertubeScraping ?? true}
@@ -104,8 +104,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Embed Page Headless Scraper</span>
-      <span class="sub-text">Direct YouTube embed player response parser — zero quota fallback</span
-      >
+      <span class="sub-text">
+        Direct YouTube embed player response parser — zero quota fallback
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.enableEmbedScraping ?? true}
@@ -119,9 +120,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Official YouTube oEmbed</span>
-      <span class="sub-text"
-        >Fast unauthenticated Google endpoint guaranteeing title and channel</span
-      >
+      <span class="sub-text">
+        Fast unauthenticated Google endpoint guaranteeing title and channel
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.enableOEmbedScraping ?? true}
@@ -135,9 +136,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Piped & Invidious Fallback</span>
-      <span class="sub-text"
-        >Query mirrored public/self-hosted instances if YouTube blocks direct requests</span
-      >
+      <span class="sub-text">
+        Query mirrored public/self-hosted instances if YouTube blocks direct requests
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.enableInvidiousPiped ?? true}

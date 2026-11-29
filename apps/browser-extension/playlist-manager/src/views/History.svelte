@@ -384,8 +384,10 @@
               historySearch.set("");
               currentPage = 1;
             }}
-            secondary>Clear Search</SimpleButton
+            secondary
           >
+            Clear Search
+          </SimpleButton>
         </div>
       {:else}
         <div class="history-container">
@@ -430,9 +432,9 @@
                       <div class="meta">
                         <span class="channel">{item.channel || "Unknown Channel"}</span>
                         <span class="dot">•</span>
-                        <span class="timestamp"
-                          >{new Date(item.lastWatchedAt).toLocaleDateString()}</span
-                        >
+                        <span class="timestamp">
+                          {new Date(item.lastWatchedAt).toLocaleDateString()}
+                        </span>
                       </div>
                       <div class="resume-info">
                         Watched {formatTime(item.timestamp)}

@@ -36,11 +36,11 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <label for="archive-thumbnails">Keep thumbnail images on this device</label>
-      <span class="sub-text"
-        >Save previews as you view playlists, before videos disappear from YouTube. Saved images
+      <span class="sub-text">
+        Save previews as you view playlists, before videos disappear from YouTube. Saved images
         survive metadata refreshes and are included in full backups. Turning this off keeps existing
-        images.</span
-      >
+        images.
+      </span>
     </div>
     <input
       id="archive-thumbnails"
@@ -65,8 +65,10 @@
           await clearArchivedThumbnails();
           window.success("Saved thumbnails deleted");
         },
-      })}>Delete saved thumbnail images</button
+      })}
   >
+    Delete saved thumbnail images
+  </button>
   {#if thumbnailError}<p role="alert">{thumbnailError}</p>{/if}
   <div class="toggle-row">
     <div class="toggle-info">
@@ -164,9 +166,9 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Auto-remove empty playlists</span>
-      <span class="sub-text"
-        >Automatically delete local or synced playlists if all their videos are deleted</span
-      >
+      <span class="sub-text">
+        Automatically delete local or synced playlists if all their videos are deleted
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.autoDeleteEmptyPlaylists ?? false}
@@ -180,10 +182,10 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Auto-save changes</span>
-      <span class="sub-text"
-        >Automatically save playlist edits after a delay. When off, use the Refresh button to save
-        manually.</span
-      >
+      <span class="sub-text">
+        Automatically save playlist edits after a delay. When off, use the Refresh button to save
+        manually.
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.autoSaveEditor ?? false}

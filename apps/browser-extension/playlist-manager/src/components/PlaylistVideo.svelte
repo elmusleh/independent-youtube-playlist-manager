@@ -172,9 +172,9 @@
       {:else if video.isDeleted}
         <span class="status-badge deleted-badge">Deleted</span>
       {:else if video.durationISO || video.duration || video.durationSeconds}
-        <span class="duration-badge"
-          >{formatDuration(video.durationISO || video.duration || video.durationSeconds)}</span
-        >
+        <span class="duration-badge">
+          {formatDuration(video.durationISO || video.duration || video.durationSeconds)}
+        </span>
       {/if}
     </div>
   {/if}
@@ -220,8 +220,10 @@
           onclick={(e) => {
             e.stopPropagation();
             onmove?.(-1);
-          }}>↑</button
+          }}
         >
+          ↑
+        </button>
         <button
           type="button"
           class="move-btn"
@@ -230,8 +232,10 @@
           onclick={(e) => {
             e.stopPropagation();
             onmove?.(1);
-          }}>↓</button
+          }}
         >
+          ↓
+        </button>
       {/if}
       <a
         href={video.url}
@@ -249,12 +253,14 @@
             e.stopPropagation();
             onplayfromhere(video);
           }}
-          title="Play from here"><Fa icon={faPlay} fw /></SimpleButton
+          title="Play from here"
         >
+          <Fa icon={faPlay} fw />
+        </SimpleButton>
       {/if}
-      <SimpleButton onclick={requestDeleteVideo} title="Delete video"
-        ><Fa icon={faTrash} fw /></SimpleButton
-      >
+      <SimpleButton onclick={requestDeleteVideo} title="Delete video">
+        <Fa icon={faTrash} fw />
+      </SimpleButton>
     </div>
   {/if}
 </div>
