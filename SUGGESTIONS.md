@@ -161,11 +161,6 @@ declined, `[accepted]` if queued.
 
 _Added 2026-11-29 after the `chore/realign-next-1.4` cleanup. All: Status ⏳ Unimplemented._
 
-49. Add a release-consistency guard — Priority 75% (High value) [Professionalism]
-    What: a check that fails when `CHANGELOG.md` has a dated version section with no matching `vX.Y.Z` tag on `main`.
-    Why: it would have caught the accidental 1.4.0 release record automatically.
-    How: extend `verify-release-artifacts.js` to run `git tag -l`, fetch tags in CI (`fetch-depth: 0`), and allow only `[Unreleased]` without a tag.
-    Reason deferred: needs CI tag fetching decided; awaiting owner prioritisation.
 50. Bump Playwright by hand across all trees on a schedule — Priority 70% (High value) [Best practices]
     What: a monthly manual PR that moves `playwright` and `@playwright/test` together in root and portal.
     Why: Dependabot now ignores Playwright, so nothing else will keep it current or patched.
@@ -181,13 +176,23 @@ _Added 2026-11-29 after the `chore/realign-next-1.4` cleanup. All: Status ⏳ Un
     Why: removes the "MODULE_TYPELESS_PACKAGE_JSON" warning and the reparse cost on every lock call.
     How: `git mv`, update AGENTS.md / `.ai-sync` references, run the lock commands once.
     Reason deferred: AGENTS.md is owner-approval-gated and references the old name in many places.
-53. Add GitHub issue templates — Priority 35% (Optional) [Professionalism]
-    What: bug-report and feature-request forms under `.github/ISSUE_TEMPLATE/`.
-    Why: they collect browser, version and steps to reproduce up front, and avoid empty issues.
-    How: add `bug.yml` and `feature.yml` issue forms plus `config.yml` linking to Support docs.
-    Reason deferred: awaiting owner prioritisation.
-54. Delete stale local branches after inspection — Priority 30% (Optional) [Professionalism]
+53. Delete stale local branches after inspection — Priority 30% (Optional) [Professionalism]
     What: review `chore/fix-dependabot-vulns`, `feat/v1.4-android-tv-support` and `revert/v1.4.0-release` (one unmerged commit each), then delete them.
     Why: leftover branches confuse later agents about what is current.
     How: `git log next..<branch>`; keep anything unique on `feat/android-tv-companion`; then `git branch -d`/`-D` with owner OK.
     Reason deferred: deletion needs owner confirmation per branch.
+54. Move GitHub Actions off Node 20 — Priority 70% (High value) [Best practices]
+    What: bump `actions/checkout` and `actions/setup-node` from v4 to the current major, and let Dependabot track the `github-actions` ecosystem.
+    Why: every CI run already warns that Node 20 actions are deprecated and forced onto Node 24; when GitHub removes the shim, CI breaks.
+    How: update the `uses:` lines in `.github/workflows/*.yml`, add a `package-ecosystem: github-actions` entry to `.github/dependabot.yml`, run CI.
+    Status: ⏳ Unimplemented. Reason deferred: separate from this PR's scope; awaiting owner prioritisation.
+55. Fail CI on forced peer-dependency overrides in the portal — Priority 55% (Nice to have) [Best practices]
+    What: make the portal install fail when npm has to override a peer range (as TypeScript 7 did in #130).
+    Why: #130 passed every check even though `typescript-eslint` does not support TypeScript 7; a broken toolchain looked green.
+    How: run `npm ci --strict-peer-deps` for `apps/web-portal` in CI (or grep the install log for `ERESOLVE overriding`), then fix any existing conflicts it exposes.
+    Status: ⏳ Unimplemented. Reason deferred: may expose existing peer conflicts that need their own fixes.
+56. Realign the local `next` branch with GitHub — Priority 40% (Nice to have) [Professionalism]
+    What: the local `next` still holds 7 commits that reached `origin/next` under new hashes, so `git pull` refuses to fast-forward.
+    Why: the next agent who runs `git switch next && git pull` hits a "diverging branches" error and may merge duplicates.
+    How: confirm `git log origin/next..next` lists only those 7 docs/release commits, then `git switch next && git reset --hard origin/next`.
+    Status: ⏳ Unimplemented. Reason deferred: rewrites a local branch; needs owner OK.

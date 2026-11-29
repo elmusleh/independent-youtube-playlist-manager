@@ -111,7 +111,7 @@ The **WebExtension Runtime** is the browser's built-in MV3 execution environment
 | Aspect          | Detail                                                                                                                                                              |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Target**      | Smart TV browsers, tablets, phones (any browser), desktop browsers without extension                                                                                |
-| **Tech**        | Next.js 15 (App Router) + Tailwind + shadcn/ui — already exists at `apps/web-portal/`                                                                               |
+| **Tech**        | Next.js 16 (App Router) + Tailwind + shadcn/ui — already exists at `apps/web-portal/`                                                                               |
 | **Route**       | `/tv` (TV-optimized), `/dashboard` (full management)                                                                                                                |
 | **Sync**        | Supabase only (same protocol, client-side crypto)                                                                                                                   |
 | **Playback**    | `vnd.youtube://playlist?list=...` deep-link → opens YouTube app on Android TV / Google TV / Fire TV                                                                 |

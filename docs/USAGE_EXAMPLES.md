@@ -137,7 +137,7 @@ else if (clickedMenuId === NEW_MENU_ID) {
 
 ### Web Portal Development
 
-The web portal is a standard Next.js 15 app:
+The web portal is a standard Next.js 16 app:
 
 ```bash
 # Start development server

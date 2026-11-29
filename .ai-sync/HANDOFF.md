@@ -9,7 +9,7 @@
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `main`                      | `076a8d4` — **v1.3.0**, latest release (tag `v1.3.0`)                                                  |
 | `next`                      | 1.4.0 **in development**, unreleased; versions already read `1.4.0`; betas publish as `1.4.0-beta.N`   |
-| `chore/realign-next-1.4`    | this session's branch → PR into `next` (see below)                                                     |
+| `chore/realign-next-1.4`    | merged into `next` as PR #124 (2026-11-29)                                                             |
 | `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next |
 | Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                             |
 
@@ -39,12 +39,16 @@ is on GitHub yet, and no PR exists. Branch protection on `main` is unchanged (se
 
 ## Next steps
 
-1. Owner pushes both branches (`git push -u origin chore/realign-next-1.4
-feat/android-tv-companion`), opens the PR into `next`, and merges it when CI is green.
-2. Ask Dependabot to recreate #122 and #123 (`@dependabot recreate`) so they run on the
-   new toolchain. Bump Playwright by hand in root + portal together when needed.
-3. Owner picks the remaining 1.4 scope from `PLAN.md`.
-4. Store secrets for `publish-stores` — `docs/TODO_RELEASE_AUTOMATION.md`.
+1. PR for `chore/release-guard-and-templates` (release guard, issue forms, Dependabot
+   TypeScript skip for the portal, Next.js 16 in docs) — review and merge into `next`.
+2. Dependabot is clear: #122, #125–#128, #131 merged; #130 (TypeScript 7 for the portal)
+   closed with `@dependabot ignore this major version`. CodeQL default setup no longer
+   scans Java/Kotlin — re-enable it if the Android branch returns.
+3. Owner: close issue #113; decide `main` protection (see Traps); delete or correct
+   `docs/process/DAILY_ANALYSIS_2026_11_06.md`.
+4. Verify fixes for issues #10, #11, #13, #14 before replying (draft replies for owner OK).
+5. Owner picks the remaining 1.4 scope from `PLAN.md`; store secrets per
+   `docs/TODO_RELEASE_AUTOMATION.md`.
 
 ## Traps
 
@@ -53,8 +57,8 @@ feat/android-tv-companion`), opens the PR into `next`, and merges it when CI is 
   resolution, `enforce_admins` on, 0 required approvals. Requiring 1 approval would block
   the owner too (no self-approval) unless `enforce_admins` is turned off — owner decision.
 - Use npm 11 / Node 24 for lockfiles. `npm run check` fails on lockfile drift.
+- Local `next` holds 7 pre-rebase commits that are already on `origin/next` under new
+  hashes; branch from `origin/next` (or reset local `next` with owner OK).
 - Playwright must match across trees (`verify-tooling-versions.js`).
 - Untracked, not committed: `.agentsroom/` (tool cache) and
   `docs/process/DAILY_ANALYSIS_2026_11_06.md` (owner's; it wrongly calls v1.4 release-ready).
-- Ignored leftovers on disk from the parked apps (`apps/mobile-app/android/` build output,
-  `packages/sync-crypto/node_modules/`) can be deleted by hand.

@@ -9,17 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Release guard in `npm run check`: a PR into `next` fails if it adds a dated `## [X.Y.Z] - date` section to `CHANGELOG.md`; only the release PR into `main` may.
+- GitHub issue forms for bug reports (browser, versions, steps) and feature requests; blank issues are turned off.
 - `docs/RELEASING.md`: store publishing automation guide (environment, secrets, usage). `docs/EDGE_STORE_SUBMISSION.md`, `RELEASE_1.2.0.md`, `RELEASE_NOTES.md` updated: Edge is published.
 - `publish-stores` release job plus `publish:edge` / `publish:chrome` scripts (approval-gated via the `store-release` environment; dry-run supported).
 - `docs/TODO_RELEASE_AUTOMATION.md`: checklist for automating store publishing.
 
 ### Changed
 
+- Dependabot skips TypeScript majors for the web portal (`typescript-eslint` supports TypeScript < 6.1). Docs now name Next.js 16, the version the portal runs.
 - **Microsoft Edge is now live** on the Edge Add-ons store. README badge/table/links and the web portal "Add to Edge" button (now defaulting to the store URL) updated; Edge no longer "coming soon".
 - `docs/USER_GUIDE.md` now opens with store install links for Chrome, Edge and Firefox; the README status block and support docs describe the current release state.
 - CI runs on Node 24 / npm 11, the same toolchain used for local development, so lockfiles written locally (and by Dependabot) install cleanly in CI. The root `package.json` records `packageManager` and `engines`, and `.nvmrc` pins Node 24.
 - Dependabot no longer opens PRs for Tailwind 4, TypeScript 7, `@types/node` newer than the Node runtime, or Playwright (which must move in every tree at once); these are bumped by hand.
-
 - Svelte files reformatted for `prettier-plugin-svelte` 4.2, which puts inline tag text on its own lines (Svelte 5 trims that whitespace, so rendering is unchanged). The size caps for `PlaylistVideo.svelte` and `History.svelte` rise by the 6 and 2 lines the reformat added.
 
 ### Fixed

@@ -1,6 +1,6 @@
 # Web Portal (`web/`)
 
-Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui marketing site for Independent YouTube Playlist Manager.
+Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui marketing site for Independent YouTube Playlist Manager.
 
 ## Commands (from repository root)
 

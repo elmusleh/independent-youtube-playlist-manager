@@ -53,6 +53,9 @@ updates:
       # Tailwind 4 replaces the config format and PostCSS plugin; the Vercel build fails.
       - dependency-name: "tailwindcss"
         update-types: ["version-update:semver-major"]
+      # typescript-eslint (via eslint-config-next) supports TypeScript < 6.1 only (#130).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
       # Type definitions must match the Node runtime (24), not the newest Node release.
       - dependency-name: "@types/node"
         versions: [">=25"]
