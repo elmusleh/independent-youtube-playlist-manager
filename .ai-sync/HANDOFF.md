@@ -32,9 +32,15 @@
 6. Docs: user-guide store table (Chrome/Edge/Firefox), README status block, support and
    platform docs mark the companion apps "on hold", AGENTS.md release rule tightened.
 
+GitHub, same session: closed Dependabot PRs #92, #97–#107, #109, #110, #116, #121
+(parked directories or ignored majors), each with a reason. Pushing was blocked by the
+session's permissions, so neither `chore/realign-next-1.4` nor `feat/android-tv-companion`
+is on GitHub yet, and no PR exists. Branch protection on `main` is unchanged (see Traps).
+
 ## Next steps
 
-1. Owner reviews/merges the realign PR into `next`.
+1. Owner pushes both branches (`git push -u origin chore/realign-next-1.4
+feat/android-tv-companion`), opens the PR into `next`, and merges it when CI is green.
 2. Ask Dependabot to recreate #122 and #123 (`@dependabot recreate`) so they run on the
    new toolchain. Bump Playwright by hand in root + portal together when needed.
 3. Owner picks the remaining 1.4 scope from `PLAN.md`.
@@ -42,8 +48,10 @@
 
 ## Traps
 
-- **Never release without the owner asking for that release.** `main` requires an
-  approving review; agents must not use an admin override.
+- **Never release without the owner asking for that release.** Agents must not use an
+  admin override. `main` protection today: required checks, linear history, conversation
+  resolution, `enforce_admins` on, 0 required approvals. Requiring 1 approval would block
+  the owner too (no self-approval) unless `enforce_admins` is turned off — owner decision.
 - Use npm 11 / Node 24 for lockfiles. `npm run check` fails on lockfile drift.
 - Playwright must match across trees (`verify-tooling-versions.js`).
 - Untracked, not committed: `.agentsroom/` (tool cache) and
