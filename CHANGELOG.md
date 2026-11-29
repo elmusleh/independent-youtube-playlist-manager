@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Beta prereleases are cut on demand (Actions → Beta Release (next) → Run workflow) instead of on every push to `next`, which sent several release e-mails a day. Only the newest 3 betas are kept; official releases are unaffected.
 - Dependabot skips TypeScript majors for the web portal (`typescript-eslint` supports TypeScript < 6.1). Docs now name Next.js 16, the version the portal runs.
 - **Microsoft Edge is now live** on the Edge Add-ons store. README badge/table/links and the web portal "Add to Edge" button (now defaulting to the store URL) updated; Edge no longer "coming soon".
 - `docs/USER_GUIDE.md` now opens with store install links for Chrome, Edge and Firefox; the README status block and support docs describe the current release state.

@@ -615,7 +615,7 @@ All project releases follow [docs/RELEASING.md](docs/RELEASING.md). A release is
 
 - **Released:** `v1.3.0` on `main` (2026-11-05), the GitHub "Latest" release.
 - **In development:** 1.4.0 on `next` (package and manifest versions already read
-  `1.4.0`; beta builds publish as `1.4.0-beta.N` pre-releases). Its `CHANGELOG.md` entries
+  `1.4.0`; beta builds are published on demand as `1.4.0-beta.N` pre-releases). Its `CHANGELOG.md` entries
   stay under `[Unreleased]` until the owner asks for the release.
 - **Stores:** Chrome Web Store, Microsoft Edge Add-ons and Firefox AMO listings are live
   (links in `README.md`). Edge store URL:
