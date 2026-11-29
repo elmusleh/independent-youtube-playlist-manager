@@ -216,7 +216,7 @@ npm run lint:fix
 | ------------------------- | --------------------------------- | ------------------------------------------ |
 | **Extension Shell (MV3)** | Plain JS                          | `apps/browser-extension/`                  |
 | **Extension UI (SPA)**    | Svelte 5 + TypeScript + Rollup    | `apps/browser-extension/playlist-manager/` |
-| **Web Portal**            | Next.js 15 + Tailwind + shadcn/ui | `apps/web-portal/`                         |
+| **Web Portal**            | Next.js 16 + Tailwind + shadcn/ui | `apps/web-portal/`                         |
 | **Build Tools**           | Node.js scripts                   | `packages/build-tools/`                    |
 
 ### Design System

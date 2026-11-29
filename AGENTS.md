@@ -177,16 +177,16 @@ npm run web            # Web portal dev server (localhost:3000).
 
 ### File Map
 
-| Path                                           | Contains                         | Notes                                                                                                                                                                                               |
-| ---------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/browser-extension/background/`           | Service worker entry point       | `index.js` → imports modules: `background.js` (~300 lines), `utils.js`, `context-menus.js`, `history.js`, `sync.js`, `init.js`                                                                      |
-| `apps/browser-extension/content-scripts/`      | Page-injected scripts            | `watch-tracker.js`, `injectors/` (5 small files)                                                                                                                                                    |
-| `apps/browser-extension/popup/`                | Quick-add popup toolbar          | ES modules: `popup.js` (~346 lines entry), `utils.js`, `tabs.js`, `state.js`, `target.js`, `channel.js`, `quick-add.js`                                                                             |
-| `apps/browser-extension/playlist-manager/src/` | Svelte SPA (TypeScript)          | `App.svelte`, `components/` (~38 files), `services/` (17 files), `views/`, `stores/`, `types/`                                                                                                      |
-| `apps/web-portal/`                             | Next.js 15 marketing + dashboard | App Router, Tailwind, shadcn/ui, Playwright e2e                                                                                                                                                     |
-| `packages/build-tools/`                        | Build/CI scripts (Node.js)       | Build + package scripts, and the guards wired into `npm run check`: `verify-file-size.js`, `verify-css-bundle.js`, `verify-vercel-config.js`, `verify-tooling-versions.js`, `gen-release-notes.mjs` |
-| `docs/`                                        | Documentation + screenshots      | Start at `docs/INDEX.md` — it maps every document. `RELEASING.md` is the release runbook.                                                                                                           |
-| Root                                           | Lint, format, test config        | `eslint.config.mjs`, `.prettierrc`, `vitest.config.mjs`, `jsconfig.json`. **No root `vercel.json`** — see `docs/DEPLOYMENT.md`.                                                                     |
+| Path                                           | Contains                    | Notes                                                                                                                                                                                               |
+| ---------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/browser-extension/background/`           | Service worker entry point  | `index.js` → imports modules: `background.js` (~300 lines), `utils.js`, `context-menus.js`, `history.js`, `sync.js`, `init.js`                                                                      |
+| `apps/browser-extension/content-scripts/`      | Page-injected scripts       | `watch-tracker.js`, `injectors/` (5 small files)                                                                                                                                                    |
+| `apps/browser-extension/popup/`                | Quick-add popup toolbar     | ES modules: `popup.js` (~346 lines entry), `utils.js`, `tabs.js`, `state.js`, `target.js`, `channel.js`, `quick-add.js`                                                                             |
+| `apps/browser-extension/playlist-manager/src/` | Svelte SPA (TypeScript)     | `App.svelte`, `components/` (~38 files), `services/` (17 files), `views/`, `stores/`, `types/`                                                                                                      |
+| `apps/web-portal/`                             | Next.js 16 marketing site   | App Router, Tailwind, shadcn/ui, Playwright e2e                                                                                                                                                     |
+| `packages/build-tools/`                        | Build/CI scripts (Node.js)  | Build + package scripts, and the guards wired into `npm run check`: `verify-file-size.js`, `verify-css-bundle.js`, `verify-vercel-config.js`, `verify-tooling-versions.js`, `gen-release-notes.mjs` |
+| `docs/`                                        | Documentation + screenshots | Start at `docs/INDEX.md` — it maps every document. `RELEASING.md` is the release runbook.                                                                                                           |
+| Root                                           | Lint, format, test config   | `eslint.config.mjs`, `.prettierrc`, `vitest.config.mjs`, `jsconfig.json`. **No root `vercel.json`** — see `docs/DEPLOYMENT.md`.                                                                     |
 
 ---
 
@@ -279,7 +279,7 @@ The codebase is split into three layers:
    - Location of all UI views (`App.svelte`, `PlaylistEditor.svelte`, `Saved.svelte`, `Settings.svelte`, `History.svelte`, `Search.svelte`) and data services (`video-service.ts`, `youtube-api.ts`, `storage-service.ts`, `playlist-actions.ts`).
 
 2. **`apps/web-portal/` (Official SaaS Portal & Interactive Dashboard)**
-   - Built with **Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Lucide icons**.
+   - Built with **Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Lucide icons**.
    - High-converting marketing landing page, interactive extension simulator, and authenticated Supabase-ready cross-device dashboard.
    - Run `npm run web` (dev server on `localhost:3000`) or `npm run web:build` (production bundle).
 
