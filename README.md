@@ -17,8 +17,7 @@
 > ⭐ **If IYPM helps you, please star this repo** — it helps others discover it and keeps the project going.
 > Found a bug or have an idea? Open an issue; PRs are welcome.
 
-![IYPM demo](docs/demo.gif)
-_Demo GIF coming soon (see issue #117)._
+_A short demo GIF is coming soon. Want to help? See [issue #117](https://github.com/elmusleh/independent-youtube-playlist-manager/issues/117)._
 
 ## 🌐 Supported browsers
 
