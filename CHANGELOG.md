@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI runs on Node 24 / npm 11, the same toolchain used for local development, so lockfiles written locally (and by Dependabot) install cleanly in CI. The root `package.json` records `packageManager` and `engines`, and `.nvmrc` pins Node 24.
 - Dependabot no longer opens PRs for Tailwind 4, TypeScript 7, `@types/node` newer than the Node runtime, or Playwright (which must move in every tree at once); these are bumped by hand.
 
+- Svelte files reformatted for `prettier-plugin-svelte` 4.2, which puts inline tag text on its own lines (Svelte 5 trims that whitespace, so rendering is unchanged). The size caps for `PlaylistVideo.svelte` and `History.svelte` rise by the 6 and 2 lines the reformat added.
+
 ### Fixed
 
 - The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.

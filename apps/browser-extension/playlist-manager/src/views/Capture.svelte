@@ -165,12 +165,12 @@
           Video IDs are saved even when metadata providers are unavailable. Fetch titles and
           durations to fill thumbnail badges.
         </p>
-        <button type="button" onclick={fetchMetadata} disabled={metadataBusy}
-          >Fetch missing titles and durations</button
-        >
-        {#if metadataBusy}<button type="button" onclick={() => (metadataCancelled = true)}
-            >Stop fetching</button
-          >{/if}
+        <button type="button" onclick={fetchMetadata} disabled={metadataBusy}>
+          Fetch missing titles and durations
+        </button>
+        {#if metadataBusy}<button type="button" onclick={() => (metadataCancelled = true)}>
+            Stop fetching
+          </button>{/if}
         {#if metadataProgress}<p role="status">
             Metadata processed: {metadataProgress} / {job.ids.length}
           </p>{/if}
@@ -180,8 +180,10 @@
           ? "#/playlist-builder"
           : result.id
             ? `#/playlist?id=${encodeURIComponent(result.id)}`
-            : "#/saved"}>Open playlist</a
+            : "#/saved"}
       >
+        Open playlist
+      </a>
     {:else if job}
       <p>
         {job.ids.length.toLocaleString()} unique video(s). Tabs stay open unless you enabled closing in
@@ -206,12 +208,13 @@
         {#if builderAllowed}<option value="builder">Playlist Builder</option>{/if}
         {#if selected && !matches.slice(0, 100).some((p) => p.id === selected.id)}<option
             value={selected.id}
-            >{selected.title} ({selected.id.startsWith("local-") ? "Local" : "YouTube"})</option
-          >{/if}
-        {#each matches.slice(0, 100) as playlist (playlist.id)}
-          <option value={playlist.id}
-            >{playlist.title} ({playlist.id.startsWith("local-") ? "Local" : "YouTube"})</option
           >
+            {selected.title} ({selected.id.startsWith("local-") ? "Local" : "YouTube"})
+          </option>{/if}
+        {#each matches.slice(0, 100) as playlist (playlist.id)}
+          <option value={playlist.id}>
+            {playlist.title} ({playlist.id.startsWith("local-") ? "Local" : "YouTube"})
+          </option>
         {/each}
       </select>
       {#if matches.length > 100}<p>Showing the first 100 matches. Refine your search.</p>{/if}
@@ -224,9 +227,9 @@
           disabled={busy}
         />{/if}
       {#if job.operation === "import" && !job.destinationId}
-        <button type="button" onclick={scan} disabled={busy}
-          >{job.canScroll ? "Scan channel (load more videos)" : "Scan page again"}</button
-        >
+        <button type="button" onclick={scan} disabled={busy}>
+          {job.canScroll ? "Scan channel (load more videos)" : "Scan page again"}
+        </button>
         <label for="capture-quantity">Number of videos (0 = all)</label>
         <input
           id="capture-quantity"
@@ -238,11 +241,11 @@
           disabled={busy}
         />
         <label for="capture-order">Order</label>
-        <select id="capture-order" bind:value={order} disabled={busy}
-          ><option value="newest">Page order</option><option value="oldest"
-            >Reverse page order</option
-          ></select
-        >
+        <select id="capture-order" bind:value={order} disabled={busy}>
+          <option value="newest">Page order</option><option value="oldest">
+            Reverse page order
+          </option>
+        </select>
       {/if}
       {#if remote && job.operation !== "destination"}
         <p>
@@ -261,15 +264,15 @@
     {#snippet footer()}
       <div class="modal-footer capture-footer">
         <button type="button" onclick={cancel}>Cancel</button>
-        {#if !result}<button type="button" onclick={submit} disabled={busy || !job || !destination}
-            >{job?.operation === "destination"
+        {#if !result}<button type="button" onclick={submit} disabled={busy || !job || !destination}>
+            {job?.operation === "destination"
               ? "Use destination"
               : remote
                 ? "Sync"
                 : error
                   ? "Retry save"
-                  : "Save locally"}</button
-          >{/if}
+                  : "Save locally"}
+          </button>{/if}
       </div>
     {/snippet}
   </Modal>

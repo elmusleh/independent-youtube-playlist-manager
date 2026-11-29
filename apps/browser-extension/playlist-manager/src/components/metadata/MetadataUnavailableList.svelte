@@ -91,8 +91,9 @@
           {item.videoId} · {reason(item)} · Checked {checkedLabel(item)} · Origin:
           {#if originEntries(item.videoId).length}
             {#each originEntries(item.videoId) as origin, index (origin.id)}
-              <a href={`#/playlist?id=${encodeURIComponent(origin.id)}`}>{origin.title}</a
-              >{#if index < originEntries(item.videoId).length - 1},
+              <a href={`#/playlist?id=${encodeURIComponent(origin.id)}`}>
+                {origin.title}
+              </a>{#if index < originEntries(item.videoId).length - 1},
               {/if}
             {/each}
             {#if extraOriginCount(item.videoId) > 0}

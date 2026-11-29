@@ -80,9 +80,9 @@
   <h3><Fa icon={faMousePointer} /> Context Menu</h3>
   <div class="toggle-row">
     <div class="toggle-info">
-      <span>Enable page context menu</span><span class="sub-text"
-        >Desktop browsers only. Android uses the popup.</span
-      >
+      <span>Enable page context menu</span><span class="sub-text">
+        Desktop browsers only. Android uses the popup.
+      </span>
     </div>
     <ToggleSwitch
       checked={!settings?.disableContextMenu}

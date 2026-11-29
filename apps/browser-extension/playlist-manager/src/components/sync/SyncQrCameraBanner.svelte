@@ -27,9 +27,9 @@
       <Fa icon={isPermissionDenied ? faShieldHalved : faCircleExclamation} />
     </div>
     <div class="header-text">
-      <strong
-        >{isPermissionDenied ? "Camera permission blocked or denied" : "Camera unavailable"}</strong
-      >
+      <strong>
+        {isPermissionDenied ? "Camera permission blocked or denied" : "Camera unavailable"}
+      </strong>
       <p class="error-msg">{errorMessage}</p>
     </div>
   </div>

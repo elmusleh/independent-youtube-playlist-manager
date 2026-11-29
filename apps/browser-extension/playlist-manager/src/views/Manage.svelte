@@ -1094,9 +1094,9 @@
     {#snippet footer()}
       <div class="dialog-actions">
         {#if prog.done}
-          <SimpleButton primary onclick={() => (prog = { ...prog, active: false })}
-            >Done</SimpleButton
-          >
+          <SimpleButton primary onclick={() => (prog = { ...prog, active: false })}>
+            Done
+          </SimpleButton>
         {/if}
       </div>
     {/snippet}
@@ -1122,11 +1122,11 @@
           <option value={p.id}>{p.title} {p.isLocal ? "(Offline)" : "(YouTube)"}</option>
         {/each}
         {#if favMergeTarget}
-          <option value={favMergeTarget.id}
-            >⭐ {favMergeTarget.title} (Favorite {favMergeTarget.isLocal
+          <option value={favMergeTarget.id}>
+            ⭐ {favMergeTarget.title} (Favorite {favMergeTarget.isLocal
               ? "· Offline"
-              : "· YouTube"})</option
-          >
+              : "· YouTube"})
+          </option>
         {/if}
       </select>
     </div>
@@ -1267,9 +1267,9 @@
         >
           {#snippet rightActions()}
             <SimpleButton onclick={exportAll} secondary disabled={allPlaylists.length === 0}>
-              <Fa icon={faFileExport} fw /><span
-                >{selectedIds.size > 0 ? "Export Selected" : "Export All"}</span
-              >
+              <Fa icon={faFileExport} fw /><span>
+                {selectedIds.size > 0 ? "Export Selected" : "Export All"}
+              </span>
             </SimpleButton>
 
             <SimpleButton onclick={importPlaylists} secondary>
@@ -1335,11 +1335,11 @@
                     disabled={!isFavMergeTypeCompatible}
                     title={favMergeTitle}
                   >
-                    <Fa icon={faStar} fw /><span
-                      >{favMergeTarget
+                    <Fa icon={faStar} fw /><span>
+                      {favMergeTarget
                         ? `Merge into "${favMergeTarget.title.length > 20 ? favMergeTarget.title.slice(0, 18) + "…" : favMergeTarget.title}"`
-                        : "Merge into Favorite"}</span
-                    >
+                        : "Merge into Favorite"}
+                    </span>
                   </SimpleButton>
                 {/if}
                 <SimpleButton onclick={requestDelete} danger>

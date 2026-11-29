@@ -158,9 +158,9 @@
     <div class="toggle-row">
       <div class="toggle-info">
         <span>Auto-Delete when finished</span>
-        <span class="sub-text"
-          >Remove the video from the local playlist once you finish watching it.</span
-        >
+        <span class="sub-text">
+          Remove the video from the local playlist once you finish watching it.
+        </span>
       </div>
       <ToggleSwitch
         checked={settings?.ruleAutoDelete ?? false}
@@ -235,10 +235,10 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Track During Playback</span>
-      <span class="sub-text"
-        >Periodically save position while playing — required for reliable resume on mobile
-        (m.youtube.com). Recommended to leave on.</span
-      >
+      <span class="sub-text">
+        Periodically save position while playing — required for reliable resume on mobile
+        (m.youtube.com). Recommended to leave on.
+      </span>
     </div>
     <ToggleSwitch
       checked={settings?.ruleTrackDuringPlayback ?? false}
