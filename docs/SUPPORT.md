@@ -27,14 +27,14 @@ See [`SYNC_COMPATIBILITY.md`](SYNC_COMPATIBILITY.md) for the full compatibility 
 | Firefox Desktop         | ✅        | Supabase + File (partial) | Full capture     |
 | Firefox Android (Fenix) | ✅        | Supabase only             | No context menus |
 
-### Coming Soon (Client-Only)
+### Planned — on hold (Client-Only)
 
-| Platform       | Target                            | Sync            | Playback                   | Status             |
-| -------------- | --------------------------------- | --------------- | -------------------------- | ------------------ |
-| Web Portal     | TV browsers, tablets, any browser | Supabase        | Deep-link → YouTube app    | Design complete    |
-| Native Android | Phone, tablet, **Android TV**     | Supabase        | Deep-link → YouTube app    | Architecture ready |
-| iOS / iPadOS   | iPhone, iPad                      | Supabase        | `youtube://` → YouTube app | Free with Android  |
-| Tauri Desktop  | Windows, macOS, Linux             | Supabase + File | System browser             | Low priority       |
+| Platform       | Target                            | Sync            | Playback                   | Status       |
+| -------------- | --------------------------------- | --------------- | -------------------------- | ------------ |
+| Web Portal     | TV browsers, tablets, any browser | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| Native Android | Phone, tablet, **Android TV**     | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| iOS / iPadOS   | iPhone, iPad                      | Supabase        | `youtube://` → YouTube app | ⏸ On hold    |
+| Tauri Desktop  | Windows, macOS, Linux             | Supabase + File | System browser             | Low priority |
 
 **Client-only =** View/play synced playlists only. No YouTube page capture, no context menus, no auto-fetch.
 
@@ -75,12 +75,12 @@ Context menus are desktop-only. On Android/Fenix they are skipped by design.
 
 ### Will there be a TV app / Android TV app / iOS app?
 
-**Yes — they're planned as "client-only" companion apps.** See [`PLATFORM_SUPPORT.md`](PLATFORM_SUPPORT.md) for the full roadmap.
+**They're planned as "client-only" companion apps, but the work is currently on hold** and not part of the next release. See [`PLATFORM_SUPPORT.md`](PLATFORM_SUPPORT.md) for the full roadmap.
 
 **Short version:**
 
-- **Web Portal (TV browsers):** Opens `iypm.vercel.app` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **Design complete.**
-- **Native Android TV app:** Capacitor wrapper around our Svelte UI → Play Store → same pairing → deep-links to YouTube app. **Architecture ready.**
+- **Web Portal (TV browsers):** Opens `iypm.vercel.app` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **On hold.**
+- **Native Android TV app:** Capacitor wrapper around our Svelte UI → Play Store → same pairing → deep-links to YouTube app. **On hold.**
 - **iOS/iPadOS:** Same Capacitor build → App Store.
 - **All are client-only:** They show your synced playlists and play them. They **cannot** capture from YouTube pages (no right-click menus, no auto-fetch). You manage playlists on desktop.
 

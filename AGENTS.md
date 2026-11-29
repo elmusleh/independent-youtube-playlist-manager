@@ -557,7 +557,12 @@ holds work that was never merged — investigate it, do not force.
 ### Agents MUST NOT
 
 - push directly to `next` (except the post-release sync merge) or to `main`, ever
-- merge a release PR (`next` → `main`) unless the owner has asked for that release
+- open, merge or tag a release (`next` → `main`, `sync-version --set`, `vX.Y.Z` tags, a
+  dated `CHANGELOG.md` section) unless the owner asked for **that specific release** in
+  the current conversation. "Keep improving", queued work or a passing CI is never a
+  release instruction. (On 2026-11-05 an agent released 1.4.0 from a "keep improving"
+  queue; it had to be rolled back.) `main` requires an approving review, so any merge
+  there needs an admin override — which the rule below already forbids.
 - delete branches, rewrite reviewed history, or amend pushed commits that carry review
   comments
 - use an admin override to bypass a failing check — fix the branch instead
@@ -606,18 +611,23 @@ resolve the thread.
 
 All project releases follow [docs/RELEASING.md](docs/RELEASING.md). A release is a PR from `next` to `main`, squash-merged, then tagged `vX.Y.Z` from `main`, after which `main` is merged back into `next` to keep the merge-base current.
 
-### Current Release & Testing State:
+### Current Release & Testing State (reviewed 2026-11-29):
 
-- **Chrome Web Store**: Version 1.1.1 pending review.
-- **Microsoft Edge Add-ons**: 1.2.1 package builds and validates locally. A Partner Center draft exists (Store ID `0RDCKFZCVDRK`, Product ID `20f9b17d-73e7-45f8-8692-796867b7ec80`) holding the older 1.1.1 package; it was never submitted for certification. Upload the 1.2.1 ZIP and submit — see `docs/EDGE_STORE_SUBMISSION.md`.
-- **Firefox AMO (Listed)**: Version 1.1.1 (ID 6620554) pending review.
-- **Firefox Unlisted Test Release**:
-  - Version `1.2.0.1` (AMO ID `6620940`) signed under unlisted channel for external tester distribution.
-  - Local artifact: `dist/firefox/web-ext-artifacts/independent_youtube_playlist_manager-1.2.0.1.xpi`.
-  - Testing via link or `about:debugging#/runtime/this-firefox`.
+- **Released:** `v1.3.0` on `main` (2026-11-05), the GitHub "Latest" release.
+- **In development:** 1.4.0 on `next` (package and manifest versions already read
+  `1.4.0`; beta builds publish as `1.4.0-beta.N` pre-releases). Its `CHANGELOG.md` entries
+  stay under `[Unreleased]` until the owner asks for the release.
+- **Stores:** Chrome Web Store, Microsoft Edge Add-ons and Firefox AMO listings are live
+  (links in `README.md`). Edge store URL:
+  `https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno`.
+  Check each dashboard for the version it serves; do not record store versions here
+  from memory.
+- **On hold:** the Android phone/TV companion (Capacitor app, `apps/smart-tv`,
+  `packages/sync-crypto`, portal `/tv` + `/dashboard` + `/api/pair`) lives only on the
+  `feat/android-tv-companion` branch. Do not re-add it to `next` without the owner.
 - **Publication Policy**:
   - The AI agent will maintain and prepare all local packages, builds, and metadata.
-  - **Do NOT publish to any public channel (including `https://iypm.vercel.app/`) until explicit user confirmation is given.** Opening the release PR is always allowed; merging it into `main` happens only when the owner asks for that release.
+  - **Do NOT publish to any public channel (including `https://iypm.vercel.app/`) until explicit user confirmation is given.** Release PRs are opened and merged only when the owner asks for that release.
 
 ## Releases
 
@@ -631,3 +641,15 @@ the GitHub Release with the changelog section as its body.
 ## Post-Implementation Suggestions
 
 After each implementation, give the user up to 9 NEW potential improvements or next-step suggestions for this project, each with a priority percentage (how critical it is) and a plain-English what/why/how so a non-expert can judge them. Must not repeat already-done/suggested items; mention each for reference. See `~/dev/AGENTS.md` § Post-Implementation Suggestions.
+
+## On Start
+
+1. Read `GUIDELINES.md` and `PREFERENCES.md` (when present in the project) to align on standards, coding conventions, and preferences.
+
+## Guidelines & Preferences
+
+- Maintain `GUIDELINES.md` and `PREFERENCES.md`: Keep them updated whenever new standards, guidelines, conventions, or user preferences are introduced or modified in the project.
+
+## Agent Documentation Rules
+
+When creating, finding, or updating Markdown docs for this project, follow `~/AGENTS.md` § Agent Documentation Rules: keep this file short, put topic detail in its own file with a `read_when` trigger, keep one owner per fact, search before creating a new file, and fix or delete stale docs.

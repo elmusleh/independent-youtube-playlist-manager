@@ -4,27 +4,39 @@ This guide describes how to install and configure the extension for Chrome, Micr
 
 ## 1. Browser Installation
 
+### Install from your browser's store (recommended)
+
+| Browser                                   | Store listing                                                                                                                |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Google Chrome (and Opera, Brave, Vivaldi) | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
+| Microsoft Edge                            | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) |
+| Mozilla Firefox (desktop and Android)     | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                                                      |
+
+Store installs update automatically. The rest of this section is for developers loading a local build.
+
+### Load a local developer build
+
 Before loading the extension in any browser, build the project output first from the root directory:
 
 ```bash
 npm run build
 ```
 
-### Google Chrome
+#### Google Chrome
 
 1. Open Chrome and navigate to `chrome://extensions/`.
 2. Enable **Developer mode** (toggle in the top right).
 3. Click **Load unpacked** and select the `dist/chrome/` folder of this project.
 4. Copy the **Extension ID** displayed on the extension's card (e.g., `lppdplclfhchgkgckfmkopomahlpfjok`).
 
-### Microsoft Edge
+#### Microsoft Edge
 
 1. Open Edge and navigate to `edge://extensions/`.
 2. Enable **Developer mode** (toggle in the left sidebar).
 3. Click **Load unpacked** and select the `dist/edge/` folder of this project.
 4. Edge assigns an extension ID to the unpacked build. It differs from Chrome's ID; use the ID shown on the Edge card for Edge-specific OAuth redirects.
 
-### Mozilla Firefox
+#### Mozilla Firefox
 
 1. Open Firefox and navigate to `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...**.

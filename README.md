@@ -37,16 +37,18 @@ Install IYPM on any browser that supports WebExtensions. Chromium-based browsers
 
 ---
 
-## 📱 Platform Roadmap (Coming Soon)
+## 📱 Platform Roadmap (On hold)
 
+> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the upcoming 1.4 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
+>
 > **Client-only platforms:** These are companion apps that **consume your synced playlists** but **cannot capture from YouTube pages** (no right-click menus, no auto-fetch, no history tracking). You create/manage playlists on desktop, then watch them on these platforms.
 
-| Platform                      | Target                                                        | Sync            | Playback                   | Status                  |
-| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ----------------------- |
-| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | **Design complete**     |
-| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | **Architecture ready**  |
-| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | Free with Android build |
-| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority            |
+| Platform                      | Target                                                        | Sync            | Playback                   | Status       |
+| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ------------ |
+| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | ⏸ On hold    |
+| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority |
 
 **How pairing works (no typing on TV remote!):**
 
@@ -263,15 +265,13 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 ## 📊 Current Status
 
 > Live state (branches, SHAs, pending work) is in [`.ai-sync/HANDOFF.md`](.ai-sync/HANDOFF.md).
-> The block below records store submission status as of the 1.2.0 release cycle.
+> Last reviewed 2026-11-29.
 
-- **Version**: 1.2.0 on `main` (tagged `v1.2.0`); 1.2.1 prep on `next`
-- **Chrome**: 1.1.1 in review (auto-publish on approval); 1.2.0 package ready
-- **Microsoft Edge**: 1.2.0 submitted for certification (Product ID `20f9b17d-73e7-45f8-8692-796867b7ec80`); listing will appear at `https://microsoftedge.microsoft.com/addons/detail/<slug>/20f9b17d-73e7-45f8-8692-796867b7ec80` after approval. **Install button on the web portal auto-appears once `NEXT_PUBLIC_EDGE_STORE_URL` is set in Vercel.**
-- **Firefox Listed**: 1.1.1 (ID 6620554) in review; 1.2.0 package ready
-- **Firefox Unlisted Test**: v1.2.0.1 (ID 6620940)
-- **All checks pass**: 658 tests, zero Svelte errors, clean builds, E2E route checks
-- **Enforced on `main`**: quality, extension diagnostics and E2E must pass before merge
+- **Latest release**: [v1.3.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.3.0) on `main` (2026-11-05)
+- **In development**: 1.4.0 on `next` — not released yet; pre-release builds are published as `1.4.0-beta.N` on GitHub Releases
+- **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); each listing shows the version it currently serves
+- **Android / TV companion apps**: on hold — prototype kept on the `feat/android-tv-companion` branch
+- **Enforced on `next`**: quality, extension diagnostics and E2E must pass before merge
 - **Cutting a release**: see [docs/RELEASING.md](docs/RELEASING.md)
 
 ---
