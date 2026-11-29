@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- README no longer shows a broken demo image: the `docs/demo.gif` link is removed until the GIF exists (issue #117).
 - The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.
 
 ### Removed
