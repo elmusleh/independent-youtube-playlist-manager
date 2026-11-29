@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI runs on Node 24 / npm 11, the same toolchain used for local development, so lockfiles written locally (and by Dependabot) install cleanly in CI. The root `package.json` records `packageManager` and `engines`, and `.nvmrc` pins Node 24.
 - Dependabot no longer opens PRs for Tailwind 4, TypeScript 7, `@types/node` newer than the Node runtime, or Playwright (which must move in every tree at once); these are bumped by hand.
 
+### Fixed
+
+- The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.
+
 ### Removed
 
 - The Android phone/TV companion prototype is on hold and no longer lives on `next`: `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, the web portal `/tv`, `/dashboard` and `/api/pair` routes, and their E2E tests and CI steps. It was never released; the code is preserved on the `feat/android-tv-companion` branch. 1.4.0 is in development and not yet released.
