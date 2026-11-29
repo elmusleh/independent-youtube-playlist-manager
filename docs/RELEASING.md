@@ -153,12 +153,22 @@ Repo → Settings → Secrets and variables → Actions → **Environment secret
 
 ## Beta releases — testing `next` before an official release
 
-`.github/workflows/beta-release.yml` runs on **every push to `next`** (and manual
-`workflow_dispatch`) and is fully independent of the official release flow above. It
-builds the extension and cuts a public **GitHub Prerelease** so builds can be tested
-before they ship.
+`.github/workflows/beta-release.yml` runs **on demand only** and is fully independent of
+the official release flow above. It builds `next` and cuts a public **GitHub
+Prerelease** so builds can be tested before they ship. Start it from the Actions tab
+(**Beta Release (next) → Run workflow**, branch `next`) or with:
 
-- **Version, derived and never committed.** The beta tag is `vX.Y.Z-beta.N`, where
+```bash
+gh workflow run beta-release.yml --ref next
+```
+
+It used to run on every push to `next`, which produced several betas (and release
+e-mails) a day; PR checks in `ci.yml` still run on every push. Runs started from any
+branch other than `next` are skipped, two requests close together run one after the
+other, and only the **newest 3 beta prereleases** are kept (older beta releases and
+their tags are deleted; official `v*` releases are never touched).
+
+- **Version, derived and never committed.** The beta tag is `X.Y.Z-beta.N`, where
   `X.Y.Z` is the canonical version in `manifest.chrome.json` and `N` is the number of
   commits since the last **official** `v*` tag (beta tags are excluded so `N` keeps
   growing across successive betas instead of resetting). Inside the throwaway CI checkout only, the version is

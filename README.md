@@ -268,7 +268,7 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 > Last reviewed 2026-11-29.
 
 - **Latest release**: [v1.3.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.3.0) on `main` (2026-11-05)
-- **In development**: 1.4.0 on `next` — not released yet; pre-release builds are published as `1.4.0-beta.N` on GitHub Releases
+- **In development**: 1.4.0 on `next` — not released yet; pre-release builds are published on request as `1.4.0-beta.N` on GitHub Releases
 - **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); each listing shows the version it currently serves
 - **Android / TV companion apps**: on hold — prototype kept on the `feat/android-tv-companion` branch
 - **Enforced on `next`**: quality, extension diagnostics and E2E must pass before merge
