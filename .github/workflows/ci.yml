@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: "npm"
           cache-dependency-path: |
             package-lock.json
@@ -35,9 +35,6 @@ jobs:
 
       - name: Install Playlist Editor Dependencies
         run: cd apps/browser-extension/playlist-manager && npm ci
-
-      - name: Install Mobile App Dependencies
-        run: cd apps/mobile-app && npm ci
 
       - name: Verify Root ESLint
         run: |
@@ -120,17 +117,11 @@ jobs:
           node packages/build-tools/orchestration/evidence-preflight.js
           node packages/build-tools/orchestration/demo-parallel.js
 
-      - name: Audit Root & Workspace Dependencies
-        run: npm audit --workspaces --audit-level=high
-        continue-on-error: true
+      - name: Audit Root Dependencies
+        run: npm audit --audit-level=high
 
       - name: Audit Extension Dependencies
         run: cd apps/browser-extension/playlist-manager && npm audit --audit-level=high
-        continue-on-error: true
-
-      - name: Audit Mobile App Dependencies
-        run: cd apps/mobile-app && npm audit --audit-level=high
-        continue-on-error: true
 
   build-inventory:
     name: Build & Bundle Inventory
@@ -142,7 +133,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: "npm"
           cache-dependency-path: |
             package-lock.json
@@ -153,9 +144,6 @@ jobs:
 
       - name: Install Playlist Editor Dependencies
         run: cd apps/browser-extension/playlist-manager && npm ci
-
-      - name: Install Mobile App Dependencies
-        run: cd apps/mobile-app && npm ci
 
       - name: Verify Root Prettier Plugin
         run: |
@@ -203,7 +191,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: "npm"
           cache-dependency-path: |
             apps/web-portal/package-lock.json
@@ -303,7 +291,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: "npm"
           cache-dependency-path: |
             package-lock.json
