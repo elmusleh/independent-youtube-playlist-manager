@@ -1,54 +1,21 @@
-## v1.4 Android TV & Native Android Support — PLANNING PHASE (2026-11-05)
+## 1.4.0 — in development on `next` (reviewed 2026-11-29)
 
-> **Branch:** `feat/v1.4-android-tv-support` (off `next` @ 1807a0f)
-> **Target Release:** 1.4.0
-> **Plan:** `.ai-sync/PLAN.md` (prepended with full v1.4 plan)
+1.4.0 is the upcoming release. It ships only when the owner asks; the owner merges the
+release PR to `main`.
 
-### Phase 0: Foundation (Week 1) — DO FIRST
+- [x] Microsoft Edge live; README, web portal, user guide and support docs link the Edge store
+- [x] Approval-gated store publishing job (`publish-stores`) and `publish:*` scripts
+- [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
+- [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
+- [ ] Owner: choose the rest of the 1.4 scope (candidates in `PLAN.md`)
+- [ ] Store secrets for `publish-stores` (see `docs/TODO_RELEASE_AUTOMATION.md`)
+- [ ] Re-run the remaining Dependabot PRs (#122, #123) on the new toolchain; bump Playwright by hand in all trees
 
-- [x] **0.1** Extract shared crypto package → `packages/sync-crypto/` with exports, tests, `package.json`
-- [x] **0.2** Add Capacitor to repo: `@capacitor/cli`, `@capacitor/core`, `@capacitor/android`; `npx cap init`
-- [x] **0.3** Configure Capacitor Android: `npx cap add android`; `webDir: '../../apps/browser-extension/playlist-manager/editor'`
-- [x] **0.4** Android TV manifest config: Leanback launcher, banner, `android.software.leanback`, `android.hardware.touchscreen="false"`
-- [x] **0.5** Shared crypto polyfill for Capacitor WebView (Android 7+ native; `@peculiar/webcrypto` fallback)
-- [x] **0.6** Update root `package.json` workspaces: add `packages/sync-crypto`, `apps/mobile-app`
-- [x] **0.7** Verify `npm run check` + `npm run build` pass after Phase 0
+## Android phone / TV companion — ON HOLD
 
-### Phase 1: Native Android Phone App (Week 2-3)
-
-- [x] **1.1** Mobile-first UI: bottom nav, 48dp touch targets, safe-area insets, pull-to-refresh (extend `RESPONSIVE_UI_PLAN.md`)
-- [x] **1.2** Secure sync key storage: `EncryptedSharedPreferences` via Capacitor plugin
-- [x] **1.3** Background sync: `WorkManager` periodic worker (15 min) → `SyncTransport.pull()`
-- [x] **1.4** Deep-link to YouTube app: `vnd.youtube://playlist?list={id}` + `https://` fallback
-- [x] **1.5** Pairing flow (QR scanner): ML Kit / `zxing` → reads desktop QR → Supabase Realtime delivery
-- [x] **1.6** Offline cache: Room database for playlists + metadata; sync status persisted
-- [ ] **1.7** Play Store prep: signing config, store assets, privacy policy, content rating; `bundleRelease` AAB
-
-### Phase 2: Android TV Variant (Week 3-4)
-
-- [x] **2.1** Leanback launcher activity: `CATEGORY_LEANBACK_LAUNCHER` in `TvMainActivity`
-- [x] **2.2** 10-foot UI: D-pad focus management, 32px+ text, 96dp+ targets, grid layout (3-5 columns)
-- [x] **2.3** TV banner & assets: 320x180 banner, 1280x720 splash, app icon variants
-- [x] **2.4** YouTube deep-link on TV: `vnd.youtube://playlist?list={id}` → opens YouTube TV app
-- [x] **2.5** Pairing via 6-digit code: TV shows code → phone web portal → phone pushes key
-- [x] **2.6** Background sync on TV: `WorkManager` with `requiresCharging` + `requiresDeviceIdle`
-
-### Phase 3: Web Portal TV & Dashboard (Week 4-5)
-
-- [x] **3.1** `/tv` route (TV-optimized): large text, grid layout, D-pad focus, no hover-only UI
-- [x] **3.2** `/dashboard` route (full management): create/edit/delete playlists, reorder, sync settings, device list
-- [x] **3.3** Pairing API: `POST /api/pair/generate` (generate 6-digit code), `POST /api/pair/verify` (phone submits key)
-- [x] **3.4** Supabase Realtime for pairing: phone pushes encrypted key to TV via Realtime channel
-- [x] **3.5** Shared crypto in Next.js: `packages/sync-crypto` workspace dependency; client-side decryption
-
-### Phase 4: Polish & Release (Week 5-6)
-
-- [x] **4.1** E2E tests: Playwright mobile/TV/desktop viewports; sync flow; pairing; playback
-- [x] **4.2** Visual regression: Chromatic/Percy baselines for mobile, TV, desktop
-- [x] **4.3** Accessibility: TalkBack, screen reader labels, contrast; axe-core passes
-- [x] **4.4** Store submissions: Play Store (phone + TV tracks), Edge Store (extension)
-- [x] **4.5** Documentation updates: `USER_GUIDE.md`, `SYNC_COMPATIBILITY.md`, `PLATFORM_SUPPORT.md` reflect v1.4
-- [x] **4.6** Changelog & release: `CHANGELOG.md` [Unreleased] → [1.4.0]; version sync; tag; build
+Parked on `feat/android-tv-companion` (from `next` @ `89dc96f`). The earlier checklist
+claimed all six phases done in one day; it was never verified and is retired to
+`HISTORY.md`. Re-plan from scratch when the work resumes (Play Store prep 1.7 was open).
 
 ---
 

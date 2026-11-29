@@ -1,8 +1,24 @@
-## 2026-11-05 — v1.4 Android TV & Native Android Support (NEW PLAN)
+## 1.4.0 — current plan (2026-11-29)
 
-> **Branch:** `feat/v1.4-android-tv-support` (off `next` @ 1807a0f)
-> **Target Release:** 1.4.0
-> **Status:** Planning phase — implementation not started
+> **Branch:** `next` (feature branches off `next`, PRs into `next`)
+> **Status:** in development, unreleased. The owner decides when it ships and merges the
+> release PR to `main` personally.
+
+Already on `next`: Edge store live everywhere, approval-gated store publishing, CI/toolchain
+hardening. Candidate scope for the owner to pick from (all already tracked in
+`PROGRESS.md`, none started by this plan):
+
+1. Close issues #10, #11, #13, #14 with evidence (route checks, screenshots, real device).
+2. Page context-menu manual acceptance (OpenSpec `complete-context-menu-acceptance`).
+3. Pinned favorites (multi-pin) and modal outside-click dismissal.
+4. Store secrets for `publish-stores`, then a dry run.
+
+---
+
+## ON HOLD — Android TV & Native Android companion (former v1.4 plan, 2026-11-05)
+
+> **Branch:** `feat/android-tv-companion` (parked prototype, from `next` @ 89dc96f)
+> **Status:** on hold by owner decision (2026-11-29). Not part of 1.4. Kept for reference.
 
 ---
 

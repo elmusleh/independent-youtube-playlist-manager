@@ -99,8 +99,10 @@ The **WebExtension Runtime** is the browser's built-in MV3 execution environment
 
 ---
 
-## 4. Future Platforms — "Coming Soon" (Planned / In Design)
+## 4. Future Platforms — "Coming Soon" (Planned / On hold)
 
+> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the upcoming 1.4 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
+>
 > **Visual indicator in UI:** These platforms show as **blurred/disabled cards** with "Coming Soon" badges.
 > They are **client-only** — they **consume** synced data but **do not capture** from YouTube pages.
 
@@ -115,7 +117,7 @@ The **WebExtension Runtime** is the browser's built-in MV3 execution environment
 | **Playback**    | `vnd.youtube://playlist?list=...` deep-link → opens YouTube app on Android TV / Google TV / Fire TV                                                                 |
 | **Pairing**     | QR code / 6-digit code → enter on phone → phone pushes sync key to TV                                                                                               |
 | **Limitations** | **Client only** — no content scripts, no YouTube page injection, no auto-capture, no context menus. Background sync via Service Worker (unreliable on TV browsers). |
-| **Status**      | **Design complete, implementation ready to start**                                                                                                                  |
+| **Status**      | **⏸ On hold** — prototype on `feat/android-tv-companion`                                                                                                            |
 
 **UI Card (Blurred):**
 
@@ -142,7 +144,7 @@ The **WebExtension Runtime** is the browser's built-in MV3 execution environment
 | **Storage**         | EncryptedSharedPreferences (sync key), Room/SQLite (cache)                                     |
 | **Background Sync** | `WorkManager` (reliable, battery-aware)                                                        |
 | **Limitations**     | **Client only** — no YouTube page injection, no context menus. Play Store review required.     |
-| **Status**          | **Architecture designed, Capacitor config ready**                                              |
+| **Status**          | **⏸ On hold** — prototype on `feat/android-tv-companion`                                       |
 
 **UI Card (Blurred):**
 

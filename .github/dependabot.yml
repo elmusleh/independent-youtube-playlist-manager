@@ -1,8 +1,16 @@
 version: 2
 
-# Dependabot configuration for independent npm trees and workspace packages.
-# Each directory is grouped separately: one PR per directory per week, grouping
-# minor and patch dependency updates to reduce PR noise and lockfile fragmentation.
+# Dependabot configuration for the three independent npm trees (root tooling, web portal,
+# browser extension). Each directory is grouped separately: one PR per directory per week,
+# grouping minor and patch updates to reduce PR noise and lockfile fragmentation.
+#
+# Disruptive majors are migrations, not weekly chores: they are ignored below and bumped
+# by hand.
+# Playwright is ignored everywhere because its browsers live in one shared cache keyed by
+# version — every tree must move in the same PR (see AGENTS.md "Shared toolchain versions"
+# and packages/build-tools/verify-tooling-versions.js), which Dependabot cannot do.
+# The Android/TV companion (apps/mobile-app, packages/sync-crypto) is parked on the
+# `feat/android-tv-companion` branch; re-add its entries when that work returns.
 
 updates:
   # Root: shared tooling — eslint, prettier, vitest, playwright, husky, lint-staged.
@@ -17,32 +25,9 @@ updates:
         update-types:
           - "minor"
           - "patch"
-
-  # Shared crypto workspace package
-  - package-ecosystem: "npm"
-    directory: "/packages/sync-crypto"
-    schedule:
-      interval: "weekly"
-    groups:
-      sync-crypto:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
-
-  # Mobile app workspace
-  - package-ecosystem: "npm"
-    directory: "/apps/mobile-app"
-    schedule:
-      interval: "weekly"
-    groups:
-      mobile-app:
-        patterns:
-          - "*"
-        update-types:
-          - "minor"
-          - "patch"
+    ignore:
+      - dependency-name: "playwright"
+      - dependency-name: "@playwright/test"
 
   # Web portal: Next.js 15 + React 19.
   - package-ecosystem: "npm"
@@ -65,6 +50,14 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      # Tailwind 4 replaces the config format and PostCSS plugin; the Vercel build fails.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # Type definitions must match the Node runtime (24), not the newest Node release.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
+      - dependency-name: "playwright"
+      - dependency-name: "@playwright/test"
 
   # Browser extension: Svelte 5 + TypeScript, its own lockfile.
   - package-ecosystem: "npm"
@@ -81,4 +74,7 @@ updates:
     ignore:
       # Svelte 6 would require a full runes migration.
       - dependency-name: "svelte"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (the native Go compiler) needs a deliberate svelte-check/rollup check.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]

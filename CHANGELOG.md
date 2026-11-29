@@ -7,34 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.4.0] - 2026-11-05
-
 ### Added
 
-- **Native Android App (Phone + Android TV)** — Capacitor wrapper around the existing Svelte SPA (`apps/browser-extension/playlist-manager/editor/`), single codebase for phone and TV variants. Android TV uses Leanback launcher with 10-foot UI (D-pad navigation, 320×180 banner, 32px+ text, 96dp+ touch targets).
-- **Web Portal TV & Dashboard** — `/tv` route (TV-optimized: large text, grid layout, D-pad focus, no hover-only UI) and `/dashboard` route (full playlist management: create/edit/delete, reorder, sync settings, device list, pairing flow).
-- **6-Digit Pairing Flow** — TV shows 6-digit code → phone enters code on web portal → phone pushes encrypted sync key via Supabase Realtime → TV receives and decrypts. No TV remote typing required. QR code fallback also supported.
-- **Shared Zero-Knowledge Crypto Package** — `packages/sync-crypto/` with HKDF-SHA256 key derivation, AES-256-GCM record encryption, HLC versioning, snapshot codec, fingerprint pools (256 emoji + 256 words). 38 unit tests. Used by extension, Android app, and web portal.
-- **Offline-First Room Database (Android)** — Playlist, video, sync status, and settings entities with reactive Flow DAOs. Room 2.6.1 with Kotlin coroutines.
-- **Background Sync via WorkManager** — 15-minute periodic sync with network constraints. TV variant adds `requiresCharging` + `requiresDeviceIdle` for battery awareness.
-- **Secure Storage** — `EncryptedSharedPreferences` via Android Keystore for sync key storage. Custom Capacitor plugin (`SecureStoragePlugin`).
-- **ML Kit QR Scanner** — Camera capture + gallery pick for QR/6-digit code scanning. Custom Capacitor plugin (`QRScannerPlugin`).
-- **YouTube Deep-Linking** — `vnd.youtube://playlist?list={id}` opens native YouTube app on Android/TV; `https://` fallback.
-- **Supabase Realtime Pairing** — Real-time channel subscription for instant sync key delivery from phone to TV.
-- **E2E Test Suite** — Playwright tests for desktop, mobile, and TV viewports covering dashboard, TV page, pairing flow, and cross-device sync.
-- **Visual Regression Tests** — Baselines for desktop, tablet, mobile, TV at light/dark themes.
-- **Accessibility Tests** — axe-core WCAG 2.1 AA compliance, keyboard navigation, screen reader labels, color contrast, focus management.
+- `docs/RELEASING.md`: store publishing automation guide (environment, secrets, usage). `docs/EDGE_STORE_SUBMISSION.md`, `RELEASE_1.2.0.md`, `RELEASE_NOTES.md` updated: Edge is published.
+- `publish-stores` release job plus `publish:edge` / `publish:chrome` scripts (approval-gated via the `store-release` environment; dry-run supported).
+- `docs/TODO_RELEASE_AUTOMATION.md`: checklist for automating store publishing.
 
 ### Changed
 
-- Capacitor `webDir` now points to built SPA output (`dist/chrome/editor`) instead of source directory.
-- Android manifest declares dual activities: `MainActivity` (phone launcher) + `TvMainActivity` (Leanback launcher).
-- Web portal `/tv` uses Supabase Realtime for instant pairing; `/dashboard` adds pairing flow with code entry and sync key verification.
+- **Microsoft Edge is now live** on the Edge Add-ons store. README badge/table/links and the web portal "Add to Edge" button (now defaulting to the store URL) updated; Edge no longer "coming soon".
+- `docs/USER_GUIDE.md` now opens with store install links for Chrome, Edge and Firefox; the README status block and support docs describe the current release state.
+- CI runs on Node 24 / npm 11, the same toolchain used for local development, so lockfiles written locally (and by Dependabot) install cleanly in CI. The root `package.json` records `packageManager` and `engines`, and `.nvmrc` pins Node 24.
+- Dependabot no longer opens PRs for Tailwind 4, TypeScript 7, `@types/node` newer than the Node runtime, or Playwright (which must move in every tree at once); these are bumped by hand.
 
 ### Fixed
 
-- TypeScript strict null checks in `packages/sync-crypto` (non-null assertions, `Uint8Array<ArrayBuffer>` casts for Web Crypto API).
-- Capacitor Android build configuration with correct `webDir` and plugin registration.
+- The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.
+
+### Removed
+
+- The Android phone/TV companion prototype is on hold and no longer lives on `next`: `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, the web portal `/tv`, `/dashboard` and `/api/pair` routes, and their E2E tests and CI steps. It was never released; the code is preserved on the `feat/android-tv-companion` branch. 1.4.0 is in development and not yet released.
+
+### Security
+
+- Dependency audits fail CI again on high/critical findings instead of only reporting them, and `audit:all` covers the root tree again.
+- New `verify-lockfiles.js` gate in `npm run check` fails when any `package.json` and its lockfile disagree, before CI does.
 
 ## [1.3.0] - 2026-11-05
 

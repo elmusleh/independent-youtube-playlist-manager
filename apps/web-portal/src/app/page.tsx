@@ -9,7 +9,9 @@ import { headline, subheadline } from "@/components/landing/copy";
 
 export default function Home() {
   const [stars, setStars] = useState<number | null>(null);
-  const edgeStoreUrl = process.env.NEXT_PUBLIC_EDGE_STORE_URL;
+  const edgeStoreUrl =
+    process.env.NEXT_PUBLIC_EDGE_STORE_URL ||
+    "https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno";
 
   useEffect(() => {
     fetch("https://api.github.com/repos/elmusleh/independent-youtube-playlist-manager")
