@@ -51,7 +51,7 @@
     "sharp": "^0.35.3",
     "postcss-selector-parser": "^7.1.6",
     "eslint": "^10.14.0",
-    "minimatch": "^11.0.4"
+    "minimatch": "^11.0.10"
   },
   "allowScripts": {
     "unrs-resolver": true
