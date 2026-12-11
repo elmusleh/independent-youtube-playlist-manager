@@ -40,7 +40,7 @@
   },
   "overrides": {
     "follow-redirects": "^1.16.2",
-    "minimatch": "^11.0.4"
+    "minimatch": "^11.0.12"
   },
   "dependencies": {
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
