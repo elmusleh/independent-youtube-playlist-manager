@@ -11,6 +11,10 @@ version: 2
 # and packages/build-tools/verify-tooling-versions.js), which Dependabot cannot do.
 # The Android/TV companion (apps/mobile-app, packages/sync-crypto) is parked on the
 # `feat/android-tv-companion` branch; re-add its entries when that work returns.
+#
+# Security updates are grouped too (`applies-to: security-updates`). Without this,
+# Dependabot opens one PR per vulnerable package per tree, and none can pass CI alone
+# because the audit gates check every tree — one advisory produced six blocked PRs.
 
 updates:
   # Root: shared tooling — eslint, prettier, vitest, playwright, husky, lint-staged.
@@ -25,6 +29,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      root-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       - dependency-name: "playwright"
       - dependency-name: "@playwright/test"
@@ -41,6 +49,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      portal-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       # Framework majors are migrations, not weekly chores. A major PR that cannot pass
       # CI teaches nobody anything — bump these deliberately, by hand, when ready.
@@ -74,6 +86,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      extension-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       # Svelte 6 would require a full runes migration.
       - dependency-name: "svelte"
