@@ -13,6 +13,17 @@
 | `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next |
 | Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                             |
 
+## 2026-12-11 — `chore/security-audit-fixes`
+
+- Advisories for `cross-spawn` (critical, Windows-only), `minimatch` and `terser` — all
+  dev-only (production audits are 0 in every tree) — left Dependabot PRs #144, #146–#151
+  each blocked: each fixed one tree while the audit gates check all three, which also
+  blocked the weekly group PRs #136–#138.
+- Fix: `npm audit fix` (Node 24 / npm 11) in all three trees, plus security-update groups
+  per tree in `.github/dependabot.yml`. Remaining: 3 moderate dev-only `glob` findings via
+  `rollup-plugin-copy` (only "fix" is a breaking downgrade; below the `high` gate).
+- After merge: Dependabot auto-closes #144, #146–#151; rebase #136–#138 so they auto-merge.
+
 ## What the 2026-11-29 session did (`chore/realign-next-1.4`)
 
 1. Recovered 7 commits that existed only in the local `next` (Edge live docs, store
