@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Multi-format playlist export and import (**JSON**, **CSV**, and **M3U / #EXTM3U**) in Manage Playlists and Settings → Database Backup & Portable Restore, with RFC-4180 CSV escaping, formula neutralization, and smart single-playlist filenames (issue #135).
 - Playlist Editor video rows now display live watched status and percentage (`✓ Watched` or `Watched N%`) on the metadata line below each title along with a subtle thumbnail progress bar, driven by `local_yt_history` and updated live as you watch.
 - Playlist Editor quick actions (`Manage` opens `#/manage?select=<id>` with the playlist pre-selected, paginated into view, and highlighted; direct `Delete` removes the exact playlist with confirmation) plus automatic numbering for default local playlist names (`New local playlist 2`, `New local playlist 3`, ...) while preserving custom duplicate names.
 - Release guard in `npm run check`: a PR into `next` fails if it adds a dated `## [X.Y.Z] - date` section to `CHANGELOG.md`; only the release PR into `main` may.

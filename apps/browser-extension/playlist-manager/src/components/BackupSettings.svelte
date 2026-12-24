@@ -8,10 +8,65 @@
     importFullDatabaseBackup,
     downloadBackupFile,
   } from "../services/backup-service.js";
+  import { dbGetMetadataBatch } from "../services/db-service.js";
+  import {
+    downloadExportedPlaylists,
+    type PlaylistExportFormat,
+  } from "../services/playlist-export";
+  import ExportFormatModal from "./manage/ExportFormatModal.svelte";
+  import type { PlaylistExport } from "../types/model";
 
   let fullBackupFileInput: HTMLInputElement | null = $state(null);
   let isExportingBackup = $state(false);
   let isImportingBackup = $state(false);
+  let showPlaylistExportModal = $state(false);
+  let exportPlaylistCount = $state(0);
+
+  async function openPlaylistExport() {
+    const all = await window.getPlaylists();
+    if (!all.length) {
+      window.info("No playlists available to export.");
+      return;
+    }
+    exportPlaylistCount = all.length;
+    showPlaylistExportModal = true;
+  }
+
+  async function handleExportPlaylistsFormat(format: PlaylistExportFormat) {
+    try {
+      isExportingBackup = true;
+      const all = await window.getPlaylists();
+      const result: PlaylistExport[] = [];
+      for (const pl of all) {
+        const entry: PlaylistExport = {
+          title: pl.title,
+          videos: pl.videos,
+          timestamp: pl.timestamp,
+        };
+        if (pl.videos?.length) {
+          const metaBatch = await dbGetMetadataBatch(pl.videos);
+          const playlistMeta: Record<string, any> = {};
+          for (const vid of pl.videos) {
+            const m = metaBatch[vid];
+            if (m?.title) {
+              const { lastFetchAttempt: _a, lastCachedAt: _c, ...rest } = m;
+              playlistMeta[vid] = rest;
+            }
+          }
+          if (Object.keys(playlistMeta).length > 0) entry.metadata = playlistMeta;
+        }
+        result.push(entry);
+      }
+      downloadExportedPlaylists(result, format);
+      window.success(
+        `Exported ${result.length} playlist${result.length !== 1 ? "s" : ""} as ${format.toUpperCase()}.`
+      );
+    } catch (err: any) {
+      window.error("Failed to export playlists: " + (err?.message || String(err)));
+    } finally {
+      isExportingBackup = false;
+    }
+  }
 
   async function handleExportFullBackup() {
     try {
@@ -112,6 +167,14 @@
       </SimpleButton>
       <SimpleButton
         secondary
+        onclick={openPlaylistExport}
+        disabled={isExportingBackup || isImportingBackup}
+        title="Export playlists in JSON, CSV, or M3U format"
+      >
+        <Fa icon={faFileExport} fw /> Export Playlists (JSON / CSV / M3U)
+      </SimpleButton>
+      <SimpleButton
+        secondary
         onclick={triggerImportFullBackupDialog}
         disabled={isExportingBackup || isImportingBackup}
         title="Import and restore backup JSON file"
@@ -121,3 +184,9 @@
     </div>
   </div>
 </section>
+
+<ExportFormatModal
+  bind:display={showPlaylistExportModal}
+  playlistCount={exportPlaylistCount}
+  onSelectFormat={handleExportPlaylistsFormat}
+/>
