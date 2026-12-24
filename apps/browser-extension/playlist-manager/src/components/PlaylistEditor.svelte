@@ -57,6 +57,12 @@
   import { enrichVideoMetadata } from "../services/enrichment-service.js";
   import { clampPage } from "../utils/pagination";
   import { reorderItems } from "../utils/reorder";
+  import {
+    computeWatchProgress,
+    loadWatchHistoryMap,
+    subscribeWatchHistory,
+  } from "../utils/watch-progress";
+  import type { WatchHistoryEntry } from "../utils/watch-progress";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -115,45 +121,44 @@
   }
 
   function updateDirtyState() {
-    if (isDiscarding) {
-      console.log("updateDirtyState: skipping during discard");
-      return;
-    }
-    const currentHash = calculateStateHash();
-    console.log("updateDirtyState: currentHash =", currentHash, "initialHash =", initialHash);
-    if (currentHash !== initialHash) {
+    if (isDiscarding) return;
+    if (calculateStateHash() !== initialHash) {
       isDirty = true;
       status.markDirty();
-      console.log("updateDirtyState: set isDirty = true");
     } else {
       isDirty = false;
       status.isDirty = false;
-      console.log("updateDirtyState: set isDirty = false");
     }
   }
 
-  // Load editor settings
+  let watchHistory = $state<Record<string, WatchHistoryEntry>>({});
+  let completionThreshold = $state(99);
+  loadWatchHistoryMap().then((h) => (watchHistory = h));
+  const unsubWatchHistory = subscribeWatchHistory((h) => (watchHistory = h));
+  const applySettings = (s: any) => {
+    autoSaveEditor = s.autoSaveEditor ?? false;
+    autoSaveInterval = s.autoSaveInterval ?? 2;
+    autoFetchMetadata = s.autoFetchMetadata ?? false;
+    completionThreshold = s.ruleCompletionThreshold || 99;
+    pageSize = s.defaultPageSize || 100;
+  };
+  const getWatchProgress = (v: Video) =>
+    computeWatchProgress(watchHistory[v.videoId], v.durationSeconds, completionThreshold);
+  // Load editor settings + live watch history
   window
     .getSettings()
-    .then((s) => {
-      autoSaveEditor = s.autoSaveEditor ?? false;
-      autoSaveInterval = s.autoSaveInterval ?? 2;
-      autoFetchMetadata = s.autoFetchMetadata ?? false;
-    })
+    .then(applySettings)
     .catch(() => {});
-
-  const handleSettingsChange = () => {
+  const handleSettingsChange = () =>
     window
       .getSettings()
-      .then((s) => {
-        autoSaveEditor = s.autoSaveEditor ?? false;
-        autoSaveInterval = s.autoSaveInterval ?? 2;
-        autoFetchMetadata = s.autoFetchMetadata ?? false;
-      })
+      .then(applySettings)
       .catch(() => {});
-  };
   window.addEventListener("settings-changed", handleSettingsChange);
-  onDestroy(() => window.removeEventListener("settings-changed", handleSettingsChange));
+  onDestroy(() => {
+    window.removeEventListener("settings-changed", handleSettingsChange);
+    unsubWatchHistory();
+  });
 
   // Auto-save logic
   let saveTimeout: any;
@@ -171,13 +176,6 @@
   // Pagination
   let currentPage = $state(1);
   let pageSize = $state(100);
-
-  window
-    .getSettings()
-    .then((s) => {
-      pageSize = s.defaultPageSize || 100;
-    })
-    .catch(() => {});
 
   async function loadPageVideos(page: number) {
     if (_isLoadingPage) return;
@@ -1673,6 +1671,7 @@
               active={hovering === index}
               selectable={isSelectMode}
               selected={selectedVideoIds.has(video.id)}
+              watchProgress={getWatchProgress(video)}
             />
           </div>
         {:else}
