@@ -24,8 +24,8 @@
   - Complete translations for **6 popular languages**: English (`en`), Spanish (`es`), French (`fr`), German (`de`), Arabic (`ar`, full `dir="rtl"` + `<bdi dir="ltr">` for version tags/URLs), and Japanese (`ja`).
 - **Footer & Mobile CLS Polish (`Footer.tsx`, `ReleaseChannelInstall.tsx`, `page.tsx`, `Navbar.tsx`):**
   - Single-line desktop footer at `1440px` with responsive mobile stacking; tightened `< 360px` channel tab pill padding to eliminate 320px CLS when `/api/releases` populates `1.4.0-beta.34`.
-- **Logo Redesign (Review Only — No Repo Assets Overwritten Yet):**
-  - Generated 3 refined glitch-free `IYPM` badge candidates + multi-size (128/48/32/16px light & dark) comparison preview for owner acceptance before replacing `assets/icon-master.png`, portal derivatives, and Chrome/Firefox/Edge store icons.
+- **Logo Redesign (Deferred — Current Logo Kept):**
+  - Initial AI-generated candidates were rejected by owner; current `icon-master.png` and all portal/extension icons remain unchanged. Recorded as a future item in `.ai-sync/PROGRESS.md` until a higher-craft design is ready.
 - **Skills used:** `localization-design` (`/home/steve/.agents/skills/localization-design/SKILL.md`), `dark-mode-design` (`/home/steve/.agents/skills/dark-mode-design/SKILL.md`).
 
 ## 2026-12-24 — Security cleanup & 8-feature roadmap landed on `next` (PRs #165–#174)
