@@ -12,12 +12,15 @@ release PR to `main`.
 - [x] Multi-format playlist export & import (JSON, CSV, M3U) in Manage and Settings (#172, closes #135)
 - [x] Durable background metadata enrichment queue with MV3 alarm resume & live editor refresh (#173)
 - [x] Web Portal Stable/Beta channel toggle (`/api/releases`) + unlisted Firefox Beta `.xpi` pipeline & `/api/firefox-beta-updates` (#174)
-- [x] Full integrated `next` verification (`npm run check` 98 files / 841 tests, `npm run build`, `npm run test:extension` 102 checks, `npm run test:visual` 24/24, cross-device 320px–1440px responsive check)
+- [x] First signed unlisted Firefox Beta `.xpi` published (`1.4.0-beta.34` via `AMO_API_KEY`/`AMO_API_SECRET` secrets)
+- [x] Web Portal single-row browser buttons, cleaner Stable/Beta disclosure UX, Star CTA, and em-dash removal across portal & user docs (#176)
+- [x] Full `/playlist?list=...` support in Save Current Playlist without playing a video first (#177)
+- [x] Full integrated `next` verification (`npm run check` 99 files / 845 tests, `npm run build`, `npm run test:extension` 102 checks, `npm run test:visual` 24/24, cross-device 320px–1440px responsive check)
 - [x] Microsoft Edge live; README, web portal, user guide and support docs link the Edge store
 - [x] Approval-gated store publishing job (`publish-stores`) and `publish:*` scripts
 - [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
 - [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
-- [ ] Owner: add `AMO_API_KEY` & `AMO_API_SECRET` repository secrets and run `Beta Release (next)` workflow to cut the first signed unlisted Firefox Beta `.xpi`
+- [ ] Owner: review/merge web-portal-only PR #178 into `main` to publish the Stable/Beta UI and `/api/firefox-beta-updates` to `https://iypm.vercel.app`
 - [ ] Store secrets for `publish-stores` (see `docs/TODO_RELEASE_AUTOMATION.md`)
 - [ ] Owner: test Beta prerelease and trigger v1.4.0 release PR to `main` when ready
 
