@@ -41,6 +41,12 @@
   import { clampPage } from "../utils/pagination";
   import { toggleFavorite, persistFavoriteIds } from "../services/favorites";
   import { consumeManagePreselect } from "../utils/manage-query";
+  import ExportFormatModal from "../components/manage/ExportFormatModal.svelte";
+  import {
+    downloadExportedPlaylists,
+    parseImportedPlaylistsFile,
+    type PlaylistExportFormat,
+  } from "../services/playlist-export";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -647,6 +653,9 @@
 
   // ─── Import ───────────────────────────────────────────────────────────────
 
+  let showExportModal = $state(false);
+  let pendingExportTargets = $state<YtPlaylistInfoExtended[]>([]);
+
   function importPlaylists() {
     const fi = document.getElementById("ManageImportInput") as HTMLInputElement;
     fi.onchange = () => {
@@ -655,27 +664,12 @@
       const fr = new FileReader();
       fr.onload = async () => {
         try {
-          const data: PlaylistExport[] = JSON.parse(fr.result as string);
-          if (window.logSystemEvent)
-            await window.logSystemEvent(
-              "INFO",
-              `[MANAGE-VIEW] Importing ${data.length} playlists from file`
-            );
+          const data = parseImportedPlaylistsFile(fr.result as string, file.name);
           await window.importPlaylists(data);
           await loadPlaylists();
-          if (window.logSystemEvent)
-            await window.logSystemEvent(
-              "INFO",
-              `[MANAGE-VIEW] Import successful: ${data.length} playlists`
-            );
           window.success("Playlists imported successfully");
-        } catch {
-          if (window.logSystemEvent)
-            await window.logSystemEvent(
-              "ERROR",
-              "[MANAGE-VIEW] Import failed: file incorrectly formatted"
-            );
-          window.error("File is incorrectly formatted");
+        } catch (err) {
+          window.error(err instanceof Error ? err.message : "File is incorrectly formatted");
         }
         fi.value = "";
       };
@@ -684,23 +678,22 @@
     fi.click();
   }
 
-  // ─── Export ───────────────────────────────────────────────────────────────
-
-  async function exportAll() {
-    if (selectedIds.size > 0) {
-      await runExport([...selectedPlaylists]);
-    } else {
-      await runExport(allPlaylists);
-    }
+  function exportAll() {
+    pendingExportTargets = selectedIds.size > 0 ? [...selectedPlaylists] : [...allPlaylists];
+    if (pendingExportTargets.length > 0) showExportModal = true;
   }
-  async function exportSelected() {
-    await runExport([...selectedPlaylists]);
+  function exportSelected() {
+    pendingExportTargets = [...selectedPlaylists];
+    if (pendingExportTargets.length > 0) showExportModal = true;
   }
 
-  async function runExport(targets: YtPlaylistInfoExtended[]) {
+  async function runExport(
+    targets: YtPlaylistInfoExtended[],
+    format: PlaylistExportFormat = "json"
+  ) {
     prog = {
       active: true,
-      title: "Exporting…",
+      title: `Exporting (${format.toUpperCase()})…`,
       phase: "loading",
       message: "",
       current: 0,
@@ -725,49 +718,29 @@
             videos: full.videos,
             timestamp: full.timestamp,
           };
-          // Attach metadata for this playlist's videos from IndexedDB
           const playlistMeta: Record<string, any> = {};
-          if (full.videos && full.videos.length > 0) {
+          if (full.videos?.length) {
             const metaBatch = await dbGetMetadataBatch(full.videos);
             for (const vid of full.videos) {
               const entry = metaBatch[vid];
-              if (entry && entry.title) {
-                const { lastFetchAttempt, lastCachedAt, ...rest } = entry;
+              if (entry?.title) {
+                const { lastFetchAttempt: _a, lastCachedAt: _c, ...rest } = entry;
                 playlistMeta[vid] = rest;
               }
             }
           }
-          if (Object.keys(playlistMeta).length > 0) {
-            exportEntry.metadata = playlistMeta;
-          }
+          if (Object.keys(playlistMeta).length > 0) exportEntry.metadata = playlistMeta;
           result.push(exportEntry);
         }
         prog = { ...prog, current: i + 1 };
       }
-      const blob = new Blob([JSON.stringify(result, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "playlists-export.json";
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      downloadExportedPlaylists(result, format);
       prog.active = false;
-      if (window.logSystemEvent)
-        await window.logSystemEvent(
-          "INFO",
-          `[MANAGE-VIEW] Export successful: ${result.length} playlists`
-        );
-      window.success(`${result.length} playlist${result.length !== 1 ? "s" : ""} exported.`);
+      window.success(
+        `${result.length} playlist${result.length !== 1 ? "s" : ""} exported as ${format.toUpperCase()}.`
+      );
     } catch (e) {
       prog.active = false;
-      const errMsg = e instanceof Error ? e.message : String(e);
-      if (window.logSystemEvent)
-        await window.logSystemEvent("ERROR", `[MANAGE-VIEW] Export failed: ${errMsg}`);
       window.error("Export failed: " + (e as Error).message);
     }
     stopTick();
@@ -1549,11 +1522,17 @@
   </div>
 </main>
 
+<ExportFormatModal
+  bind:display={showExportModal}
+  playlistCount={pendingExportTargets.length}
+  onSelectFormat={(fmt) => runExport(pendingExportTargets, fmt)}
+/>
+
 <input
-  aria-label="Import playlists JSON file"
+  aria-label="Import playlists file (JSON, CSV, or M3U)"
   id="ManageImportInput"
   type="file"
-  accept=".json"
+  accept=".json,.csv,.m3u,.m3u8"
   style="display:none"
 />
 
