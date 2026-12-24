@@ -5,6 +5,7 @@
   import SimpleButton from "./SimpleButton.svelte";
   import Modal from "./Modal.svelte";
   import type { Settings } from "../types/model.js";
+  import { clampWatchVideosChunkSize } from "../utils/play-all-urls";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -81,20 +82,26 @@
           <Fa icon={faInfoCircle} />
         </button>
       </div>
-      <p class="sub-text">Maximum number of videos per tab.</p>
+      <p class="sub-text">
+        Maximum number of videos per tab (1–50, YouTube's temporary playlist cap).
+      </p>
       <div class="number-input-group">
         <input
           aria-label="Play All Chunk Size"
           id="playAllChunkSize"
           type="number"
           min="1"
-          max="500"
+          max="50"
           step="1"
           bind:value={settings!.playAllChunkSize}
-          onblur={() => save("playAllChunkSize", settings.playAllChunkSize)}
+          onblur={() => {
+            settings!.playAllChunkSize = clampWatchVideosChunkSize(settings!.playAllChunkSize);
+            save("playAllChunkSize", settings!.playAllChunkSize);
+          }}
           onkeydown={(e) => {
             if (e.key === "Enter") {
-              save("playAllChunkSize", settings.playAllChunkSize);
+              settings!.playAllChunkSize = clampWatchVideosChunkSize(settings!.playAllChunkSize);
+              save("playAllChunkSize", settings!.playAllChunkSize);
             }
           }}
         />
