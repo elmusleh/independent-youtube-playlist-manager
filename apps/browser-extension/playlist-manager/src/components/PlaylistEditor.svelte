@@ -63,6 +63,7 @@
     subscribeWatchHistory,
   } from "../utils/watch-progress";
   import type { WatchHistoryEntry } from "../utils/watch-progress";
+  import { refreshMissingVideosFromCache } from "../utils/editor-metadata-sync";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -138,7 +139,7 @@
   const applySettings = (s: any) => {
     autoSaveEditor = s.autoSaveEditor ?? false;
     autoSaveInterval = s.autoSaveInterval ?? 2;
-    autoFetchMetadata = s.autoFetchMetadata ?? false;
+    autoFetchMetadata = s.autoFetchMetadata ?? true;
     completionThreshold = s.ruleCompletionThreshold || 99;
     pageSize = s.defaultPageSize || 100;
   };
@@ -172,8 +173,6 @@
   // Reactive properties
   let isLocal = $derived(!playlist?.id || playlist.id.startsWith("local-"));
   let isUnmanagedYT = $derived(!isLocal && playlist?.id !== "WL" && !playlist?.isTagged);
-
-  // Pagination
   let currentPage = $state(1);
   let pageSize = $state(100);
 
@@ -605,12 +604,13 @@
     window.success(isPinnedPlaylist ? "Pinned to sidebar 📌" : "Unpinned from sidebar");
   }
 
-  // Keep isFavoritePlaylist in sync if watchLaterPlaylistId is changed from another page (e.g. Settings)
   function handleFavoriteStorageChange(changes: Record<string, { newValue?: any }>, area: string) {
     if (area !== "sync" && area !== "local") return;
-    if ("watchLaterPlaylistId" in changes) {
-      if (!playlist?.id) return;
+    if ("watchLaterPlaylistId" in changes && playlist?.id) {
       isFavoritePlaylist = changes["watchLaterPlaylistId"].newValue === playlist.id;
+    }
+    if (area === "local" && "yph_metadata_bg_updated_at" in changes) {
+      void refreshMissingVideosFromCache(videos, (next) => (videos = next));
     }
   }
   browser.storage.onChanged.addListener(handleFavoriteStorageChange);
