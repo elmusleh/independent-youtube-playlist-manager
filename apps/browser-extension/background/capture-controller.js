@@ -4,14 +4,17 @@ export { scanPage } from "./capture-import.js";
 export { openCapture } from "./capture-jobs.js";
 import { syncRemote } from "./capture-remote.js";
 import { mutateLibrary, validIds } from "./library-mutations.js";
-import { tabsForScope, youtubeTabs, parseYouTubeVideoId } from "../shared/tab-selection.js";
+import { getTabUrl, sameTabPage } from "../shared/tab-selection.js";
 import {
+  scopeAliases,
   cachedDestinations,
   destinationMode,
   effectiveDestinationMode,
   resolveDestination,
   requireDestinationEnabled,
 } from "../shared/quick-add.js";
+import { requireAnchor, collectTabs, closeSavedTabs, isPopupSender } from "./capture-tabs.js";
+export { collectTabs, closeSavedTabs };
 import {
   createJob,
   getJob,
@@ -23,55 +26,6 @@ import {
 } from "./capture-jobs.js";
 import { permittedUI } from "./message-access.js";
 
-/** @param {browser.tabs.Tab | import("../shared/protocol-contracts.js").SourceAnchor | undefined} tab */
-function requireAnchor(tab) {
-  if (
-    !tab ||
-    !Number.isInteger(tab.id) ||
-    typeof tab.url !== "string" ||
-    !Number.isInteger(tab.windowId)
-  )
-    throw new Error("The source tab is unavailable.");
-  if (tab.id === undefined || tab.windowId === undefined)
-    throw new Error("The source tab has no identity.");
-  return { ...tab, id: tab.id, url: tab.url, windowId: tab.windowId };
-}
-/** @param {string} scope @param {import("../shared/protocol-contracts.js").SourceAnchor} anchor
- * @returns {Promise<Array<{id: string, tab: browser.tabs.Tab}> & {skipped: number}>} */
-export async function collectTabs(scope, anchor) {
-  if (!anchor || anchor.incognito) throw new Error("Capturing from private windows is disabled.");
-  const live = await browser.tabs.get(anchor.id).catch(() => null);
-  if (!live || live.incognito || live.url !== anchor.url || live.windowId !== anchor.windowId)
-    throw new Error("The clicked tab changed or closed. Open the menu again.");
-  const tabs = await browser.tabs.query(
-    scope === "all" ? { windowType: "normal" } : { windowId: anchor.windowId }
-  );
-  const scoped = tabsForScope(scope, anchor, tabs);
-  const videos = youtubeTabs(scoped);
-  return Object.assign(videos, { skipped: scoped.length - videos.length });
-}
-/** @param {import("../shared/protocol-contracts.js").TabSnapshot[]} tabs @param {string[]} addedIds */
-export async function closeSavedTabs(tabs, addedIds) {
-  const added = new Set(addedIds);
-  for (const original of tabs || []) {
-    const originalUrl = original.url || "";
-    if (original.pinned || original.incognito || !originalUrl) continue;
-    const videoId = parseYouTubeVideoId(originalUrl);
-    if (!videoId || !added.has(videoId)) continue;
-    try {
-      const current = await browser.tabs.get(original.id);
-      if (
-        !current.pinned &&
-        !current.incognito &&
-        current.url === original.url &&
-        current.windowId === original.windowId
-      )
-        await browser.tabs.remove(original.id);
-    } catch {
-      /* Closed, moved or no longer accessible: leave it alone. */
-    }
-  }
-}
 /** @param {import("../shared/protocol-contracts.js").StartCaptureOptions} options
  * @returns {Promise<import("../shared/protocol-contracts.js").StartCaptureResult>} */
 export async function startCapture({
@@ -86,10 +40,11 @@ export async function startCapture({
 }) {
   const settings = await window.getSettings();
   if (anchor?.incognito) throw new Error("Capturing from private windows is disabled.");
-  const selected = ids
+  const hasIds = Array.isArray(ids) && ids.length > 0;
+  const selected = hasIds
     ? Object.assign([], { skipped: 0 })
     : await collectTabs(scope || "", requireAnchor(anchor));
-  const videoIds = validIds(ids || selected.map((item) => item.id));
+  const videoIds = validIds(hasIds ? ids : selected.map((item) => item.id));
   if (!videoIds.length) throw new Error("No YouTube videos were found in these tabs.");
   // Menu actions must use the same destination the label advertised, including
   // when the configured family is disabled.
@@ -104,11 +59,12 @@ export async function startCapture({
     mode: target,
     ids: videoIds,
     skipped: selected.skipped || (ids ? ids.length - videoIds.length : 0),
-    tabs: selected.flatMap(({ tab }) =>
-      typeof tab.id === "number" && typeof tab.url === "string" && typeof tab.windowId === "number"
-        ? [{ id: tab.id, url: tab.url, windowId: tab.windowId, pinned: !!tab.pinned }]
-        : []
-    ),
+    tabs: selected.flatMap(({ tab }) => {
+      const url = getTabUrl(tab);
+      return typeof tab.id === "number" && url && typeof tab.windowId === "number"
+        ? [{ id: tab.id, url, windowId: tab.windowId, pinned: !!tab.pinned }]
+        : [];
+    }),
     sourceTab: anchor ? { id: anchor.id, url: anchor.url, windowId: anchor.windowId } : null,
     position: settings.addToLatestPosition || "bottom",
     closeTabs: !!settings.closeAddedTabs,
@@ -133,7 +89,7 @@ export async function startCapture({
     destination.id === "builder"
       ? settings.openPlaylistBuilderAfterAdd
       : settings.openSavedPlaylistAfterAdd;
-  if (source === "menu" && shouldOpen) {
+  if ((source === "menu" || source === "popup") && shouldOpen) {
     const route =
       destination.id === "builder"
         ? "/playlist-builder"
@@ -257,17 +213,20 @@ browser.runtime.onMessage.addListener((message, sender, respond) => {
   }
   const task = async () => {
     if (message.action === "start") {
-      if (sender.url !== browser.runtime.getURL("/popup/popup.html"))
-        throw new Error("Only the popup may start this operation.");
+      if (!isPopupSender(sender)) throw new Error("Only the popup may start this operation.");
       const args = message.args || {};
       if (!Array.isArray(args.ids) || args.ids.length > 100000)
         throw new Error("Invalid capture request.");
       // Tab snapshots supplied by UI are not trusted for closure.
       if (args.scope) {
         const anchor = requireAnchor(await browser.tabs.get(args.anchorId));
-        if (anchor.incognito || anchor.url !== args.anchorUrl)
+        const normalizedScope = scopeAliases[args.scope] || args.scope;
+        if (
+          anchor.incognito ||
+          (normalizedScope === "current" && !sameTabPage(anchor.url, args.anchorUrl || ""))
+        )
           throw new Error("The source tab changed or is private.");
-        return startCapture({ scope: args.scope, anchor, mode: args.mode, source: "popup" });
+        return startCapture({ scope: normalizedScope, anchor, mode: args.mode, source: "popup" });
       }
       let anchor;
       if (args.sourceTabId !== undefined) {

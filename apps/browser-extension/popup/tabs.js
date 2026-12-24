@@ -1,4 +1,4 @@
-import { parseYouTubeVideoId } from "../shared/tab-selection.js";
+import { parseYouTubeVideoId, getTabUrl } from "../shared/tab-selection.js";
 /// <reference path="../popup.d.ts" />
 /// <reference path="../../playlist-manager/src/types/services.d.ts" />
 
@@ -25,11 +25,30 @@ export function isYouTubeHost(hostname) {
 // ---------------------------------------------------------------------------
 
 /**
- * @returns {Promise<Tab>}
+ * Resolve the user's active webpage tab. When the popup is rendered inside a
+ * normal tab (e.g. Firefox Android full-page popup), avoid picking the popup's
+ * own extension tab as the anchor so left/right/current scopes still resolve
+ * against the last active webpage tab.
+ * @returns {Promise<Tab | undefined>}
  */
 export async function getActiveTab() {
-  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-  return tabs[0];
+  const popupOrigin =
+    typeof browser !== "undefined" && browser.runtime?.getURL
+      ? browser.runtime.getURL("/popup/popup.html")
+      : "";
+  const isSelf = (tab) => Boolean(popupOrigin && tab?.url && tab.url.startsWith(popupOrigin));
+
+  const current = await browser.tabs.query({ active: true, currentWindow: true });
+  if (current[0] && !isSelf(current[0])) return current[0];
+
+  const focused = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+  if (focused[0] && !isSelf(focused[0])) return focused[0];
+
+  const normal = await browser.tabs.query({ windowType: "normal" });
+  const candidates = normal
+    .filter((t) => !t.incognito && !isSelf(t))
+    .sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  return candidates[0] || current[0];
 }
 
 /**
@@ -38,7 +57,7 @@ export async function getActiveTab() {
  */
 export function isYoutubeTab(tab) {
   try {
-    const url = new URL(tab.url || "");
+    const url = new URL(getTabUrl(tab));
     return isYouTubeHost(url.hostname);
   } catch {
     return false;
@@ -47,7 +66,7 @@ export function isYoutubeTab(tab) {
 
 /** @param {Tab} tab @returns {boolean} */
 export function isYoutubeVideoTab(tab) {
-  return !tab.incognito && !!parseYouTubeVideoId(tab.url);
+  return !tab.incognito && !!parseYouTubeVideoId(getTabUrl(tab));
 }
 
 // ---------------------------------------------------------------------------

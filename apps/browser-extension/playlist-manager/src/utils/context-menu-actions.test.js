@@ -94,3 +94,49 @@ it("closes only newly saved, unchanged, unpinned tabs", async () => {
   await closeSavedTabs([anchor], ["abcdefghijk"]);
   expect(api.tabs.remove).toHaveBeenCalledWith(1);
 });
+it("captures left, right, and all-this-window-include scopes including sleeping tabs with pendingUrl", async () => {
+  const { startCapture, api, stored } = await setup();
+  const leftTab = {
+    id: 10,
+    windowId: 2,
+    index: 0,
+    url: "about:blank",
+    pendingUrl: "https://www.youtube.com/watch?v=11111111111",
+  };
+  const midAnchor = { id: 11, windowId: 2, index: 1, url: "https://example.com/article" };
+  const rightTab = {
+    id: 12,
+    windowId: 2,
+    index: 2,
+    url: "https://www.youtube.com/watch/?v=22222222222",
+  };
+  api.tabs.get.mockResolvedValue({ ...midAnchor, url: "https://example.com/article#updated" });
+  api.tabs.query.mockResolvedValue([leftTab, midAnchor, rightTab]);
+
+  const leftRes = await startCapture({
+    scope: "left",
+    mode: "new",
+    anchor: midAnchor,
+    source: "popup",
+  });
+  expect(leftRes.added).toBe(1);
+  expect(stored.yph_local_playlists[0].videos).toEqual(["11111111111"]);
+
+  const rightRes = await startCapture({
+    scope: "right",
+    mode: "new",
+    anchor: midAnchor,
+    source: "popup",
+  });
+  expect(rightRes.added).toBe(1);
+  expect(stored.yph_local_playlists[1].videos).toEqual(["22222222222"]);
+
+  const winRes = await startCapture({
+    scope: "all-this-window-include",
+    mode: "new",
+    anchor: midAnchor,
+    source: "popup",
+  });
+  expect(winRes.added).toBe(2);
+  expect(stored.yph_local_playlists[2].videos).toEqual(["11111111111", "22222222222"]);
+});
