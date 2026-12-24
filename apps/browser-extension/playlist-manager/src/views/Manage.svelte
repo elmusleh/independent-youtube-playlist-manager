@@ -40,6 +40,7 @@
   import { paginate } from "svelte-paginate";
   import { clampPage } from "../utils/pagination";
   import { toggleFavorite, persistFavoriteIds } from "../services/favorites";
+  import { consumeManagePreselect } from "../utils/manage-query";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -549,21 +550,19 @@
   async function loadPlaylists() {
     if (allPlaylists.length === 0) loading = true;
     syncing = true;
-    if (window.logSystemEvent)
-      await window.logSystemEvent("INFO", "[MANAGE-VIEW] Loading managed playlists");
     try {
       const all = await window.getAccountPlaylists();
       allPlaylists = all.filter(
         (p) => !["WL", "LIKED", "UPLOADS"].includes(p.id) || p.id === favoritePlaylistId
       );
-      if (window.logSystemEvent)
-        await window.logSystemEvent(
-          "INFO",
-          `[MANAGE-VIEW] Loaded ${allPlaylists.length} managed playlists`
-        );
+      const pre = consumeManagePreselect(allPlaylists, filteredPlaylists, playlistsPerPage, () =>
+        manageSearch.set("")
+      );
+      if (pre) {
+        selectedIds = new Set([pre.selectedId]);
+        if (pre.page) currentPage = pre.page;
+      }
     } catch {
-      if (window.logSystemEvent)
-        await window.logSystemEvent("ERROR", "[MANAGE-VIEW] Failed to load playlists");
       window.error("Failed to load playlists");
     } finally {
       loading = false;
@@ -574,11 +573,6 @@
 
   async function refresh() {
     await status.refresh(async () => {
-      if (window.logSystemEvent)
-        await window.logSystemEvent(
-          "INFO",
-          "[MANAGE-VIEW] Refreshing playlists (cache invalidated)"
-        );
       window.invalidatePlaylistCache();
       await loadPlaylists();
     });

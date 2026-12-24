@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Playlist Editor quick actions (`Manage` opens `#/manage?select=<id>` with the playlist pre-selected, paginated into view, and highlighted; direct `Delete` removes the exact playlist with confirmation) plus automatic numbering for default local playlist names (`New local playlist 2`, `New local playlist 3`, ...) while preserving custom duplicate names.
 - Release guard in `npm run check`: a PR into `next` fails if it adds a dated `## [X.Y.Z] - date` section to `CHANGELOG.md`; only the release PR into `main` may.
 - GitHub issue forms for bug reports (browser, versions, steps) and feature requests; blank issues are turned off.
 - `docs/RELEASING.md`: store publishing automation guide (environment, secrets, usage). `docs/EDGE_STORE_SUBMISSION.md`, `RELEASE_1.2.0.md`, `RELEASE_NOTES.md` updated: Edge is published.
