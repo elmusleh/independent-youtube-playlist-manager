@@ -3,6 +3,14 @@
 
 import { getById, getErrorMessage, log, YOUTUBE_REGEX, waitForGlobal } from "./utils.js";
 import { getActiveTab, isYoutubeTab } from "./tabs.js";
+import { getTabUrl, sameTabPage } from "../shared/tab-selection.js";
+import {
+  cleanYouTubePlaylistTitle,
+  extractYouTubePlaylistId,
+  fetchYouTubePlaylistPage,
+  normalizeScrapedPlaylistItems,
+} from "../shared/playlist-page.js";
+import { durationLabelToISO, durationLabelToSeconds } from "../shared/duration-label.js";
 import {
   showChannelModal,
   hideChannelModal,
@@ -109,61 +117,127 @@ async function openChannelImport() {
   }
 }
 
-async function savePlaylist() {
+async function cachePopupScrapedItems(items) {
+  const records = {};
+  for (const item of items) {
+    const durationISO = durationLabelToISO(item.durationLabel || "");
+    if (!item.title && !item.channel && !durationISO) continue;
+    records[item.id] = {
+      videoId: item.id,
+      title: item.title,
+      channel: item.channel,
+      durationISO,
+      durationSeconds: durationLabelToSeconds(item.durationLabel || ""),
+      isLive: durationISO ? durationISO === "LIVE" : undefined,
+      lastCachedAt: Date.now(),
+    };
+  }
+  if (
+    Object.keys(records).length &&
+    typeof state.videoService?.cacheScrapedMetadata === "function"
+  ) {
+    await state.videoService.cacheScrapedMetadata(records).catch(() => {});
+  }
+}
+
+async function updateSavePlaylistHint() {
+  const item = getById("save-playlist");
+  const desc = item?.querySelector(".menu-item-desc");
+  if (!item || !desc) return;
   try {
+    const tab = await getActiveTab();
+    const hasPlaylist = Boolean(extractYouTubePlaylistId(getTabUrl(tab)));
+    item.classList.toggle("menu-item-muted", !hasPlaylist);
+    desc.textContent = hasPlaylist
+      ? "Clones the active YT playlist"
+      : "Open a YouTube playlist page first";
+  } catch {
+    /* keep default label */
+  }
+}
+
+async function savePlaylist() {
+  const item = getById("save-playlist");
+  const desc = item?.querySelector(".menu-item-desc");
+  const prevDesc = desc?.textContent || "";
+  try {
+    showPageImportError();
     await log("INFO", "Popup: Save current YouTube playlist clicked");
     const activeTab = await getActiveTab();
     if (!activeTab) throw new Error("No active tab found");
+    const tabUrl = getTabUrl(activeTab);
     if (!isYoutubeTab(activeTab)) {
       await log("WARN", "Popup: Active tab is not YouTube");
-      return alert("The current tab is not a YouTube playlist tab");
+      return showPageImportError(
+        "Open a YouTube playlist page (youtube.com/playlist?list=...) or a video in a playlist to save it."
+      );
     }
 
     const tabId = activeTab.id;
+    const playlistId = extractYouTubePlaylistId(tabUrl);
+    if (desc) desc.textContent = "Reading playlist videos...";
     await log("INFO", `Popup: Fetching video IDs from tab ${tabId}`);
-    const result = await browser.scripting.executeScript({
-      target: { tabId },
-      files: ["/content-scripts/injectors/get-playlist-video-ids.js"],
-    });
+    let items = [];
+    try {
+      const result = await browser.scripting.executeScript({
+        target: { tabId },
+        files: ["/content-scripts/injectors/get-playlist-video-ids.js"],
+      });
+      items = normalizeScrapedPlaylistItems(result?.[0]?.result);
+    } catch (scriptErr) {
+      await log(
+        "WARN",
+        "Popup: Playlist DOM scrape failed, trying fallback",
+        getErrorMessage(scriptErr)
+      );
+    }
 
-    // Support both the legacy string[] shape and the object[] shape (id/title/...).
-    const rawResult = result[0].result;
-    const videoIds =
-      rawResult.length > 0 && typeof rawResult[0] === "object" && rawResult[0].id
-        ? rawResult.map((v) => v.id)
-        : rawResult;
+    let resolvedTitle = "";
+    if (items.length === 0 && playlistId) {
+      const fetched = await fetchYouTubePlaylistPage(playlistId);
+      items = normalizeScrapedPlaylistItems(fetched.videos);
+      resolvedTitle = fetched.title || "";
+    }
 
-    if (!videoIds || videoIds.length === 0) {
-      await log("WARN", "Popup: No video IDs returned from content script");
-      return alert("The current tab is not a YouTube playlist tab");
+    if (items.length === 0) {
+      await log("WARN", "Popup: No video IDs found on current tab");
+      return showPageImportError(
+        playlistId
+          ? "No videos were found in this playlist. Scroll the playlist or make sure it is not empty and retry."
+          : "Open a YouTube playlist page (youtube.com/playlist?list=...) or a video in a playlist to save it."
+      );
     }
 
     const current = await browser.tabs.get(tabId);
     if (
-      current.url !== activeTab.url ||
+      !sameTabPage(getTabUrl(current), tabUrl) ||
       current.windowId !== activeTab.windowId ||
       current.incognito
     ) {
       throw new Error("The playlist page changed or is private. Retry on the source page.");
     }
 
+    await cachePopupScrapedItems(items);
+
     const response = await browser.runtime.sendMessage({
       cmd: "capture",
       action: "start",
       args: {
-        ids: videoIds,
+        ids: items.map((v) => v.id),
         mode: "new",
         review: true,
-        title: activeTab.title || "Saved YouTube playlist",
+        title: cleanYouTubePlaylistTitle(resolvedTitle || activeTab.title),
         sourceTabId: tabId,
-        sourceTabUrl: activeTab.url,
+        sourceTabUrl: tabUrl,
       },
     });
     if (!response?.ok) throw new Error(response?.error || "Could not open playlist review.");
     window.close();
   } catch (e) {
     await log("ERROR", "Popup: Failed to save playlist", getErrorMessage(e));
-    alert("Failed to save playlist: " + getErrorMessage(e));
+    showPageImportError("Failed to save playlist: " + getErrorMessage(e));
+  } finally {
+    if (desc && prevDesc) desc.textContent = prevDesc;
   }
 }
 
@@ -262,6 +336,7 @@ async function init() {
   }
 
   updateTargetUI();
+  await updateSavePlaylistHint();
   await loadDefaultTabScope();
   await initTargetData();
 

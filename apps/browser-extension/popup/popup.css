@@ -371,6 +371,12 @@ html.ui-page .page-input {
 .menu-item:active {
   background: var(--hover);
 }
+.menu-item-muted {
+  opacity: 0.68;
+}
+.menu-item-muted:hover {
+  opacity: 0.9;
+}
 
 .menu-item-icon {
   width: 40px;
