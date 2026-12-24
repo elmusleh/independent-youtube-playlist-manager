@@ -120,7 +120,7 @@ async function dispatch(info, tab) {
     if (!SCOPES.some(([value]) => value === scope)) throw new Error("Invalid tab scope.");
     requireDestinationEnabled(destination, settings, "menu");
     await window.storeObject("contextMenuDestination", destination);
-    const result = await startCapture({ scope, anchor: tab });
+    const result = await startCapture({ scope, anchor: tab, mode: destination });
     if (!result.review)
       await alert(`Saved ${result.added} video(s); ${result.duplicates} already present.`, true);
   } else if (id.startsWith("yph:destination:")) {

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Popup and context-menu tab capture reliability: mapped the `"all-this-window-include"` popup scope to `"window"`, resolved unloaded/sleeping tabs via `tab.pendingUrl`, added support for additional YouTube URL variants (`/watch/`, `/v/`, `/watch/<id>`, `youtube-nocookie.com`, consent/attribution links), tolerated benign anchor URL hash/time changes, added inline popup error display, and fixed Firefox Android full-page popup anchor selection.
 - README no longer shows a broken demo image: the `docs/demo.gif` link is removed until the GIF exists (issue #117).
 - The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.
 
