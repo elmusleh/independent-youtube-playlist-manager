@@ -34,20 +34,29 @@ merge time.
 **The repo is the truth, not these files.** If a document disagrees with code, tests or
 `git log`, the document is stale: fix it in the same PR rather than working around it.
 
-**On stop, update `.ai-sync/HANDOFF.md`** — state, not narrative — and tick off
-`PROGRESS.md`. Append to `HISTORY.md` only when retiring detail from `HANDOFF.md`.
-Update these shared files **once, at stop, under the editing lock** — they are
-single-writer. Mid-session detail belongs in `.ai-sync/sessions/<date>-<slug>.md`; two
-sessions editing `HANDOFF`/`PROGRESS` concurrently is what produces their merge conflicts.
+**On stop, record session state cleanly:**
+
+- For **parallel / feature PRs**, prefer writing a dedicated per-PR note in
+  `.ai-sync/sessions/<date>-<slug>.md` rather than editing `HANDOFF.md` / `PROGRESS.md`
+  in every PR, so concurrent PRs do not conflict on shared summary files.
+- Roll session notes into `.ai-sync/HANDOFF.md` (state, not narrative) and tick off
+  `PROGRESS.md` periodically or on single-writer integration passes under the editing lock.
+  Append to `HISTORY.md` only when retiring detail from `HANDOFF.md`.
 
 **Every session MUST end with a commit — never leave implementation work uncommitted.**
 After implementing: (1) run `npm run check` and `npm run build` (evidence, not
-assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); (3) update
-`AGENTS.md` + `.ai-sync/HANDOFF.md`/`PLAN.md`/`PROGRESS.md` to record what changed and
-the commit SHA; and (4) explicitly warn the owner of any branch change you observed
-(e.g. a concurrent session moved the checkout) and of the current PR status. Leaving
-edits in the working tree across sessions risks losing them to — or clobbering — a
-parallel agent.
+assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); (3) record
+what changed and the commit SHA (in `.ai-sync/sessions/<date>-<slug>.md` or
+`HANDOFF.md`/`PROGRESS.md`); and (4) if a concurrent session moved the main checkout or
+opened/updated a PR, report it in a **3-field actionable notice** so the owner immediately
+knows whether anything is wrong:
+
+- **Status:** `Safe (isolated in worktree)` or `Action needed (<reason>)`
+- **Blocker?** `No` or `Yes (<what is blocked>)`
+- **What you need to do:** `Nothing` or a concrete 1-line next step (plus current PR status)
+
+Leaving edits in the working tree across sessions risks losing them to — or clobbering —
+a parallel agent.
 
 `AGENTS.md` is owner-approval-gated: writing it may require explicit consent. If a merge
 conflict involves `AGENTS.md`, resolve it **before** the merge and flag it to the owner —
