@@ -3,6 +3,43 @@
 > State, not narrative. Older entries (2026-11-01 … 2026-11-06) were retired to
 > `HISTORY.md` on 2026-11-29. Trust this file until the repo disagrees.
 
+## Snapshot (2026-12-24)
+
+| Item                        | State                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `main`                      | `076a8d4` — **v1.3.0**, latest release (tag `v1.3.0`)                                                    |
+| `next`                      | `7aadbb3` — 1.4.0 **in development**, unreleased; versions read `1.4.0`; betas publish as `1.4.0-beta.N` |
+| Open PRs / Alerts           | 0 open PRs, 0 open Dependabot alerts, 0 open CodeQL alerts                                               |
+| `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next   |
+| Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                               |
+
+## 2026-12-24 — Security cleanup & 8-feature roadmap landed on `next` (PRs #165–#174)
+
+All 10 PRs passed 12/12 GitHub Actions checks and were squash-merged into `next`:
+
+- **PR #165** (`7ead19e`): bumped `vite` 8.3.5 → 8.4.5 (critical RCE advisory).
+- **PR #166** (`d490d0b`): consolidated Dependabot PRs #162–#164 and resolved `postcss-selector-parser` / `semver` advisories across all 3 trees (`root`, `playlist-manager`, `web-portal`).
+- **PR #167** (`b6cdfbb`): fixed popup tab-capture scope mapping (`all-this-window-include` → `window`), unloaded/sleeping tab resolution via `tab.pendingUrl`, expanded YouTube URL parsing, benign anchor URL tolerance, inline popup errors, and Firefox Android full-page popup anchor fallback; extracted `background/capture-tabs.js`.
+- **PR #168** (`656bfef`): fixed Google HTTP 400 URL overflow on "Play All" for large local playlists by hard-capping `/watch_videos?video_ids=...` to 50 valid IDs per tab (`play-all-urls.ts`), clamping chunk size to `1..50`, and capping auto-opened tabs to 10.
+- **PR #169** (`fe0ded4`): pruned deleted playlist IDs from `favoritePlaylistIds` and `watchLaterPlaylistId`, self-healed orphaned `local-*` pins, and made `Sidebar.svelte` / `Pinned.svelte` refresh reactively.
+- **PR #170** (`979a4af`): added `Manage` (`#/manage?select=<id>` pre-selection + auto-pagination + scroll/highlight) and direct `Delete` quick actions (`PlaylistQuickActions.svelte`) in `PlaylistEditor.svelte`, plus auto-incremented default local playlist names (`shared/playlist-naming.js`).
+- **PR #171** (`ea24839`): added live watched status & percentage (`✓ Watched` / `Watched N%`) and thumbnail progress strip to `PlaylistVideo.svelte` (`watch-progress.ts`, `WatchProgressBadge.svelte`).
+- **PR #172** (`a37b857`, closes `#135`): added multi-format playlist export and import (**JSON, CSV, M3U / #EXTM3U**) in Manage Playlists (`ExportFormatModal.svelte`) and Settings (`BackupSettings.svelte`), backed by `services/playlist-export.ts`; raised `bundle.css` budget ceiling to `244 KiB` and updated 4 `settings` visual snapshots.
+- **PR #173** (`ac9c7d6`): added durable background metadata enrichment queue (`background/metadata-queue.js`, `yph_metadata_bg_queue`) with MV3 alarm resume, polite 25-video batching/backoff, `autoFetchMetadata` opt-out/resume support, and live Playlist Editor cache refresh (`editor-metadata-sync.ts`).
+- **PR #174** (`7aadbb3`): added responsive Stable vs. Beta/Nightly channel switch (`ReleaseChannelInstall.tsx`) on the Web Portal backed by `/api/releases`, plus unlisted AMO-signed Firefox Beta `.xpi` packaging/signing (`build-firefox-beta.js`, `sign-firefox-beta.js`, side-by-side Gecko ID `independent-yt-playlist-manager-beta@elmusleh.github.io`, `/api/firefox-beta-updates`, and `.github/workflows/beta-release.yml` wiring).
+
+**Integrated `next` (`7aadbb3`) verification:**
+
+- `npm run check`: PASS (98 test files, 841 unit tests, ESLint, Prettier, contracts, file-size, svelte-check, CSS bundle, lockfiles, release guards).
+- `npm run build`: PASS (Chrome, Firefox, Edge + budgets).
+- `npm run test:extension`: PASS (102 route/viewport checks, 13 interaction groups, Edge package check, 0 runtime errors).
+- `npm run test:visual`: PASS (24/24 light/dark × mobile/desktop snapshots).
+- Cross-device Playwright check: PASS (0px horizontal overflow across 320px, 375px, 768px, 1280px, 1440px on Web Portal Stable/Beta toggle, `/api/releases`, `/api/firefox-beta-updates`, and Extension Editor/Manage/Export/Settings flows).
+
+**Owner action to enable automated Firefox Beta `.xpi` signing:**
+
+- Add `AMO_API_KEY` and `AMO_API_SECRET` to GitHub Actions Repository Secrets, then trigger **Actions → Beta Release (next) → Run workflow** to publish a signed unlisted `.xpi` prerelease.
+
 ## Snapshot (2026-11-29)
 
 | Item                        | State                                                                                                  |
