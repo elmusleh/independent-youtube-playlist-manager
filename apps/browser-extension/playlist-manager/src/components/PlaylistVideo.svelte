@@ -1,7 +1,9 @@
 <script lang="ts">
   import SimpleButton from "./SimpleButton.svelte";
   import ArchivedThumbnail from "./ArchivedThumbnail.svelte";
+  import WatchProgressBadge from "./editor/WatchProgressBadge.svelte";
   import type { Video } from "../types/model.js";
+  import type { WatchProgressInfo } from "../utils/watch-progress";
   import { requestConfirm } from "../stores/confirmation.js";
   import Fa from "svelte-fa";
   import {
@@ -25,6 +27,7 @@
     onmove,
     canMoveUp = false,
     canMoveDown = false,
+    watchProgress = null,
   }: {
     video: Video;
     active: boolean;
@@ -38,30 +41,20 @@
     onmove?: (direction: -1 | 1) => void;
     canMoveUp?: boolean;
     canMoveDown?: boolean;
+    watchProgress?: WatchProgressInfo | null;
   } = $props();
 
   function videoClicked() {
-    if (selectable) {
-      toggleSelect();
-      return;
-    }
-
-    let url = video.url;
-    if (playlistId && playlistId.startsWith("local-")) {
-      url += `#yph_local_list=${playlistId}`;
-    }
-
-    window.open(url, "_blank");
+    if (selectable) return toggleSelect();
+    const suffix = playlistId?.startsWith("local-") ? `#yph_local_list=${playlistId}` : "";
+    window.open(video.url + suffix, "_blank");
   }
-
   function toggleSelect(e?: Event) {
-    if (e) e.stopPropagation();
-    if (ontoggleSelect) ontoggleSelect(video);
+    e?.stopPropagation();
+    ontoggleSelect?.(video);
   }
-
   function handleKeydown(event: KeyboardEvent) {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       videoClicked();
     }
@@ -176,6 +169,7 @@
           {formatDuration(video.durationISO || video.duration || video.durationSeconds)}
         </span>
       {/if}
+      <WatchProgressBadge progress={watchProgress} mode="bar" />
     </div>
   {/if}
   <div class="video-details">
@@ -206,6 +200,7 @@
             {/if}
           </span>
         {/if}
+        <WatchProgressBadge progress={watchProgress} mode="badge" />
       </div>
     {/if}
   </div>
