@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { FlaskConical, ShieldCheck, ExternalLink, Bug } from "lucide-react";
+import { ChevronDown, ExternalLink, FlaskConical, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { REPO_RELEASES_URL, type ReleaseChannelsSummary } from "@/lib/releases";
 
@@ -11,8 +11,6 @@ type Channel = "stable" | "beta";
 const CHROME_STORE_URL =
   "https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid";
 const FIREFOX_AMO_URL = "https://addons.mozilla.org/en-US/firefox/addon/iypm/";
-const BUG_REPORT_URL =
-  "https://github.com/elmusleh/independent-youtube-playlist-manager/issues/new?template=bug_report.yml";
 
 interface ReleaseChannelInstallProps {
   edgeStoreUrl: string;
@@ -20,6 +18,7 @@ interface ReleaseChannelInstallProps {
 
 export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallProps) {
   const [channel, setChannel] = useState<Channel>("stable");
+  const [showBetaHelp, setShowBetaHelp] = useState(false);
   const [releases, setReleases] = useState<ReleaseChannelsSummary | null>(null);
 
   useEffect(() => {
@@ -34,21 +33,26 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
   const isBeta = channel === "beta";
   const stableTag = releases?.stable.tag || "v1.3.0";
   const betaTag = releases?.beta.tag || "Beta";
+  const activeTag = isBeta ? betaTag : stableTag;
+  const activeReleaseUrl = isBeta
+    ? releases?.beta.releaseUrl || REPO_RELEASES_URL
+    : releases?.stable.releaseUrl || `${REPO_RELEASES_URL}/latest`;
+
+  const hasSignedXpi = Boolean(releases?.beta.firefoxXpiUrl);
   const betaFirefoxUrl =
     releases?.beta.firefoxXpiUrl ||
     releases?.beta.firefoxZipUrl ||
     releases?.beta.releaseUrl ||
     REPO_RELEASES_URL;
-  const hasSignedXpi = Boolean(releases?.beta.firefoxXpiUrl);
   const betaChromeUrl =
     releases?.beta.chromeZipUrl || releases?.beta.releaseUrl || REPO_RELEASES_URL;
   const betaEdgeUrl = releases?.beta.edgeZipUrl || releases?.beta.releaseUrl || REPO_RELEASES_URL;
 
   const btnClass =
-    "group w-full sm:w-auto btn-responsive-lg font-semibold bg-white border-zinc-200 hover:bg-red-600 hover:border-red-600 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/25 active:translate-y-0 text-zinc-900 touch-target-44 whitespace-nowrap";
+    "group w-full sm:w-auto h-12 sm:h-14 px-5 sm:px-6 text-sm sm:text-base font-semibold bg-white border-zinc-200 hover:bg-red-600 hover:border-red-600 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/25 active:translate-y-0 text-zinc-900 touch-target-44 whitespace-nowrap";
 
   return (
-    <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-3 pt-responsive">
+    <div className="w-full max-w-4xl mx-auto px-4 flex flex-col items-center gap-3.5 pt-responsive">
       {/* Stable vs. Beta Channel Switch */}
       <div
         role="tablist"
@@ -60,7 +64,10 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
           role="tab"
           aria-selected={!isBeta}
           data-testid="channel-stable-tab"
-          onClick={() => setChannel("stable")}
+          onClick={() => {
+            setChannel("stable");
+            setShowBetaHelp(false);
+          }}
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
             !isBeta ? "bg-zinc-900 text-white shadow-sm" : "text-zinc-600 hover:text-zinc-900"
           }`}
@@ -78,24 +85,28 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
           data-testid="channel-beta-tab"
           onClick={() => setChannel("beta")}
           className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-            isBeta ? "bg-amber-600 text-white shadow-sm" : "text-zinc-600 hover:text-zinc-900"
+            isBeta ? "bg-red-600 text-white shadow-sm" : "text-zinc-600 hover:text-zinc-900"
           }`}
         >
           <FlaskConical className="h-3.5 w-3.5" />
-          <span>Beta / Nightly</span>
-          <span className={`font-mono text-[11px] ${isBeta ? "text-amber-100" : "text-zinc-400"}`}>
+          <span>Beta</span>
+          <span className={`font-mono text-[11px] ${isBeta ? "text-red-100" : "text-zinc-400"}`}>
             {betaTag}
           </span>
         </button>
       </div>
 
-      {/* Browser Install Buttons */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-responsive w-full">
+      {/* Browser Install Buttons (single row on desktop/tablet, stacked on phone) */}
+      <div
+        data-testid="browser-install-row"
+        className="flex flex-col sm:flex-row sm:flex-wrap md:flex-nowrap items-center justify-center gap-3 sm:gap-4 w-full"
+      >
         {!isBeta ? (
           <>
             <Button
               variant="outline"
               size="lg"
+              data-testid="chrome-install-button"
               className={btnClass}
               onClick={() => window.open(CHROME_STORE_URL, "_blank", "noopener,noreferrer")}
             >
@@ -111,6 +122,7 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
             <Button
               variant="outline"
               size="lg"
+              data-testid="firefox-install-button"
               className={btnClass}
               onClick={() => window.open(FIREFOX_AMO_URL, "_blank", "noopener,noreferrer")}
             >
@@ -152,27 +164,6 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
             <Button
               variant="outline"
               size="lg"
-              data-testid="beta-firefox-button"
-              className={btnClass}
-              onClick={() => window.open(betaFirefoxUrl, "_blank", "noopener,noreferrer")}
-            >
-              <Image
-                src="/firefox.svg"
-                alt="Firefox Logo"
-                width={18}
-                height={18}
-                className="mr-2.5 flex-shrink-0"
-              />
-              <span className="flex flex-col items-start leading-none">
-                <span>{hasSignedXpi ? "Install Firefox Beta (.xpi)" : "Firefox Beta"}</span>
-                <span className="mt-1 text-xs font-normal text-zinc-500 transition-colors group-hover:text-red-100">
-                  {hasSignedXpi ? "Unlisted · Side-by-side" : "Pre-release package"}
-                </span>
-              </span>
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
               data-testid="beta-chrome-button"
               className={btnClass}
               onClick={() => window.open(betaChromeUrl, "_blank", "noopener,noreferrer")}
@@ -185,9 +176,30 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
                 className="mr-2.5 flex-shrink-0"
               />
               <span className="flex flex-col items-start leading-none">
-                <span>Chrome Beta (.zip)</span>
+                <span>Chrome Beta</span>
                 <span className="mt-1 text-xs font-normal text-zinc-500 transition-colors group-hover:text-red-100">
-                  Load unpacked
+                  ZIP · Load unpacked
+                </span>
+              </span>
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              data-testid="beta-firefox-button"
+              className={btnClass}
+              onClick={() => window.open(betaFirefoxUrl, "_blank", "noopener,noreferrer")}
+            >
+              <Image
+                src="/firefox.svg"
+                alt="Firefox Logo"
+                width={18}
+                height={18}
+                className="mr-2.5 flex-shrink-0"
+              />
+              <span className="flex flex-col items-start leading-none">
+                <span>Firefox Beta</span>
+                <span className="mt-1 text-xs font-normal text-zinc-500 transition-colors group-hover:text-red-100">
+                  {hasSignedXpi ? "Signed .xpi · Side-by-side" : "Pre-release package"}
                 </span>
               </span>
             </Button>
@@ -206,9 +218,9 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
                 className="mr-2.5 flex-shrink-0"
               />
               <span className="flex flex-col items-start leading-none">
-                <span>Edge Beta (.zip)</span>
+                <span>Edge Beta</span>
                 <span className="mt-1 text-xs font-normal text-zinc-500 transition-colors group-hover:text-red-100">
-                  Load unpacked
+                  ZIP · Load unpacked
                 </span>
               </span>
             </Button>
@@ -216,41 +228,97 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
         )}
       </div>
 
-      {/* Beta Testing Guidance */}
-      {isBeta && (
-        <div
-          data-testid="beta-channel-notice"
-          className="w-full rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-left text-xs text-amber-950 space-y-1.5"
+      {/* Shared Release Notes Line + Optional Beta Install Guide Toggle */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-zinc-500">
+        <a
+          href={activeReleaseUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="channel-release-notes-link"
+          className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-red-600 transition-colors"
         >
-          <p className="font-semibold">
-            Pre-release testing channel ({betaTag}) — built from <code>next</code>
-          </p>
-          <p className="text-amber-900/90 leading-relaxed">
-            <strong>Firefox:</strong> Installs side-by-side under a separate Beta ID without
-            touching your Stable playlists. <strong>Chrome / Edge:</strong> Unzip and load via{" "}
-            <code>chrome://extensions</code> → Developer mode → Load unpacked.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href={releases?.beta.releaseUrl || REPO_RELEASES_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-amber-900 underline hover:text-red-700"
+          <span>{activeTag} release notes</span>
+          <ExternalLink className="h-3 w-3" />
+        </a>
+
+        {isBeta && (
+          <>
+            <span aria-hidden="true" className="text-zinc-300">
+              ·
+            </span>
+            <button
+              type="button"
+              data-testid="beta-install-guide-toggle"
+              aria-expanded={showBetaHelp}
+              onClick={() => setShowBetaHelp((prev) => !prev)}
+              className="inline-flex items-center gap-1 font-medium text-zinc-600 hover:text-zinc-900 transition-colors cursor-pointer"
             >
-              <ExternalLink className="h-3 w-3" />
-              Release notes &amp; assets
-            </a>
-            <a
-              href={BUG_REPORT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-amber-900 underline hover:text-red-700"
-            >
-              <Bug className="h-3 w-3" />
-              Report a beta bug
-            </a>
-          </div>
-        </div>
+              <span>How to install Beta</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  showBetaHelp ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Expandable Per-Browser Beta Install Instructions */}
+      {isBeta && showBetaHelp && (
+        <ul
+          data-testid="beta-install-guide"
+          className="w-full max-w-2xl rounded-xl border border-zinc-200/90 bg-white/90 backdrop-blur-sm shadow-sm px-4 py-3 text-left text-xs text-zinc-700 divide-y divide-zinc-100"
+        >
+          <li className="flex items-start gap-2.5 py-2 first:pt-0">
+            <Image
+              src="/firefox.svg"
+              alt=""
+              width={15}
+              height={15}
+              className="mt-0.5 flex-shrink-0"
+            />
+            <span>
+              <strong className="text-zinc-900">Firefox Desktop:</strong> Click{" "}
+              <strong className="text-zinc-900">Firefox Beta</strong> above to install the signed{" "}
+              <code className="text-[11px] bg-zinc-100 px-1 py-0.5 rounded">.xpi</code> side-by-side
+              with Stable. Updates arrive automatically.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5 py-2">
+            <Image
+              src="/firefox.svg"
+              alt=""
+              width={15}
+              height={15}
+              className="mt-0.5 flex-shrink-0"
+            />
+            <span>
+              <strong className="text-zinc-900">Firefox Android:</strong> Download the{" "}
+              <code className="text-[11px] bg-zinc-100 px-1 py-0.5 rounded">.xpi</code> file, then
+              open Firefox Settings, choose{" "}
+              <strong className="text-zinc-900">Install extension from file</strong>, and pick the
+              downloaded file.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5 py-2 last:pb-0">
+            <span className="inline-flex items-center gap-1 mt-0.5 flex-shrink-0">
+              <Image src="/chrome.svg" alt="" width={14} height={14} />
+              <Image src="/edge.svg" alt="" width={14} height={14} />
+            </span>
+            <span>
+              <strong className="text-zinc-900">Chrome &amp; Edge:</strong> Unzip the{" "}
+              <code className="text-[11px] bg-zinc-100 px-1 py-0.5 rounded">.zip</code>, open{" "}
+              <code className="text-[11px] bg-zinc-100 px-1 py-0.5 rounded">
+                chrome://extensions
+              </code>{" "}
+              or{" "}
+              <code className="text-[11px] bg-zinc-100 px-1 py-0.5 rounded">edge://extensions</code>
+              , enable Developer mode, and click{" "}
+              <strong className="text-zinc-900">Load unpacked</strong>.
+            </span>
+          </li>
+        </ul>
       )}
     </div>
   );

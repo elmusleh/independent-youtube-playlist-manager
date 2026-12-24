@@ -11,7 +11,7 @@ When reporting a bug, please include:
 
 1. **Browser & version** (e.g., Chrome 126, Edge 126, Firefox 140).
 2. **Extension version** (visible in Settings → System Info).
-3. **Steps to reproduce** — what you did, what you expected, what happened.
+3. **Steps to reproduce:** what you did, what you expected, and what happened.
 4. **Screenshots** or error messages, if any.
 
 ## Platform Support Overview
@@ -27,7 +27,7 @@ See [`SYNC_COMPATIBILITY.md`](SYNC_COMPATIBILITY.md) for the full compatibility 
 | Firefox Desktop         | ✅        | Supabase + File (partial) | Full capture     |
 | Firefox Android (Fenix) | ✅        | Supabase only             | No context menus |
 
-### Planned — on hold (Client-Only)
+### Planned (on hold, Client-Only)
 
 | Platform       | Target                            | Sync            | Playback                   | Status       |
 | -------------- | --------------------------------- | --------------- | -------------------------- | ------------ |
@@ -61,13 +61,13 @@ Your Google Cloud OAuth client is missing the correct redirect URI. Open **Setti
 
 All data is stored locally in your browser (`browser.storage.local` + IndexedDB). Use **Settings → Export** to save a JSON backup (Schema v2), CSV, or M3U. To restore, import the backup with merge or overwrite mode.
 
-### I removed the extension — is my data gone?
+### I removed the extension. Is my data gone?
 
 Yes. Removing the extension permanently deletes all local data **unless** you exported a backup first. Always export before uninstalling.
 
 ### Does the extension work on Android?
 
-Yes — Firefox for Android (Fenix) is supported. Chrome for Android does not support extensions. On Android, sign-in falls back to a tab-based OAuth flow automatically.
+Yes. Firefox for Android (Fenix) is supported. Chrome for Android does not support extensions. On Android, sign-in falls back to a tab-based OAuth flow automatically.
 
 ### The right-click "Add to Playlist Builder" menu doesn't appear
 
@@ -94,4 +94,4 @@ Context menus are desktop-only. On Android/Fenix they are skipped by design.
 
 ## Still stuck?
 
-Open a GitHub issue with the details above — we'll respond as quickly as possible.
+Open a GitHub issue with the details above and we'll respond as quickly as possible.

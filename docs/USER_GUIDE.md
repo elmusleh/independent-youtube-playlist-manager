@@ -150,7 +150,7 @@ The cards at the top count the cached metadata entries:
 | ----------------- | ----------------------------------------------------------------------------------------------------- |
 | Cached entries    | Videos with a metadata row in the local database                                                      |
 | Complete          | Resolved: title, channel and duration are present, or the video is known to be private/deleted/broken |
-| Needs attention   | Everything that is not resolved — this is the number on the sidebar badge                             |
+| Needs attention   | Everything that is not resolved (this is the number on the sidebar badge)                             |
 | Missing duration  | Has a title and channel but no usable duration                                                        |
 | Live streams      | Explicitly reported as live, so a duration is not expected                                            |
 | Private / deleted | Can never be fetched again; counted as resolved                                                       |
