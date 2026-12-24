@@ -46,11 +46,10 @@
   import BulkActionsBar from "./editor/BulkActionsBar.svelte";
   import PlaylistModals from "./editor/PlaylistModals.svelte";
   import MultiSortModal from "./editor/MultiSortModal.svelte";
+  import PlaylistQuickActions from "./editor/PlaylistQuickActions.svelte";
   import RangeSelectModal from "./RangeSelectModal.svelte";
   import SimpleButton from "../components/SimpleButton.svelte";
   import UndoToast from "./UndoToast.svelte";
-
-  // Utils
   import * as utils from "../utils/playlist-utils";
   import { dbGetMetadataBatch, dbPutMetadataBatch } from "../services/db-service.js";
   import { builderAdditions } from "../utils/builder-capture";
@@ -1551,6 +1550,7 @@
         onSave={handleManualSave}
       >
         {#snippet rightActions()}
+          <PlaylistQuickActions {playlist} videoCount={videos.length} {isPlaylistBuilder} />
           {#if showUndoToast}
             <SimpleButton
               secondary
