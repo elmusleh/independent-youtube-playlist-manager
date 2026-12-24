@@ -20,6 +20,8 @@ release PR to `main`.
 - [x] Approval-gated store publishing job (`publish-stores`) and `publish:*` scripts
 - [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
 - [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
+- [x] Web Portal footer Theme switcher (System / Light / Dark, SSR zero-flash via `iypm_theme`) + Language selector & 6-language translations (`en`, `es`, `fr`, `de`, `ar` RTL, `ja`, SSR via `iypm_locale`) on `feat/portal-theme-i18n`
+- [ ] Future: commission or craft a higher-quality bespoke `IYPM` logo redesign (initial AI-generated candidates rejected as too generic/cheap; keep current `icon-master.png` until a better design is ready), then regenerate portal (`npm run assets:portal`) and browser extension/store icons
 - [ ] Owner: review/merge web-portal-only PR #178 into `main` to publish the Stable/Beta UI and `/api/firefox-beta-updates` to `https://iypm.vercel.app`
 - [ ] Store secrets for `publish-stores` (see `docs/TODO_RELEASE_AUTOMATION.md`)
 - [ ] Owner: test Beta prerelease and trigger v1.4.0 release PR to `main` when ready

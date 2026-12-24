@@ -13,6 +13,21 @@
 | `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next                      |
 | Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                                                  |
 
+## 2026-12-24 — Web Portal Theme Switcher (System/Light/Dark) + Multi-Language Footer (`feat/portal-theme-i18n`)
+
+- **Worktree & Branch:** `/home/steve/dev/iypm-worktrees/portal-theme-i18n` on `feat/portal-theme-i18n` off `origin/next` (`6a324f2`), isolated from the main checkout where PR #178 (`feat/portal-beta-live-main`) was concurrently active (`1df3b8f` → `ff505ed`).
+- **Theme Switcher (`ThemeToggle.tsx`, `lib/theme.ts`, `PreferencesProvider.tsx`, `globals.css`, `tailwind.config.ts`, `layout.tsx`):**
+  - Cookie-backed SSR zero-flash `system | light | dark` theme (`iypm_theme` cookie + `<html data-theme>` + Tailwind custom `dark` variant matching `[data-theme="dark"]` and `@media (prefers-color-scheme: dark)` when not `light`), mirroring `/home/steve/dev/labturns`.
+  - Synchronized instant theme transitions (`html.theme-switching`) so off-screen elements never lag during theme switches.
+- **Language Selector & 6-Locale i18n (`LanguageToggle.tsx`, `lib/i18n.ts`, `lib/translations.ts`):**
+  - Cookie-backed SSR locale (`iypm_locale` cookie + `<html lang dir>`) with compact footer popover next to `ThemeToggle`.
+  - Complete translations for **6 popular languages**: English (`en`), Spanish (`es`), French (`fr`), German (`de`), Arabic (`ar`, full `dir="rtl"` + `<bdi dir="ltr">` for version tags/URLs), and Japanese (`ja`).
+- **Footer & Mobile CLS Polish (`Footer.tsx`, `ReleaseChannelInstall.tsx`, `page.tsx`, `Navbar.tsx`):**
+  - Single-line desktop footer at `1440px` with responsive mobile stacking; tightened `< 360px` channel tab pill padding to eliminate 320px CLS when `/api/releases` populates `1.4.0-beta.34`.
+- **Logo Redesign (Deferred — Current Logo Kept):**
+  - Initial AI-generated candidates were rejected by owner; current `icon-master.png` and all portal/extension icons remain unchanged. Recorded as a future item in `.ai-sync/PROGRESS.md` until a higher-craft design is ready.
+- **Skills used:** `localization-design` (`/home/steve/.agents/skills/localization-design/SKILL.md`), `dark-mode-design` (`/home/steve/.agents/skills/dark-mode-design/SKILL.md`).
+
 ## 2026-12-24 — Security cleanup & 8-feature roadmap landed on `next` (PRs #165–#174)
 
 All 10 PRs passed 12/12 GitHub Actions checks and were squash-merged into `next`:
