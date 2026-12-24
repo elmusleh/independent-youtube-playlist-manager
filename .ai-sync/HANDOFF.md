@@ -5,13 +5,13 @@
 
 ## Snapshot (2026-12-24)
 
-| Item                        | State                                                                                                    |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `main`                      | `076a8d4` — **v1.3.0**, latest release (tag `v1.3.0`)                                                    |
-| `next`                      | `7aadbb3` — 1.4.0 **in development**, unreleased; versions read `1.4.0`; betas publish as `1.4.0-beta.N` |
-| Open PRs / Alerts           | 0 open PRs, 0 open Dependabot alerts, 0 open CodeQL alerts                                               |
-| `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next   |
-| Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                               |
+| Item                        | State                                                                                                                       |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `main`                      | `076a8d4` — **v1.3.0**, latest release (tag `v1.3.0`); web-portal-only **PR #178** open (12/12 green, awaiting owner merge) |
+| `next`                      | `6a324f2` — 1.4.0 **in development**, unreleased; latest signed beta prerelease: `1.4.0-beta.34` (unlisted AMO `.xpi` live) |
+| Open PRs / Alerts           | 1 open PR (#178 web-portal-only → `main`, all checks green), 0 open Dependabot alerts, 0 open CodeQL alerts                 |
+| `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next                      |
+| Stores                      | Chrome, Edge, Firefox listings live (links in `README.md`)                                                                  |
 
 ## 2026-12-24 — Security cleanup & 8-feature roadmap landed on `next` (PRs #165–#174)
 
@@ -27,18 +27,23 @@ All 10 PRs passed 12/12 GitHub Actions checks and were squash-merged into `next`
 - **PR #172** (`a37b857`, closes `#135`): added multi-format playlist export and import (**JSON, CSV, M3U / #EXTM3U**) in Manage Playlists (`ExportFormatModal.svelte`) and Settings (`BackupSettings.svelte`), backed by `services/playlist-export.ts`; raised `bundle.css` budget ceiling to `244 KiB` and updated 4 `settings` visual snapshots.
 - **PR #173** (`ac9c7d6`): added durable background metadata enrichment queue (`background/metadata-queue.js`, `yph_metadata_bg_queue`) with MV3 alarm resume, polite 25-video batching/backoff, `autoFetchMetadata` opt-out/resume support, and live Playlist Editor cache refresh (`editor-metadata-sync.ts`).
 - **PR #174** (`7aadbb3`): added responsive Stable vs. Beta/Nightly channel switch (`ReleaseChannelInstall.tsx`) on the Web Portal backed by `/api/releases`, plus unlisted AMO-signed Firefox Beta `.xpi` packaging/signing (`build-firefox-beta.js`, `sign-firefox-beta.js`, side-by-side Gecko ID `independent-yt-playlist-manager-beta@elmusleh.github.io`, `/api/firefox-beta-updates`, and `.github/workflows/beta-release.yml` wiring).
+- **Beta Prerelease `1.4.0-beta.34`**: cut via `Beta Release (next)` with `AMO_API_KEY`/`AMO_API_SECRET` repository secrets; Mozilla-signed unlisted `independent-youtube-playlist-manager-firefox-beta.xpi` attached to GitHub Releases.
+- **PR #176** (`c5ccf98`): polished Web Portal layout (Chrome/Firefox/Edge single horizontal row on tablet/desktop, `Stable | Beta` switch, shared release-notes link + expandable per-browser Beta install guide, `Star on GitHub` CTA, `Changelog` footer link) and removed em dashes across `apps/web-portal/src/`, `README.md`, `docs/USER_GUIDE.md`, `docs/SUPPORT.md`, and `docs/RELEASE_NOTES.md`.
+- **PR #177** (`6a324f2`): full `/playlist?list=...` support for **Save current playlist** (popup + context menu) without playing a video first (`shared/playlist-page.js`, expanded `get-playlist-video-ids.js`, `ytInitialData`/HTML fallback, Watch Later `WL`/Liked `LL` support, scraped metadata caching, clean inline popup hint).
+- **PR #178 (open → `main`, 12/12 green)**: web-portal-only update + `main` lockfile security audit fixes; ready for owner review/squash-merge to publish the Stable/Beta UI and `/api/firefox-beta-updates` to `https://iypm.vercel.app`.
 
-**Integrated `next` (`7aadbb3`) verification:**
+**Integrated `next` (`6a324f2`) verification:**
 
-- `npm run check`: PASS (98 test files, 841 unit tests, ESLint, Prettier, contracts, file-size, svelte-check, CSS bundle, lockfiles, release guards).
-- `npm run build`: PASS (Chrome, Firefox, Edge + budgets).
-- `npm run test:extension`: PASS (102 route/viewport checks, 13 interaction groups, Edge package check, 0 runtime errors).
+- `npm run check`: PASS (99 test files, 845 unit tests, ESLint, Prettier, contracts, file-size, svelte-check, CSS bundle, lockfiles, release guards).
+- `npm run build`: PASS (Chrome, Firefox, Edge + 53 reachable runtime modules + budgets).
+- `npm run test:extension`: PASS (102 route/viewport checks, 13 interaction groups, Firefox background boot, popup sizing contract, Edge package check, 0 runtime errors).
 - `npm run test:visual`: PASS (24/24 light/dark × mobile/desktop snapshots).
-- Cross-device Playwright check: PASS (0px horizontal overflow across 320px, 375px, 768px, 1280px, 1440px on Web Portal Stable/Beta toggle, `/api/releases`, `/api/firefox-beta-updates`, and Extension Editor/Manage/Export/Settings flows).
+- Cross-device Playwright checks: PASS (0px overflow across 320px–1440px; Chrome/Firefox/Edge verified on identical `y` coordinate row across 768px/1024px/1440px in both Stable and Beta modes).
 
-**Owner action to enable automated Firefox Beta `.xpi` signing:**
+**Owner actions:**
 
-- Add `AMO_API_KEY` and `AMO_API_SECRET` to GitHub Actions Repository Secrets, then trigger **Actions → Beta Release (next) → Run workflow** to publish a signed unlisted `.xpi` prerelease.
+- Review/merge **PR #178** into `main` to publish the updated Stable/Beta portal and `/api/firefox-beta-updates` to `https://iypm.vercel.app` (no extension release triggered).
+- Optionally run **Actions → Beta Release (next) → Run workflow** to publish a newer beta `.xpi` that also includes PR #177 (`Save current playlist` on `/playlist?list=...`).
 
 ## Snapshot (2026-11-29)
 
