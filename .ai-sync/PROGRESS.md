@@ -1,15 +1,25 @@
-## 1.4.0 — in development on `next` (reviewed 2026-11-29)
+## 1.4.0 — in development on `next` (updated 2026-12-24)
 
 1.4.0 is the upcoming release. It ships only when the owner asks; the owner merges the
 release PR to `main`.
 
+- [x] Security & Dependabot cleanup (#165, #166) — 0 open Dependabot/CodeQL alerts, 0 open PRs
+- [x] Popup & context-menu tab capture reliability fixes (#167)
+- [x] Fix Google HTTP 400 URL overflow on "Play All" for large local playlists (#168)
+- [x] Auto-prune deleted playlists from pinned sidebar favorites & reactive sidebar reload (#169)
+- [x] Playlist Editor quick Manage (`#/manage?select=<id>`) & Delete actions + auto-incremented default names (#170)
+- [x] Live watched status & percentage badge + thumbnail progress bar on Playlist Editor rows (#171)
+- [x] Multi-format playlist export & import (JSON, CSV, M3U) in Manage and Settings (#172, closes #135)
+- [x] Durable background metadata enrichment queue with MV3 alarm resume & live editor refresh (#173)
+- [x] Web Portal Stable/Beta channel toggle (`/api/releases`) + unlisted Firefox Beta `.xpi` pipeline & `/api/firefox-beta-updates` (#174)
+- [x] Full integrated `next` verification (`npm run check` 98 files / 841 tests, `npm run build`, `npm run test:extension` 102 checks, `npm run test:visual` 24/24, cross-device 320px–1440px responsive check)
 - [x] Microsoft Edge live; README, web portal, user guide and support docs link the Edge store
 - [x] Approval-gated store publishing job (`publish-stores`) and `publish:*` scripts
 - [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
 - [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
-- [ ] Owner: choose the rest of the 1.4 scope (candidates in `PLAN.md`)
+- [ ] Owner: add `AMO_API_KEY` & `AMO_API_SECRET` repository secrets and run `Beta Release (next)` workflow to cut the first signed unlisted Firefox Beta `.xpi`
 - [ ] Store secrets for `publish-stores` (see `docs/TODO_RELEASE_AUTOMATION.md`)
-- [ ] Re-run the remaining Dependabot PRs (#122, #123) on the new toolchain; bump Playwright by hand in all trees
+- [ ] Owner: test Beta prerelease and trigger v1.4.0 release PR to `main` when ready
 
 ## Android phone / TV companion — ON HOLD
 
