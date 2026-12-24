@@ -51,7 +51,7 @@
 {#if canManage}
   <SimpleButton secondary onclick={openInManage} title="Open in Manage Playlists (pre-selected)">
     <Fa icon={faBoxArchive} fw />
-    <span>Manage</span>
+    <span style="white-space: nowrap;">Manage</span>
   </SimpleButton>
   <SimpleButton secondary iconOnly onclick={confirmDeletePlaylist} title="Delete this playlist">
     <Fa icon={faTrash} fw />

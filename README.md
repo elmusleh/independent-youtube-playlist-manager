@@ -17,7 +17,9 @@
 > ⭐ **If IYPM saves you time, please star this repo.** It helps others discover it and keeps the project growing.
 > Found a bug or have an idea? Open an issue; PRs are welcome.
 
-_A short demo GIF is coming soon. Want to help? See [issue #117](https://github.com/elmusleh/independent-youtube-playlist-manager/issues/117)._
+<div align="center">
+  <img src="docs/demo.gif" alt="Independent YouTube Playlist Manager demo: playlist library, editor with watched progress, quick video import, multi-format export, and popup quick-add" width="840" />
+</div>
 
 ## 🌐 Supported browsers
 
