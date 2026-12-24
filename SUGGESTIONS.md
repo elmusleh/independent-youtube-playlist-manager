@@ -196,3 +196,35 @@ _Added 2026-11-29 after the `chore/realign-next-1.4` cleanup. All: Status ⏳ Un
     Why: the next agent who runs `git switch next && git pull` hits a "diverging branches" error and may merge duplicates.
     How: confirm `git log origin/next..next` lists only those 7 docs/release commits, then `git switch next && git reset --hard origin/next`.
     Status: ⏳ Unimplemented. Reason deferred: rewrites a local branch; needs owner OK.
+
+_Added 2026-12-25 after finalizing the store publishing automation docs. All: Status ⏳ Unimplemented._
+
+57. Move the nine store credentials into `store-release` environment secrets — Priority 78% (High value) [Security]
+    What: copy the repository secrets into the `store-release` environment, verify the dry run still passes, then delete the repository-level copies.
+    Why: repository secrets are readable by every workflow job in the repo; environment secrets are only exposed to the approval-gated `publish-stores` job that declares `environment: store-release` and matches its branch/tag policy.
+    How: re-enter each value under Settings → Environments → `store-release`, approve a dry run, then delete the duplicate repository secrets. Reason deferred: GitHub never reveals saved secret values, so the owner must re-enter them; the workflow already works with repository secrets today.
+
+58. Add a read-only store credential verification mode — Priority 70% (High value) [Best practices]
+    What: add a script/mode that exchanges the Chrome refresh token for an access token, verifies the Edge API key with a read-only call, and exits without uploading or submitting.
+    Why: the dry run exits before any credential check, so an expired Edge key or a 7-day Chrome token only surfaces on a real release.
+    How: add `--verify-credentials` handling to `publish-chrome.js` / `publish-edge.js` using read-only store endpoints, expose it as a `verify_credentials` workflow input, and document it in `docs/RELEASING.md`. Reason deferred: needs careful read-only API endpoint validation and is not required to ship the current automation.
+
+59. Add a per-store job summary to `publish-stores` — Priority 62% (Nice to have) [Professionalism]
+    What: write a small Markdown table to `$GITHUB_STEP_SUMMARY` showing whether Edge, Chrome and Firefox each succeeded, failed or were skipped.
+    Why: `continue-on-error` keeps each store independent, but the current run page only shows green steps and logs unless you open each step; a summary makes a partial failure obvious.
+    How: add a final `if: always()` step in the `publish-stores` job that maps `steps.publish-edge.outcome`, `steps.publish-chrome.outcome` and `steps.publish-firefox.outcome` into a summary table. Reason deferred: quality-of-life improvement outside this docs PR.
+
+60. Guard `publish-stores` with a concurrency group — Priority 60% (Nice to have) [Best practices]
+    What: add `concurrency: { group: store-publish-${{ github.ref }}, cancel-in-progress: false }` to the publishing job.
+    Why: two runs from the same tag should not submit the same version twice; queued runs avoid racing package uploads.
+    How: add the `concurrency` block under `publish-stores` in `.github/workflows/release.yml` and verify a dry run still behaves. Reason deferred: better tested alongside another workflow change.
+
+61. Store the public store IDs as GitHub variables instead of secrets — Priority 42% (Optional) [Professionalism]
+    What: move `EDGE_PRODUCT_ID` and `CWS_EXTENSION_ID` to repository/environment variables (`vars`) and reference them with a secret fallback.
+    Why: these IDs are public constants already documented in the repo; keeping them in secrets hides them from read-only checks and adds unnecessary secret-management noise.
+    How: add `EDGE_PRODUCT_ID` and `CWS_EXTENSION_ID` as Actions variables, update `release.yml` to use `vars.* || secrets.*`, then remove the secret copies after a green dry run. Reason deferred: current workflow already works and this is cosmetic cleanup.
+
+62. Stop `EDGE_STORE_SUBMISSION.md` identity table from going stale — Priority 38% (Optional) [Professionalism]
+    What: replace the static "Version 1.2.0" row in the Partner Center identity table with a note that it records the first published listing, plus a link to the live store page.
+    Why: the table will drift with every release even though the Store ID, CRX ID and Product ID stay constant.
+    How: edit the table in `docs/EDGE_STORE_SUBMISSION.md` to label the version as the first published version and point readers to the store listing or latest release notes. Reason deferred: documentation polish outside the current release-automation scope.
