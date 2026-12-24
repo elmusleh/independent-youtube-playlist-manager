@@ -28,8 +28,8 @@ Store them as GitHub repo secrets (Settings → Secrets and variables → Action
       `environment: store-release`, downloads ZIP artifacts, runs each publish script.
 - [x] Make each store step independent (`continue-on-error` + summary) so one failure doesn't block others.
 - [x] Add a `workflow_dispatch` input to publish a single store / dry-run.
-- [ ] Update `docs/RELEASING.md` and `docs/EDGE_STORE_SUBMISSION.md` (still describes pending submission).
-- [ ] Add CHANGELOG entry; test with a beta tag / dry run first.
+- [x] Update `docs/RELEASING.md` and `docs/EDGE_STORE_SUBMISSION.md` (now describe the automated flow).
+- [x] Add CHANGELOG entry; dry-run workflow verified on 2026-12-25 (run `51689358283`; first real `v*` tag submission still pending).
 
 ## 3. Notes
 
@@ -38,17 +38,20 @@ Store them as GitHub repo secrets (Settings → Secrets and variables → Action
 
 ## 4. Status
 
-Workflow built (`publish-stores` job in `release.yml`, `npm run publish:edge|chrome`). Remaining:
+Workflow built (`publish-stores` job in `release.yml`, `npm run publish:edge|chrome`).
 
-- [ ] Add the secrets and `store-release` environment (section 1).
-- [ ] Run `workflow_dispatch` with `stores=edge,chrome` and `dry_run=true`, then a real run.
-- [ ] Update `docs/RELEASING.md` / `docs/EDGE_STORE_SUBMISSION.md` after first successful run.
+- [x] Add the 9 secrets and the `store-release` environment (section 1) — configured as repository secrets on 2026-12-25; `store-release` environment exists with required reviewer and branch/tag policy.
+- [x] Run `workflow_dispatch` with `stores=edge,chrome` and `dry_run=true` — passed 2026-12-25 (run `51689358283`).
+- [x] Update `docs/RELEASING.md` / `docs/EDGE_STORE_SUBMISSION.md` to the automated flow.
+- [ ] First real `v*` tag submission and approve the `store-release` prompt; inspect each store step log.
 
-## 5. Secrets setup guide (do this next)
+## 5. Secrets setup guide (completed 2026-12-25 — kept as reference)
 
-Add all as **environment secrets** at
+Add all as **repository secrets** (current setup) or **environment secrets** on
+`store-release` (recommended tightening) at
 <https://github.com/elmusleh/independent-youtube-playlist-manager/settings/environments>
-→ `store-release` → Add environment secret. 9 secrets total.
+→ `store-release` → Add environment secret. 9 secrets total. All 9 are currently
+configured as repository secrets and readable by the approval-gated job.
 
 ### Edge (3)
 
@@ -91,7 +94,7 @@ Refresh token steps:
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AMO_API_KEY`, `AMO_API_SECRET` | [AMO API keys](https://addons.mozilla.org/developers/addon/api/key/) → Generate new credentials (key = "JWT issuer", secret = "JWT secret"); may be in local `.env`. |
 
-### After adding
+### After adding (completed)
 
-- [ ] Run the workflow manually: stores=`edge,chrome`, `dry_run=true`; approve the `store-release` prompt.
-- [ ] Then push a `v*` tag for a real release and approve.
+- [x] Run the workflow manually: stores=`edge,chrome`, `dry_run=true` — passed 2026-12-25 (run `51689358283`) and the `store-release` prompt was approved.
+- [ ] On the next release, push a `v*` tag and approve the `store-release` prompt; check each store step's log.

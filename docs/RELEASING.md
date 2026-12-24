@@ -116,7 +116,9 @@ without `enforce_admins` while `main` runs with it.
 4. verifies the built extension loads (`npm run test:extension`),
 5. uploads the ZIPs as artifacts,
 6. creates the GitHub Release with the **changelog section for that tag** as its body
-   and the ZIPs attached.
+   and the ZIPs attached,
+7. after the `store-release` environment is approved, submits the packaged ZIPs to
+   Edge, Chrome and Firefox (`publish-stores`; see _Store publishing automation_ below).
 
 ## Store publishing automation
 
@@ -124,14 +126,18 @@ The `publish-stores` job in `.github/workflows/release.yml` submits the packaged
 Edge, Chrome and Firefox after the release is built. It is gated by the **`store-release`**
 GitHub environment, so nothing is submitted until the reviewer approves the run.
 
-**Already configured** (via the GitHub API on 2026-11-11): environment `store-release`,
-required reviewer `elmusleh`, deployment limited to tags `v*` and branch `next`. To verify
-or change: repo → Settings → Environments → `store-release`.
+**Already configured:** environment `store-release`, required reviewer `elmusleh`,
+deployment limited to tags `v*` and branch `next`. To verify or change: repo → Settings →
+Environments → `store-release`.
+
+The nine store credentials are currently configured as **repository secrets**, which the
+approval-gated job can read. Moving them to `store-release` environment secrets is
+optional tightening (if a name exists in both places, the environment secret wins).
 
 ### Secrets to add
 
 Repo → Settings → Secrets and variables → Actions → **Environment secrets** (select
-`store-release`) → New secret. Never commit these.
+`store-release`) or **Repository secrets** → New secret. Never commit these.
 
 | Store   | Secret                               | How to get it                                                                                                                       |
 | ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,11 +151,18 @@ Repo → Settings → Secrets and variables → Actions → **Environment secret
 ### Using it
 
 1. **Dry run:** Actions → _Extension Release & Packaging_ → Run workflow, `stores=edge,chrome`,
-   `dry_run=true` (default). Approve the `store-release` prompt. No store is contacted.
+   `dry_run=true` (default). Approve the `store-release` prompt. The dry run exits before
+   any store or credential check — it only verifies workflow wiring and artifact download.
+   It passed on 2026-12-25 (run `51689358283`).
 2. **Real release:** push a `v*` tag. After packaging, approve the `store-release` prompt;
    the three stores are submitted independently (one failure does not block the others).
+   The tag version must be strictly higher than what each store currently serves. Do not
+   run a non-dry `workflow_dispatch` on `next`: that would submit the unreleased
+   development version.
 3. Each store still reviews the submission (hours to days). Track status in each dashboard.
-4. Edge API keys expire: re-create them in Partner Center and update `EDGE_API_KEY`.
+4. Edge API keys expire (~72 days): recreate them in Partner Center and update
+   `EDGE_API_KEY`. Keep the Chrome OAuth app in **Production** so the refresh token does
+   not expire after 7 days.
 
 ## Beta releases — testing `next` before an official release
 
@@ -197,13 +210,18 @@ delete it (`gh release delete v1.2.0`) and re-push the tag after fixing the work
 
 ## 9. Store submission
 
-Upload the ZIPs from the release assets:
+The `publish-stores` job submits the packaged ZIPs after the release build; approve the
+`store-release` environment prompt. Each store step is independent, so inspect the Edge,
+Chrome and Firefox logs. Stores still review each submission (hours to days), and the
+version must be higher than what each store currently serves.
+
+Manual upload is no longer required. For reference, the packages are:
 
 - **Chrome** — `independent-youtube-playlist-manager-chrome.zip`
-- **Edge** — `independent-youtube-playlist-manager-edge.zip` (Partner Center; see
+- **Edge** — `independent-youtube-playlist-manager-edge.zip` (first-submission guide:
   `docs/EDGE_STORE_SUBMISSION.md`)
-- **Firefox** — `independent-youtube-playlist-manager-firefox.zip` (AMO; the version must
-  also be recorded in `docs/firefox-release-metadata.json`)
+- **Firefox** — `independent-youtube-playlist-manager-firefox.zip` (the version is also
+  recorded in `docs/firefox-release-metadata.json`)
 
 Then update the store status lines in `README.md` and `docs/RELEASE_X.Y.Z.md` once each
 listing reflects the new version.
@@ -224,7 +242,7 @@ listing reflects the new version.
 [ ] annotated tag vX.Y.Z pushed from main
 [ ] release workflow green, 4 assets, body from changelog
 [ ] main merged back into next (merge-base refreshed)
-[ ] store uploads done, store status updated
+[ ] store-release approved, automated submissions checked, store status updated
 ```
 
 ## Known debt
