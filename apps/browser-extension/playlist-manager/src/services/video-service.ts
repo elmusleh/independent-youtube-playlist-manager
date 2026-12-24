@@ -20,6 +20,7 @@ import {
 } from "../utils/metadata-completeness.js";
 import type { MetadataGapSummary } from "../utils/metadata-completeness.js";
 import { isForcedRefetch } from "./refresh-registry.js";
+import { buildPlayAllPlan } from "../utils/play-all-urls.js";
 
 window.getMetadataCacheCount = async (): Promise<number> => {
   try {
@@ -558,62 +559,40 @@ class VideoService {
     // (get-yph-history → currentTime). The watch_videos generator below redirects to
     // /watch?v=…&list=TL… and discards any t= query param, so a timestamp in the URL
     // would be dropped — the content script performs the seek instead.
-
     const settings = await window.getSettings();
-    const signedIn = await window.isSignedIn();
+    const chunkEnabled = Boolean(settings.playAllChunkEnabled && settings.playAllChunkSize > 0);
+    const plan = buildPlayAllPlan({
+      videoIds,
+      playlistId,
+      youtubeServiceURL: this.youtubeServiceURL || "https://www.youtube.com",
+      chunkEnabled,
+      chunkSize: settings.playAllChunkSize,
+    });
 
-    const chunkEnabled = settings.playAllChunkEnabled && settings.playAllChunkSize > 0;
-
-    const chunks: string[][] = [];
-    if (chunkEnabled) {
-      for (let i = 0; i < videoIds.length; i += settings.playAllChunkSize) {
-        chunks.push(videoIds.slice(i, i + settings.playAllChunkSize));
-      }
-    } else {
-      chunks.push(videoIds);
+    if (plan.urls.length === 0) {
+      if (typeof window.info === "function") window.info("No valid YouTube videos to play.");
+      return;
     }
 
     if (window.logSystemEvent)
       await window.logSystemEvent(
         "INFO",
-        `[VIDEO-SERVICE] Play All: ${videoIds.length} videos, chunking=${chunkEnabled ? settings.playAllChunkSize : "off"}, ${chunks.length} tab(s)`
+        `[VIDEO-SERVICE] Play All: ${plan.totalValidVideos} videos, queued=${plan.queuedVideos}, ${plan.urls.length} tab(s)`
       );
 
-    for (let idx = 0; idx < chunks.length; idx++) {
-      const chunk = chunks[idx];
-      const firstVideoId = chunk[0];
-      let url = "";
-
-      if (playlistId && playlistId !== "WL" && !playlistId.startsWith("local-") && !chunkEnabled) {
-        url = `https://www.youtube.com/watch?v=${firstVideoId}&list=${playlistId}`;
-        if (window.logSystemEvent)
-          await window.logSystemEvent("INFO", `[VIDEO-SERVICE] Sync: Using &list= param`, { url });
-      } else {
-        const allIds = chunk.join(",");
-        url = `${this.youtubeServiceURL || "https://www.youtube.com"}/watch_videos?video_ids=${allIds}`;
-        if (window.logSystemEvent)
-          await window.logSystemEvent(
-            "INFO",
-            `[VIDEO-SERVICE] Offline/Guest: Using watch_videos generator`,
-            { url }
-          );
-      }
-
-      if (idx === 0 && playlistId && playlistId.startsWith("local-")) {
-        url = url.split("#")[0] + `#yph_local_list=${playlistId}`;
-      }
-
-      if (window.logSystemEvent)
-        await window.logSystemEvent(
-          "INFO",
-          `[VIDEO-SERVICE] Opening tab ${idx + 1}/${chunks.length}: ${url}`
-        );
-
+    for (let idx = 0; idx < plan.urls.length; idx++) {
+      const url = plan.urls[idx];
       if (typeof browser != "undefined") {
         await browser.tabs.create({ url });
       } else {
         window.open(url, "_blank");
       }
+    }
+
+    if (plan.truncatedVideos > 0 && typeof window.info === "function") {
+      window.info(
+        `Playing first ${plan.queuedVideos} of ${plan.totalValidVideos} videos (YouTube's temporary playlist limit). Use "Play from here" on video #${plan.queuedVideos + 1} to continue.`
+      );
     }
   }
 }
