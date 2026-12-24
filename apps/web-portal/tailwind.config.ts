@@ -1,7 +1,13 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: ["class"],
+  darkMode: [
+    "variant",
+    [
+      "&:where([data-theme='dark'], [data-theme='dark'] *)",
+      "@media (prefers-color-scheme: dark) { &:where(:not([data-theme='light'], [data-theme='light'] *)) }",
+    ],
+  ],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -17,6 +23,16 @@ export default {
     },
     extend: {
       colors: {
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        "surface-muted": "var(--surface-muted)",
+        fg: "var(--fg)",
+        "muted-ink": "var(--muted-ink)",
+        line: "var(--line)",
+        "line-strong": "var(--line-strong)",
+        "accent-ink": "var(--accent-ink)",
+        "accent-soft": "var(--accent-soft)",
+        "accent-border": "var(--accent-border)",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

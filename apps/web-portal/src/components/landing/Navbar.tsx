@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePreferences } from "@/components/PreferencesProvider";
 
 export function Navbar() {
+  const { messages } = usePreferences();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function Navbar() {
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-200 ${
         scrolled
-          ? "bg-white/95 backdrop-blur-xl border-b border-zinc-200/80 shadow-sm py-2.5"
+          ? "bg-surface/95 backdrop-blur-xl border-b border-line shadow-sm py-2.5"
           : "bg-transparent py-3.5"
       }`}
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
@@ -29,12 +31,12 @@ export function Navbar() {
         <Link
           href="/"
           className="flex items-center gap-2.5 group cursor-pointer touch-target-44"
-          aria-label="Independent YouTube Playlist Manager Home"
+          aria-label={messages.navbar.homeAriaLabel}
         >
-          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl overflow-hidden shadow-sm flex items-center justify-center flex-shrink-0 bg-white border border-zinc-200/80 group-hover:scale-105 transition-transform duration-200">
+          <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl overflow-hidden shadow-sm flex items-center justify-center flex-shrink-0 bg-surface border border-line group-hover:scale-105 transition-transform duration-200">
             <Image
               src="/logo.webp"
-              alt="Independent YouTube Playlist Manager logo"
+              alt={messages.hero.logoAlt}
               width={28}
               height={28}
               priority
@@ -42,11 +44,11 @@ export function Navbar() {
               className="object-contain"
             />
           </div>
-          <span className="font-bold text-xs tracking-tight text-zinc-900 group-hover:text-red-600 transition-colors sm:hidden">
+          <span className="font-bold text-xs tracking-tight text-fg group-hover:text-accent-ink transition-colors sm:hidden">
             IYPM
           </span>
-          <span className="font-bold text-xs sm:text-sm md:text-base tracking-tight text-zinc-900 group-hover:text-red-600 transition-colors hidden sm:inline">
-            Independent YouTube Playlist Manager
+          <span className="font-bold text-xs sm:text-sm md:text-base tracking-tight text-fg group-hover:text-accent-ink transition-colors hidden sm:inline">
+            {messages.hero.headline}
           </span>
         </Link>
       </div>

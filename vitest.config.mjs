@@ -9,6 +9,7 @@ export default defineConfig({
     setupFiles: ["./vitest.setup.mjs"],
     include: [
       "apps/browser-extension/playlist-manager/src/**/*.{test,spec}.{js,ts}",
+      "apps/web-portal/src/**/*.{test,spec}.{js,ts}",
       "packages/build-tools/**/*.{test,spec}.{js,ts}",
     ],
     exclude: [
