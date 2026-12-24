@@ -3,6 +3,7 @@ import { mutateLibrary, librarySnapshot } from "../../../shared/storage-client.j
 
 import type { Playlist, PlaylistExport, Settings } from "../types/model.js";
 import { SystemLogger } from "./logger-service.js";
+import { pruneDeletedFavorites } from "./favorites.js";
 import type { SyncState } from "./sync-state-service.js";
 
 // Guard to prevent duplicate declarations on SPA navigation
@@ -551,57 +552,46 @@ window.importPlaylists = async (playlistsExport: PlaylistExport[]): Promise<void
 };
 
 window.removePlaylist = async (playlist: Playlist): Promise<void> => {
-  await SystemLogger.info("StorageService", "removePlaylist start", {
-    playlistId: playlist.id,
-  });
+  await SystemLogger.info("StorageService", "removePlaylist start", { playlistId: playlist.id });
   if (playlist.id.startsWith("local-") || playlist.isLocal) {
     await removeLocalPlaylist(playlist.id, playlist.revision || 0);
   } else if (playlist.saved) {
     await window.ytDeletePlaylist(playlist.id);
   }
+  await pruneDeletedFavorites([playlist.id]);
   notifyPlaylistsChanged();
-  await SystemLogger.info("StorageService", "removePlaylist end", {
-    playlistId: playlist.id,
-  });
+  await SystemLogger.info("StorageService", "removePlaylist end", { playlistId: playlist.id });
 };
 
 window.removePlaylists = async (playlists: Playlist[]): Promise<void> => {
-  await SystemLogger.info("StorageService", "removePlaylists start", {
-    count: playlists.length,
-  });
+  await SystemLogger.info("StorageService", "removePlaylists start", { count: playlists.length });
   for (const playlist of playlists) {
     if (playlist.id.startsWith("local-") || playlist.isLocal) {
       await removeLocalPlaylist(playlist.id, playlist.revision || 0);
     } else if (playlist.saved) {
       await window.ytDeletePlaylist(playlist.id);
-      // Small delay to prevent hitting rate limits during bulk deletions
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
   }
+  await pruneDeletedFavorites(playlists.map((p) => p.id));
   notifyPlaylistsChanged();
-  await SystemLogger.info("StorageService", "removePlaylists batch end", {
-    count: playlists.length,
-  });
+  await SystemLogger.info("StorageService", "removePlaylists end", { count: playlists.length });
 };
 
 window.removeSavedPlaylists = async (): Promise<void> => {
-  // Remove local
   if (typeof browser !== "undefined") {
     const snapshot = await librarySnapshot();
-    await mutateLibrary({
-      type: "replace",
-      playlists: [],
-      expectedRevision: snapshot.revision,
-    });
+    await mutateLibrary({ type: "replace", playlists: [], expectedRevision: snapshot.revision });
   }
-
-  // Remove YT if signed in
+  const deletedRemoteIds: string[] = [];
   if (await window.isSignedIn()) {
     const playlists = await window.ytListPlaylists();
     for (const p of playlists) {
       await window.ytDeletePlaylist(p.id);
+      deletedRemoteIds.push(p.id);
     }
   }
+  await pruneDeletedFavorites(deletedRemoteIds, { clearAllLocal: true });
   notifyPlaylistsChanged();
 };
 

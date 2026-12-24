@@ -92,13 +92,12 @@
   loadSettings();
   checkAuth();
   scheduleGapCount();
-
   window.addEventListener("yph-metadata-changed", loadGapCount);
-
+  window.addEventListener("settings-changed", loadSettings);
   const handleAuthChange = (e: any) => {
     signedIn = e.detail.isSignedIn;
+    loadFavorites();
   };
-
   window.addEventListener("yt-auth-changed", handleAuthChange);
 
   // Pass reactive values as arguments to ensure the function re-runs
@@ -125,13 +124,8 @@
     changes: Record<string, { oldValue?: any; newValue?: any }>,
     area: string
   ) {
-    if (area === "sync") {
-      loadSettings();
-    }
-
-    if (area === "local" && "yt_auth_token_cache" in changes) {
-      checkAuth();
-    }
+    if (area === "sync" || (area === "local" && "yph_local_playlists" in changes)) loadSettings();
+    if (area === "local" && "yt_auth_token_cache" in changes) checkAuth();
   }
 
   browser.storage.onChanged.addListener(handleStorageChange);
@@ -139,6 +133,7 @@
     browser.storage.onChanged.removeListener(handleStorageChange);
     window.removeEventListener("yt-auth-changed", handleAuthChange);
     window.removeEventListener("yph-metadata-changed", loadGapCount);
+    window.removeEventListener("settings-changed", loadSettings);
   });
 </script>
 

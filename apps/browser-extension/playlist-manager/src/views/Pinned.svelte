@@ -53,14 +53,18 @@
   };
   window.addEventListener("yt-auth-changed", handleAuthChange);
 
-  browser.runtime.onMessage.addListener((msg: any) => {
-    if (msg?.cmd === "update-saved-playlists") {
-      refresh();
-    }
-  });
+  const handleRuntimeMessage = (msg: any) => {
+    if (msg?.cmd === "update-saved-playlists") refresh();
+  };
+  const handleStorageChange = (changes: Record<string, unknown>, area: string) => {
+    if (area === "sync" || (area === "local" && "yph_local_playlists" in changes)) refresh();
+  };
+  browser.runtime.onMessage.addListener(handleRuntimeMessage);
+  browser.storage?.onChanged?.addListener(handleStorageChange);
 
   onDestroy(() => {
-    browser.runtime.onMessage.removeListener(() => {});
+    browser.runtime.onMessage.removeListener(handleRuntimeMessage);
+    browser.storage?.onChanged?.removeListener(handleStorageChange);
     window.removeEventListener("yt-auth-changed", handleAuthChange);
   });
 

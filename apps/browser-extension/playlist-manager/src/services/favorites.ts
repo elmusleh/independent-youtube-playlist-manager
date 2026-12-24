@@ -60,17 +60,77 @@ export async function persistFavoriteIds(ids: unknown): Promise<void> {
   window.invalidateCacheAndNotify();
 }
 
+/** Remove any deleted playlist ids from the favorites list without mutating input. */
+export function removeDeletedFavorites(
+  ids: unknown,
+  deletedIds: Iterable<string>,
+  options: { clearAllLocal?: boolean } = {}
+): string[] {
+  const drop = new Set(deletedIds);
+  const { clearAllLocal = false } = options;
+  return sanitizeFavoriteIds(ids).filter((id) => {
+    if (drop.has(id)) return false;
+    if (clearAllLocal && id.startsWith("local-")) return false;
+    return true;
+  });
+}
+
+/**
+ * Prune deleted playlist ids from `favoritePlaylistIds` (and `watchLaterPlaylistId`
+ * if matched) so deleted playlists never remain pinned in the sidebar.
+ */
+export async function pruneDeletedFavorites(
+  deletedIds: Iterable<string>,
+  options: { clearAllLocal?: boolean } = {}
+): Promise<void> {
+  if (typeof window === "undefined" || typeof window.getSettings !== "function") return;
+  try {
+    const drop = new Set(deletedIds);
+    const { clearAllLocal = false } = options;
+    if (drop.size === 0 && !clearAllLocal) return;
+
+    const settings: Settings = await window.getSettings();
+    const current = sanitizeFavoriteIds(settings.favoritePlaylistIds);
+    const next = removeDeletedFavorites(current, drop, { clearAllLocal });
+    let changed = false;
+
+    if (next.length !== current.length) {
+      await window.storeObject("favoritePlaylistIds", next);
+      changed = true;
+    }
+
+    const wl = settings.watchLaterPlaylistId;
+    if (wl && (drop.has(wl) || (clearAllLocal && wl.startsWith("local-")))) {
+      await window.storeObject("watchLaterPlaylistId", null);
+      changed = true;
+    }
+
+    if (changed && typeof window.invalidateCacheAndNotify === "function") {
+      window.invalidateCacheAndNotify();
+    }
+  } catch {
+    // Best-effort cleanup; never block playlist deletion if settings write fails.
+  }
+}
+
 /**
  * Resolve favorite ids to display info, dropping any that no longer resolve
  * (deleted playlists, or YouTube playlists locked behind sign-out). Local-first
  * and cached-first via `getPlaylist`, so this never triggers a network storm.
+ * Orphaned `local-*` ids are pruned from stored settings in the background.
  */
 export async function resolveFavoritePlaylists(ids: unknown): Promise<FavoritePlaylistInfo[]> {
+  const list = sanitizeFavoriteIds(ids);
   const result: FavoritePlaylistInfo[] = [];
-  for (const id of sanitizeFavoriteIds(ids)) {
+  const orphanedLocalIds: string[] = [];
+
+  for (const id of list) {
     try {
       const playlist = await window.getPlaylist(id);
-      if (!playlist) continue;
+      if (!playlist) {
+        if (id.startsWith("local-")) orphanedLocalIds.push(id);
+        continue;
+      }
       const firstVideoId = playlist.videos?.[0];
       result.push({
         id: playlist.id,
@@ -85,6 +145,10 @@ export async function resolveFavoritePlaylists(ids: unknown): Promise<FavoritePl
     } catch {
       // A favorite that fails to resolve is simply not shown.
     }
+  }
+
+  if (orphanedLocalIds.length > 0) {
+    void pruneDeletedFavorites(orphanedLocalIds);
   }
   return result;
 }
