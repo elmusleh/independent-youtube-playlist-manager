@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Deleting a pinned playlist (single delete, bulk delete, or clear all) now automatically prunes its ID from `favoritePlaylistIds` and `watchLaterPlaylistId`, refreshes the Sidebar and Pinned view reactively, and self-heals orphaned local pins so deleted playlists never leave broken "Playlist not found" links in the sidebar.
 - "Play All" and "Play from here" on large local playlists no longer trigger Google's HTTP 400 URL-length error: `/watch_videos?video_ids=...` URLs are now capped to 50 valid video IDs per tab with a clear toast for continuing from video #51, chunk size is clamped to 1–50, and multi-tab chunking is capped at 10 tabs per invocation.
 - Popup and context-menu tab capture reliability: mapped the `"all-this-window-include"` popup scope to `"window"`, resolved unloaded/sleeping tabs via `tab.pendingUrl`, added support for additional YouTube URL variants (`/watch/`, `/v/`, `/watch/<id>`, `youtube-nocookie.com`, consent/attribution links), tolerated benign anchor URL hash/time changes, added inline popup error display, and fixed Firefox Android full-page popup anchor selection.
 - README no longer shows a broken demo image: the `docs/demo.gif` link is removed until the GIF exists (issue #117).
