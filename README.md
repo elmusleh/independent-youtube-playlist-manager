@@ -14,7 +14,7 @@
 
 </div>
 
-> ⭐ **If IYPM helps you, please star this repo** — it helps others discover it and keeps the project going.
+> ⭐ **If IYPM saves you time, please star this repo.** It helps others discover it and keeps the project growing.
 > Found a bug or have an idea? Open an issue; PRs are welcome.
 
 _A short demo GIF is coming soon. Want to help? See [issue #117](https://github.com/elmusleh/independent-youtube-playlist-manager/issues/117)._
@@ -32,7 +32,7 @@ Install IYPM on any browser that supports WebExtensions. Chromium-based browsers
 | Opera / Brave / Vivaldi / Arc     | ✅ Use the Chrome build       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
 | Apple Safari (macOS / iOS)        | 🔜 Planned                    | Tracking in the roadmap; not yet available                                                                                   |
 
-> **Coming soon** rows are placeholders: when a platform goes live, only the status emoji and the install link need to change — no README restructuring required.
+> **Coming soon** rows are placeholders: when a platform goes live, only the status emoji and the install link need to change, with no README restructuring required.
 
 ---
 
@@ -55,7 +55,7 @@ Install IYPM on any browser that supports WebExtensions. Chromium-based browsers
 2. On TV/Tablet/Phone → Open Web Portal or Native App → "Pair Device"
 3. Scan QR with phone camera OR enter 6-digit code on phone
 4. Phone sends encrypted sync key to TV/app via secure channel
-5. Done — playlists appear automatically
+5. Done! Playlists appear automatically.
 
 See [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) for full architecture and [`docs/SYNC_COMPATIBILITY.md`](docs/SYNC_COMPATIBILITY.md) for the user-facing compatibility table.
 
@@ -63,7 +63,7 @@ See [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) for full architecture
 
 ## ⚖️ IYPM vs Native YouTube Playlists
 
-A comprehensive, side-by-side comparison of every capability — the single source of truth for what IYPM offers over YouTube's built-in playlists.
+A comprehensive, side-by-side comparison of every capability and what IYPM offers over YouTube's built-in playlists.
 
 > **Legend:** ✅ Supported · ⚠️ Limited / optional · ❌ Not available
 
@@ -231,7 +231,7 @@ Every document, and who each one is for: [`docs/INDEX.md`](docs/INDEX.md).
 
 ### Release Workflow
 
-See `docs/RELEASING.md` — the single release runbook: semver decision, version sync,
+See `docs/RELEASING.md` for the single release runbook: semver decision, version sync,
 changelog, release PR `next` → `main`, tag, store uploads.
 
 Day-to-day: `next` is the integration branch, `main` holds releases only. Agents may push
@@ -253,11 +253,11 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 
 ### AI Agent Rules (from AGENTS.md)
 
-1. **Branch from `next`, PR into `next`** — squash-merged, branch deleted on merge. `main` only takes release PRs from `next`; never push to either directly
+1. **Branch from `next`, PR into `next`**: squash-merged, branch deleted on merge. `main` only takes release PRs from `next`; never push to either directly
 2. **ALWAYS `npm run check` before AND after edits**
-3. **ALWAYS `npm run build` after edits** — verifies `dist/`
-4. **No file > 350 lines** — Split using established module pattern
-5. **Preserve `CHANGELOG.md`** — User-authored entries are not overwritten
+3. **ALWAYS `npm run build` after edits**: verifies `dist/`
+4. **No file > 350 lines**: split using the established module pattern
+5. **Preserve `CHANGELOG.md`**: user-authored entries are not overwritten
 
 ---
 
@@ -267,9 +267,9 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 > Last reviewed 2026-11-29.
 
 - **Latest release**: [v1.3.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.3.0) on `main` (2026-11-05)
-- **In development**: 1.4.0 on `next` — not released yet; pre-release builds are published on request as `1.4.0-beta.N` on GitHub Releases
+- **In development**: 1.4.0 on `next` (not released yet; pre-release builds are published on request as `1.4.0-beta.N` on GitHub Releases)
 - **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); each listing shows the version it currently serves
-- **Android / TV companion apps**: on hold — prototype kept on the `feat/android-tv-companion` branch
+- **Android / TV companion apps**: on hold (prototype kept on the `feat/android-tv-companion` branch)
 - **Enforced on `next`**: quality, extension diagnostics and E2E must pass before merge
 - **Cutting a release**: see [docs/RELEASING.md](docs/RELEASING.md)
 
@@ -283,8 +283,8 @@ Use `./iypm.sh` at repository root for quick overview and operations:
   swipe through a reel.
 - **Real-device confirmation still needed.** Automated coverage runs on desktop browsers
   and a Firefox Android user-agent only; recording/resuming history on a physical
-  Firefox for Android (Fenix) device remains a manual check — see
-  [`docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md`](docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md).
+  Firefox for Android (Fenix) device remains a manual check (see
+  [`docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md`](docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md)).
 
 ## 🔗 Links
 

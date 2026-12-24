@@ -10,7 +10,7 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Independent YouTube Playlist Manager — Offline-First Playlist Editor",
+  title: "Independent YouTube Playlist Manager | Offline-First Playlist Editor",
   description:
     "Curate, bulk-reorder, and sync 500+ video playlists with zero quota limits. Local-first speed with multi-tier scraping, IndexedDB persistence, and cross-device cloud sync.",
   keywords: [
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Independent YouTube Playlist Manager Team" }],
   openGraph: {
-    title: "Independent YouTube Playlist Manager — Official Web Portal & Dashboard",
+    title: "Independent YouTube Playlist Manager | Official Web Portal & Dashboard",
     description:
       "The offline-first, multi-device YouTube playlist powerhouse with zero API quota limits.",
     type: "website",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Independent YouTube Playlist Manager — Official Web Portal & Dashboard",
+    title: "Independent YouTube Playlist Manager | Official Web Portal & Dashboard",
     description:
       "The offline-first, multi-device YouTube playlist powerhouse with zero API quota limits.",
     images: ["/og-image.png"],

@@ -4,7 +4,7 @@ const REPO_BLOB = "https://github.com/elmusleh/independent-youtube-playlist-mana
 
 const FOOTER_LINKS = [
   { label: "Support & FAQ", href: `${REPO_BLOB}/docs/SUPPORT.md` },
-  { label: "Release Notes", href: `${REPO_BLOB}/docs/RELEASE_NOTES.md` },
+  { label: "Changelog", href: `${REPO_BLOB}/CHANGELOG.md` },
   {
     label: "Bug Reports",
     href: "https://github.com/elmusleh/independent-youtube-playlist-manager/issues",

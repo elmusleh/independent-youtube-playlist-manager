@@ -5,7 +5,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
-## [Unreleased] — Microsoft Edge support
+## [Unreleased] - Microsoft Edge support
 
 - Edge (Chromium) build generated from the Chrome manifest, with `key` and `browser_specific_settings` removed.
 - Edge Add-ons store package via `npm run pack:edge`.
