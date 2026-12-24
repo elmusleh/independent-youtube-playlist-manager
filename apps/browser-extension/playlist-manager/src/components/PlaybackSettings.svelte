@@ -82,9 +82,7 @@
           <Fa icon={faInfoCircle} />
         </button>
       </div>
-      <p class="sub-text">
-        Maximum number of videos per tab (1–50, YouTube's temporary playlist cap).
-      </p>
+      <p class="sub-text">Maximum number of videos per tab.</p>
       <div class="number-input-group">
         <input
           aria-label="Play All Chunk Size"
