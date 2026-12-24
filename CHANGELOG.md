@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Thumbnail archive settings polish (issue #11): replaced raw checkbox/button with shared `ToggleSwitch` and `SimpleButton`, added compact 16:9 `120x68` JPEG downscaling when archiving thumbnails, and surfaced local thumbnail and metadata cache storage counters in Settings and System Info.
 - Web Portal hero layout and Beta UX: Chrome, Firefox, and Edge install buttons now stay on a single row on desktop; simplified channel toggle to Stable/Beta with a shared release-notes link and expandable per-browser Beta install guide; updated GitHub CTA to "Star on GitHub" and removed em dashes from portal copy and user docs.
 - Beta prereleases are cut on demand (Actions → Beta Release (next) → Run workflow) instead of on every push to `next`, which sent several release e-mails a day. Only the newest 3 betas are kept; official releases are unaffected.
 - Dependabot skips TypeScript majors for the web portal (`typescript-eslint` supports TypeScript < 6.1). Docs now name Next.js 16, the version the portal runs.

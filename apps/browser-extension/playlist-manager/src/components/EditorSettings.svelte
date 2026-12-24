@@ -1,12 +1,43 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import ToggleSwitch from "./ToggleSwitch.svelte";
+  import SimpleButton from "./SimpleButton.svelte";
   import Fa from "svelte-fa";
-  import { faListCheck } from "@fortawesome/free-solid-svg-icons";
+  import { faListCheck, faTrash } from "@fortawesome/free-solid-svg-icons";
   import type { Settings } from "../types/model.js";
   import { PAGE_SIZES } from "../services/settings-utils.js";
-  import { THUMBNAIL_ORIGINS, clearArchivedThumbnails } from "../services/thumbnail-archive";
+  import {
+    THUMBNAIL_ORIGINS,
+    clearArchivedThumbnails,
+    formatByteSize,
+    getThumbnailArchiveStats,
+  } from "../services/thumbnail-archive";
   import { requestConfirm } from "../stores/confirmation";
+
+  let {
+    settings,
+    save,
+  }: {
+    settings: Settings | null;
+    save: (key: string, value: unknown, onDone?: () => void) => Promise<void>;
+  } = $props();
+
   let thumbnailError = $state("");
+  let archiveEnabled = $state(false);
+  let thumbStats = $state({ count: 0, bytes: 0 });
+
+  $effect(() => {
+    archiveEnabled = settings?.saveThumbnailsLocally ?? false;
+  });
+
+  async function refreshThumbStats() {
+    thumbStats = await getThumbnailArchiveStats();
+  }
+
+  refreshThumbStats();
+  window.addEventListener("thumbnails-changed", refreshThumbStats);
+  onDestroy(() => window.removeEventListener("thumbnails-changed", refreshThumbStats));
+
   async function toggleArchive(enabled: boolean) {
     thumbnailError = "";
     try {
@@ -16,19 +47,13 @@
       }
       await save("saveThumbnailsLocally", enabled);
       if (settings) settings.saveThumbnailsLocally = enabled;
+      archiveEnabled = enabled;
       if (!enabled) await api.permissions.remove({ origins: THUMBNAIL_ORIGINS });
     } catch (error) {
+      archiveEnabled = settings?.saveThumbnailsLocally ?? false;
       thumbnailError = error instanceof Error ? error.message : String(error);
     }
   }
-
-  let {
-    settings,
-    save,
-  }: {
-    settings: Settings | null;
-    save: (key: string, value: unknown, onDone?: () => void) => Promise<void>;
-  } = $props();
 </script>
 
 <section class="card">
@@ -37,39 +62,50 @@
     <div class="toggle-info">
       <label for="archive-thumbnails">Keep thumbnail images on this device</label>
       <span class="sub-text">
-        Save previews as you view playlists, before videos disappear from YouTube. Saved images
-        survive metadata refreshes and are included in full backups. Turning this off keeps existing
-        images.
+        Save compact previews locally before videos disappear from YouTube ({thumbStats.count} saved,
+        {formatByteSize(thumbStats.bytes)}). Included in full backups.
       </span>
     </div>
-    <input
+    <ToggleSwitch
       id="archive-thumbnails"
-      type="checkbox"
-      checked={settings?.saveThumbnailsLocally ?? false}
-      onchange={(event) => {
-        const enabled = event.currentTarget.checked;
-        event.currentTarget.checked = settings?.saveThumbnailsLocally ?? false;
-        void toggleArchive(enabled);
+      checked={archiveEnabled}
+      onchange={(val) => {
+        void toggleArchive(val);
       }}
     />
   </div>
-  <button
-    type="button"
-    onclick={() =>
-      requestConfirm({
-        title: "Delete saved thumbnails?",
-        message:
-          "This removes locally saved preview images. Your playlists and video metadata are kept.",
-        color: "danger",
-        onConfirm: async () => {
-          await clearArchivedThumbnails();
-          window.success("Saved thumbnails deleted");
-        },
-      })}
+  <div
+    style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 0 12px; border-bottom: 1px solid var(--border-color);"
   >
-    Delete saved thumbnail images
-  </button>
-  {#if thumbnailError}<p role="alert">{thumbnailError}</p>{/if}
+    <span class="sub-text">
+      {thumbStats.count}
+      {thumbStats.count === 1 ? "thumbnail" : "thumbnails"} stored locally ({formatByteSize(
+        thumbStats.bytes
+      )})
+    </span>
+    <SimpleButton
+      danger={true}
+      disabled={thumbStats.count === 0}
+      title="Delete locally saved thumbnail images"
+      onclick={() =>
+        requestConfirm({
+          title: "Delete saved thumbnails?",
+          message:
+            "This removes locally saved preview images. Your playlists and video metadata are kept.",
+          color: "danger",
+          onConfirm: async () => {
+            await clearArchivedThumbnails();
+            await refreshThumbStats();
+            window.success("Saved thumbnails deleted");
+          },
+        })}
+    >
+      <Fa icon={faTrash} fw /> Delete saved thumbnails
+    </SimpleButton>
+  </div>
+  {#if thumbnailError}<p class="sub-text" style="color: var(--danger-color);" role="alert">
+      {thumbnailError}
+    </p>{/if}
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Open editor after creation</span>
