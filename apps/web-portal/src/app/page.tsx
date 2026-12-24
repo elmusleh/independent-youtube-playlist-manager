@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Footer } from "@/components/landing/Footer";
-import { Button } from "@/components/ui/button";
+import { ReleaseChannelInstall } from "@/components/landing/ReleaseChannelInstall";
 import { Sparkles, Star } from "lucide-react";
 import Image from "next/image";
 import { headline, subheadline } from "@/components/landing/copy";
@@ -61,69 +61,8 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Install Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-responsive w-full max-w-xl mx-auto pt-responsive">
-            <Button
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto btn-responsive-lg font-semibold bg-white border-zinc-200 hover:bg-red-600 hover:border-red-600 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/25 active:translate-y-0 text-zinc-900 touch-target-44 whitespace-nowrap"
-              onClick={() =>
-                window.open(
-                  "https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid",
-                  "_blank"
-                )
-              }
-            >
-              <Image
-                src="/chrome.svg"
-                alt="Chrome Logo"
-                width={18}
-                height={18}
-                className="mr-2.5 flex-shrink-0"
-              />
-              Add to Chrome
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="group w-full sm:w-auto btn-responsive-lg font-semibold bg-white border-zinc-200 hover:bg-red-600 hover:border-red-600 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/25 active:translate-y-0 text-zinc-900 touch-target-44 whitespace-nowrap"
-              onClick={() =>
-                window.open("https://addons.mozilla.org/en-US/firefox/addon/iypm/", "_blank")
-              }
-            >
-              <Image
-                src="/firefox.svg"
-                alt="Firefox Logo"
-                width={18}
-                height={18}
-                className="mr-2.5 flex-shrink-0"
-              />
-              <span className="flex flex-col items-start leading-none">
-                <span>Add to Firefox</span>
-                <span className="mt-1 text-xs font-normal text-zinc-500 transition-colors group-hover:text-red-100">
-                  Desktop & Android
-                </span>
-              </span>
-            </Button>
-            {edgeStoreUrl && (
-              <Button
-                variant="outline"
-                size="lg"
-                data-testid="edge-install-button"
-                className="group w-full sm:w-auto btn-responsive-lg font-semibold bg-white border-zinc-200 hover:bg-red-600 hover:border-red-600 hover:text-white hover:-translate-y-0.5 hover:shadow-lg hover:shadow-red-600/25 active:translate-y-0 text-zinc-900 touch-target-44 whitespace-nowrap"
-                onClick={() => window.open(edgeStoreUrl, "_blank", "noopener,noreferrer")}
-              >
-                <Image
-                  src="/edge.svg"
-                  alt="Microsoft Edge logo"
-                  width={18}
-                  height={18}
-                  className="mr-2.5 flex-shrink-0"
-                />
-                <span>Add to Edge</span>
-              </Button>
-            )}
-          </div>
+          {/* Install Buttons (Stable / Beta Channel Switch) */}
+          <ReleaseChannelInstall edgeStoreUrl={edgeStoreUrl} />
 
           {/* GitHub Source Button */}
           <div className="w-full max-w-xl mx-auto flex justify-center mt-responsive">

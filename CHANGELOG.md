@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Web Portal Stable vs. Beta/Nightly release channel toggle (`ReleaseChannelInstall`) backed by `/api/releases`, plus an unlisted AMO-signed Firefox Beta `.xpi` build & signing pipeline (`build-firefox-beta.js`, `sign-firefox-beta.js`) with a side-by-side Gecko ID and self-hosted `/api/firefox-beta-updates` auto-update manifest.
 - Automatic background metadata enrichment queue (`yph_metadata_bg_queue`) with MV3 alarm resume, polite batching/backoff, and live Playlist Editor cache refresh whenever videos or playlists are captured, added, or imported.
 - Multi-format playlist export and import (**JSON**, **CSV**, and **M3U / #EXTM3U**) in Manage Playlists and Settings → Database Backup & Portable Restore, with RFC-4180 CSV escaping, formula neutralization, and smart single-playlist filenames (issue #135).
 - Playlist Editor video rows now display live watched status and percentage (`✓ Watched` or `Watched N%`) on the metadata line below each title along with a subtle thumbnail progress bar, driven by `local_yt_history` and updated live as you watch.
