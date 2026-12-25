@@ -1,0 +1,1 @@
+I feel I might use this for all projects, not only for this one. So I don't see the point. Why do I need to push it for this branch only? And I don't want to have it public. Isn't it safer or better to keep it private?
