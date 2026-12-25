@@ -133,7 +133,7 @@ jobs:
 
       - name: Checkout failing commit
         if: steps.cred.outputs.ok == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ env.HEAD_SHA }}
           fetch-depth: 0

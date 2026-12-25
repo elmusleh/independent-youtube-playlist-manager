@@ -47,13 +47,13 @@ jobs:
       BETA_TAG: ""
     steps:
       - name: Checkout (full history and tags)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: "npm"
@@ -129,7 +129,7 @@ jobs:
           mv release-source.zip dist/source-code.zip
 
       - name: Upload Beta Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iypm-beta-${{ env.BETA_TAG }}
           path: |
@@ -187,7 +187,7 @@ jobs:
           fi
 
       - name: Create GitHub Prerelease
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.BETA_TAG }}
           prerelease: true

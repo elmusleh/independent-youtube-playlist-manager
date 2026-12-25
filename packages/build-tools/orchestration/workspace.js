@@ -1,11 +1,4 @@
-import {
-  branchExists,
-  getWorktreeInventory,
-  getDirtyStatus,
-  createWorktreeGit,
-  removeWorktreeGit,
-  archiveWorktreeManaged,
-} from "./workspace-git.js";
+import { branchExists, getWorktreeInventory, getDirtyStatus } from "./workspace-git.js";
 export {
   branchExists,
   getWorktreeInventory,

@@ -92,10 +92,19 @@ export interface VideoMetaExport {
 }
 
 export interface PlaylistExport {
+  id?: string;
   title: string;
+  description?: string;
   videos: string[];
   timestamp: number;
   metadata?: Record<string, VideoMetaExport>;
+}
+
+export interface PlaylistImportSummary {
+  imported: number;
+  merged: number;
+  skipped: number;
+  total: number;
 }
 
 export interface CompleteBackupFile {

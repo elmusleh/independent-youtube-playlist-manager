@@ -280,6 +280,7 @@ export async function runOnce(): Promise<SyncStatus> {
     );
 
     if (result.failed.length === 0 && !result.cursorBlocked) {
+      cfg.pendingInitialSyncMode = null;
       stampSyncedConfig(cfg, space, relayConfig.url, nowTs, status.lastSummary);
       await storage.set({ yph_sync_config: cfg });
     }

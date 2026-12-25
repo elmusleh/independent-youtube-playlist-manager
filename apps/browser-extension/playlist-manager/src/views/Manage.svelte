@@ -19,6 +19,7 @@
     faEarthAmericas,
     faStar,
     faThumbTack,
+    faCopy,
   } from "@fortawesome/free-solid-svg-icons";
   import ViewHeader from "../components/ViewHeader.svelte";
   import StickyHeader from "../components/StickyHeader.svelte";
@@ -42,6 +43,12 @@
   import { toggleFavorite, persistFavoriteIds } from "../services/favorites";
   import { consumeManagePreselect } from "../utils/manage-query";
   import ExportFormatModal from "../components/manage/ExportFormatModal.svelte";
+  import DuplicatePlaylistsModal from "../components/manage/DuplicatePlaylistsModal.svelte";
+  import {
+    findDuplicatePlaylistGroups,
+    formatImportSummaryMessage,
+    type DuplicatePlaylistGroup,
+  } from "../services/playlist-dedup";
   import {
     downloadExportedPlaylists,
     parseImportedPlaylistsFile,
@@ -561,6 +568,10 @@
       allPlaylists = all.filter(
         (p) => !["WL", "LIKED", "UPLOADS"].includes(p.id) || p.id === favoritePlaylistId
       );
+      duplicateGroups = findDuplicatePlaylistGroups(await window.getLocalPlaylists(), {
+        favoriteId: favoritePlaylistId,
+        pinnedIds: favoritePlaylistIds,
+      });
       const pre = consumeManagePreselect(allPlaylists, filteredPlaylists, playlistsPerPage, () =>
         manageSearch.set("")
       );
@@ -655,6 +666,18 @@
 
   let showExportModal = $state(false);
   let pendingExportTargets = $state<YtPlaylistInfoExtended[]>([]);
+  let showDuplicatesModal = $state(false);
+  let duplicateGroups = $state<DuplicatePlaylistGroup[]>([]);
+  const duplicateCount = $derived(duplicateGroups.reduce((s, g) => s + g.duplicates.length, 0));
+
+  async function executeCleanDuplicates(toDelete: Playlist[]) {
+    if (toDelete.length === 0) return;
+    await window.removePlaylists(toDelete);
+    await loadPlaylists();
+    window.success(
+      `Removed ${toDelete.length} duplicate playlist${toDelete.length === 1 ? "" : "s"}.`
+    );
+  }
 
   function importPlaylists() {
     const fi = document.getElementById("ManageImportInput") as HTMLInputElement;
@@ -665,9 +688,9 @@
       fr.onload = async () => {
         try {
           const data = parseImportedPlaylistsFile(fr.result as string, file.name);
-          await window.importPlaylists(data);
+          const summary = await window.importPlaylists(data);
           await loadPlaylists();
-          window.success("Playlists imported successfully");
+          window.success(formatImportSummaryMessage(summary));
         } catch (err) {
           window.error(err instanceof Error ? err.message : "File is incorrectly formatted");
         }
@@ -714,6 +737,7 @@
         const full = await window.getPlaylist(targets[i].id);
         if (full) {
           const exportEntry: PlaylistExport = {
+            ...(full.id?.startsWith("local-") ? { id: full.id } : {}),
             title: full.title,
             videos: full.videos,
             timestamp: full.timestamp,
@@ -1233,6 +1257,16 @@
           onSave={refresh}
         >
           {#snippet rightActions()}
+            {#if duplicateCount > 0}
+              <SimpleButton
+                onclick={() => (showDuplicatesModal = true)}
+                secondary
+                title="Review and remove exact duplicate local playlists"
+              >
+                <Fa icon={faCopy} fw /><span>Duplicates ({duplicateCount})</span>
+              </SimpleButton>
+            {/if}
+
             <SimpleButton onclick={exportAll} secondary disabled={allPlaylists.length === 0}>
               <Fa icon={faFileExport} fw /><span>
                 {selectedIds.size > 0 ? "Export Selected" : "Export All"}
@@ -1528,6 +1562,12 @@
   onSelectFormat={(fmt) => runExport(pendingExportTargets, fmt)}
 />
 
+<DuplicatePlaylistsModal
+  bind:display={showDuplicatesModal}
+  groups={duplicateGroups}
+  onClean={executeCleanDuplicates}
+/>
+
 <input
   aria-label="Import playlists file (JSON, CSV, or M3U)"
   id="ManageImportInput"
@@ -1537,68 +1577,6 @@
 />
 
 <style>
-  .search-sort-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-  }
-
-  .search-box {
-    position: relative;
-    flex: 1;
-    min-width: 280px;
-  }
-
-  :global(.search-icon) {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    pointer-events: none;
-  }
-
-  /* .search-box input removed (unused) */
-  /* .search-box input:focus removed (unused) */
-
-  .clear-btn {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    cursor: pointer;
-    padding: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-  }
-
-  .clear-btn:hover {
-    background: var(--hover-color);
-    color: var(--text-color);
-  }
-
-  .sort-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--bg-secondary);
-    padding: 0 16px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
-    height: 42px;
-  }
-
-  /* .sort-box select removed (unused) */
-
   .empty-state {
     display: flex;
     flex-direction: column;

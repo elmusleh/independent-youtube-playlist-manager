@@ -1,4 +1,4 @@
-import type { Playlist, PlaylistExport, Settings } from "./model.js";
+import type { Playlist, PlaylistExport, PlaylistImportSummary, Settings } from "./model.js";
 
 declare global {
   interface Window {
@@ -151,7 +151,7 @@ declare global {
   type FetchAllObjects = () => Promise<{ [key: string]: any }>;
   type GeneratePlaylistId = () => Promise<string>;
   type GeneratePlaylistIds = (size: number) => Promise<string[]>;
-  type ImportPlaylists = (playlistsExport: PlaylistExport[]) => Promise<void>;
+  type ImportPlaylists = (playlistsExport: PlaylistExport[]) => Promise<PlaylistImportSummary>;
   type RemoveSavedPlaylists = () => Promise<void>;
   type SavePlaylist = (
     playlist: Playlist,
