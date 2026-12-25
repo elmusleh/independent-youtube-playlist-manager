@@ -1,0 +1,7 @@
+<task-notification>
+<task-id>bcyexvt23</task-id>
+<tool-use-id>toolu_01WHcmpNRso9Wd45H4QvMsAc</tool-use-id>
+<output-file>/tmp/claude-1000/-home-steve-dev-independent-youtube-playlist-manager/3a551e70-3a2e-4902-834e-3557c4282aaa/tasks/bcyexvt23.output</output-file>
+<status>completed</status>
+<summary>Background command "Ask Dependabot to rebase #125 and wait for the new head" completed (exit code 0)</summary>
+</task-notification>
