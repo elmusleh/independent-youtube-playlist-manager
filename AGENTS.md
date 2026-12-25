@@ -644,7 +644,7 @@ All project releases follow [docs/RELEASING.md](docs/RELEASING.md). A release is
   `feat/android-tv-companion` branch. Do not re-add it to `next` without the owner.
 - **Publication Policy**:
   - The AI agent will maintain and prepare all local packages, builds, and metadata.
-  - **Do NOT publish to any public channel (including `https://iypm.vercel.app/`) until explicit user confirmation is given.** Release PRs are opened and merged only when the owner asks for that release.
+  - **Do NOT publish to any public channel (including `https://iypm.mawqiei.net/`) until explicit user confirmation is given.** Release PRs are opened and merged only when the owner asks for that release.
 
 ## Releases
 
