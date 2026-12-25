@@ -2,14 +2,18 @@ import { NextResponse } from "next/server";
 import {
   fetchGitHubReleases,
   fetchGitHubStars,
+  getLastKnownReleases,
+  getLastKnownStars,
+  noStoreHeaders,
   releaseCacheHeaders,
   summarizeReleaseChannels,
 } from "@/lib/releases";
 
 /**
  * Always evaluate at request time (never prerender at build time, which can
- * bake pre-release GitHub data into an ISR snapshot before a release tag is published).
- * Edge caching is handled by `CDN-Cache-Control`.
+ * bake pre-release GitHub data into an immutable PRERENDER artifact before a
+ * release tag is published and cause oscillation on Vercel).
+ * Edge caching is handled exclusively by `CDN-Cache-Control` / `Vercel-CDN-Cache-Control`.
  */
 export const dynamic = "force-dynamic";
 
@@ -20,18 +24,22 @@ export async function GET() {
       fetchGitHubStars().catch(() => null),
     ]);
 
+    const resolvedStars = stars ?? getLastKnownStars();
+
     if (!data) {
-      return NextResponse.json(summarizeReleaseChannels([], stars), {
-        headers: releaseCacheHeaders(60, 120),
+      const cached = getLastKnownReleases();
+      return NextResponse.json(summarizeReleaseChannels(cached ?? [], resolvedStars), {
+        headers: noStoreHeaders(),
       });
     }
 
-    return NextResponse.json(summarizeReleaseChannels(data, stars), {
+    return NextResponse.json(summarizeReleaseChannels(data, resolvedStars), {
       headers: releaseCacheHeaders(),
     });
   } catch {
-    return NextResponse.json(summarizeReleaseChannels([]), {
-      headers: releaseCacheHeaders(60, 120),
+    const cached = getLastKnownReleases();
+    return NextResponse.json(summarizeReleaseChannels(cached ?? [], getLastKnownStars()), {
+      headers: noStoreHeaders(),
     });
   }
 }
