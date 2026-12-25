@@ -98,7 +98,7 @@ jobs:
         run: |
           npm run build
           npm run pack:firefox
-          FIREFOX_BETA_UPDATE_URL="${FIREFOX_BETA_UPDATE_URL:-https://iypm.vercel.app/api/firefox-beta-updates}" \
+          FIREFOX_BETA_UPDATE_URL="${FIREFOX_BETA_UPDATE_URL:-https://iypm.mawqiei.net/api/firefox-beta-updates}" \
             node packages/build-tools/build-firefox-beta.js
           # Beta ZIPs are for load-unpacked testing, so keep the manifest `key`
           # (the store packers strip it, which would change the extension ID and

@@ -1,7 +1,9 @@
 # Deployment (web portal)
 
 The web portal lives in `apps/web-portal` and is deployed by Vercel as the project
-`iypm`, serving <https://iypm.vercel.app/>.
+`iypm`, serving <https://iypm.mawqiei.net/> (with <https://iypm.vercel.app/> kept as a
+permanent `308` redirect alias so existing store links and Firefox Beta `.xpi`
+auto-update URLs continue to work seamlessly).
 
 ## Where the project root is configured
 
