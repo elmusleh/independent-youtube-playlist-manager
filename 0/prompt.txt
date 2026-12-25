@@ -1,0 +1,14 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager push -u origin chore/release-guard-and-templates</bash-input><bash-stdout>Enumerating objects: 50, done.
+Counting objects: 100% (50/50), done.
+Delta compression using up to 20 threads
+Compressing objects: 100% (31/31), done.
+Writing objects: 100% (31/31), 7.92 KiB | 3.96 MiB/s, done.
+Total 31 (delta 19), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (19/19), completed with 16 local objects.
+remote:
+remote: Create a pull request for 'chore/release-guard-and-templates' on GitHub by visiting:
+remote:      https://github.com/elmusleh/independent-youtube-playlist-manager/pull/new/chore/release-guard-and-templates
+remote:
+To https://github.com/elmusleh/independent-youtube-playlist-manager.git
+ * [new branch]      chore/release-guard-and-templates -&gt; chore/release-guard-and-templates
+branch 'chore/release-guard-and-templates' set up to track 'origin/chore/release-guard-and-templates'.</bash-stdout><bash-stderr></bash-stderr>
