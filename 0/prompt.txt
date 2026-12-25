@@ -1,0 +1,3 @@
+<bash-input>gh workflow run beta-release.yml --ref next</bash-input><bash-stdout>✓ Created workflow_dispatch event for beta-release.yml at next
+
+To see runs for this workflow, try: gh run list --workflow=beta-release.yml</bash-stdout><bash-stderr></bash-stderr>
