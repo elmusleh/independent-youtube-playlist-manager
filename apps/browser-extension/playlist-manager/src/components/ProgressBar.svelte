@@ -22,8 +22,8 @@
 <style>
   .progress-container {
     padding: 0.5rem 1rem;
-    background-color: var(--surface-color, #1e1e1e);
-    border-bottom: 1px solid var(--border-color, #333);
+    background-color: var(--color-bg-secondary);
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     gap: 4px;

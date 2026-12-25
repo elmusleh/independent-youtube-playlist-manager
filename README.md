@@ -234,7 +234,7 @@ Every document, and who each one is for: [`docs/INDEX.md`](docs/INDEX.md).
 ### Release Workflow
 
 See `docs/RELEASING.md` for the single release runbook: semver decision, version sync,
-changelog, release PR `next` → `main`, tag, store uploads.
+changelog, release PR `next` → `main`, tag, automated store submissions.
 
 Day-to-day: `next` is the integration branch, `main` holds releases only. Agents may push
 branches, open PRs and squash-merge into `next`; a release PR into `main` is merged when the

@@ -12,6 +12,7 @@
   --color-brand-primary: #065fd4;
   --color-brand-primary-hover: #054fb8;
   --color-brand-primary-focus: #3ea6ff;
+  --color-brand-info: #065fd4;
   --color-brand-danger: #ff0000;
   --color-brand-danger-hover: #cc0000;
   --color-brand-success: #2ba640;
@@ -23,15 +24,23 @@
   --color-bg-primary: #ffffff;
   --color-bg-secondary: #f8f8f8;
   --color-bg-tertiary: #f0f0f0;
+  --color-bg-elevated: #ffffff;
+  --color-bg-subtle: #f8f8f8;
   --color-bg-hover: rgba(0, 0, 0, 0.05);
   --color-bg-active: rgba(0, 0, 0, 0.1);
+  --background-color-rgb: 255, 255, 255;
   --color-text-primary: #0f0f0f;
   --color-text-secondary: #606060;
-  --color-text-muted: #999999;
+  --color-text-tertiary: #737373;
+  --color-text-muted: #666666;
   --color-text-inverse: #ffffff;
   --color-border-primary: #e5e5e5;
   --color-border-secondary: #d0d0d0;
   --color-border-focus: #065fd4;
+  --color-warning-text: #b45309;
+  --color-danger-bg: #fee2e2;
+  --color-danger-border: #fca5a5;
+  --color-danger-text: #b91c1c;
   --color-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
   --color-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --color-shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.12);
@@ -40,18 +49,27 @@
 }
 
 [data-theme="dark"] {
+  --color-brand-info: #3ea6ff;
   --color-bg-primary: #0f0f0f;
   --color-bg-secondary: #1f1f1f;
   --color-bg-tertiary: #2a2a2a;
+  --color-bg-elevated: #1a1a1a;
+  --color-bg-subtle: #1a1a1a;
   --color-bg-hover: rgba(255, 255, 255, 0.1);
   --color-bg-active: rgba(255, 255, 255, 0.15);
+  --background-color-rgb: 15, 15, 15;
   --color-text-primary: #ffffff;
   --color-text-secondary: #aaaaaa;
+  --color-text-tertiary: #999999;
   --color-text-muted: #888888;
   --color-text-inverse: #0f0f0f;
   --color-border-primary: #333333;
   --color-border-secondary: #444444;
   --color-border-focus: #3ea6ff;
+  --color-warning-text: #fbbf24;
+  --color-danger-bg: rgba(239, 68, 68, 0.14);
+  --color-danger-border: rgba(239, 68, 68, 0.4);
+  --color-danger-text: #fca5a5;
   --color-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --color-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
   --color-shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.6);
@@ -63,6 +81,9 @@
 :root {
   --app-bg: var(--color-bg-primary);
   --app-bg-alt: var(--color-bg-secondary);
+  --card-bg: var(--color-bg-secondary);
+  --input-bg: var(--color-bg-primary);
+  --surface-color: var(--color-bg-secondary);
   --text-main: var(--color-text-primary);
   --text-sub: var(--color-text-secondary);
   --text-muted: var(--color-text-muted);
@@ -72,6 +93,15 @@
   --hover: var(--color-bg-hover);
   --shadow: var(--color-shadow-md);
   --primary-color: var(--color-brand-primary);
+  --color-primary: var(--color-brand-primary);
+  --secondary-color: var(--color-text-secondary);
+  --success-color: var(--color-brand-success);
+  --color-success: var(--color-brand-success);
+  --warning-color: var(--color-brand-warning);
+  --color-warning: var(--color-brand-warning);
+  --danger-color: var(--color-danger-text);
+  --danger-bg: var(--color-danger-bg);
+  --danger-border: var(--color-danger-border);
   --background-color: var(--color-bg-primary);
   --text-color: var(--color-text-primary);
   --border-color: var(--color-border-primary);
@@ -86,6 +116,14 @@
   --success: var(--color-brand-success);
   --danger: var(--color-brand-danger);
   --warning: var(--color-brand-warning);
+
+  /* Layout convenience aliases */
+  --container-sm: 200px;
+  --container-md: 280px;
+  --container-lg: 360px;
+  --gap-md: var(--space-3);
+  --gap-lg: var(--space-4);
+  --gap-xl: var(--space-6);
 }
 
 /* ============================================================================

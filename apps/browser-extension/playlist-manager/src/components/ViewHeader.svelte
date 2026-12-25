@@ -342,7 +342,7 @@
     white-space: nowrap;
     flex-shrink: 0;
     background: var(--active-bg-color);
-    color: var(--primary-color);
+    color: var(--active-text-color);
     padding: 4px 12px;
     border-radius: 20px;
     font-size: 13px;

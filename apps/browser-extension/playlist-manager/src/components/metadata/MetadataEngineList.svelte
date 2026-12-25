@@ -118,8 +118,8 @@
   }
 
   .engine-tag.beta {
-    color: var(--color-brand-warning, #f59e0b);
-    border-color: color-mix(in srgb, var(--color-brand-warning, #f59e0b) 40%, transparent);
+    color: var(--color-warning-text);
+    border-color: color-mix(in srgb, var(--color-warning-text) 40%, transparent);
   }
 
   .engine-tag.official {

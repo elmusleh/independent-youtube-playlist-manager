@@ -98,13 +98,13 @@
   }
   .export-format-card:hover,
   .export-format-card:focus-visible {
-    border-color: var(--color-primary);
+    border-color: var(--color-brand-primary);
     background: var(--color-bg-hover);
     outline: none;
   }
   .export-format-icon {
     font-size: 1.2rem;
-    color: var(--color-primary);
+    color: var(--color-brand-primary);
     padding-top: 2px;
     flex-shrink: 0;
   }
