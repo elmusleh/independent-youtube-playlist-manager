@@ -1,0 +1,2 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager push -u origin docs/readme-demo-placeholder</bash-input><bash-stdout>branch 'docs/readme-demo-placeholder' set up to track 'origin/docs/readme-demo-placeholder'.
+Everything up-to-date</bash-stdout><bash-stderr></bash-stderr>
