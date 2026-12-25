@@ -13,6 +13,8 @@
   import SyncQrModal from "./SyncQrModal.svelte";
   import SyncKeyOnboarding from "./SyncKeyOnboarding.svelte";
   import SyncKeyAdvanced from "./SyncKeyAdvanced.svelte";
+  import SyncJoinModeModal from "./SyncJoinModeModal.svelte";
+  import { librarySnapshot } from "../../../../shared/storage-client.js";
   import {
     generateSyncKey,
     isValidSyncKey,
@@ -23,6 +25,7 @@
   import {
     isRelayConfigured,
     RELAY_SUPABASE_URL,
+    type InitialSyncMode,
     type SyncConfig,
   } from "../../services/sync/sync-config.js";
   import { requestSyncHostPermission } from "../../services/sync/host-permissions.js";
@@ -32,7 +35,7 @@
   } from "../../services/sync/sync-state-reset.js";
   import {
     captureSyncSafetyBackup,
-    serializeSafetyBackupJson,
+    downloadSafetyBackupFile,
   } from "../../services/sync/sync-safety-backup.js";
   import { requestConfirm } from "../../stores/confirmation";
 
@@ -53,6 +56,9 @@
   let fingerprint = $state<KeyFingerprint | null>(null);
   let qrModalOpen = $state(false);
   let qrModalMode = $state<"view" | "scan">("view");
+  let joinModalOpen = $state(false);
+  let pendingJoinKey = $state<string | null>(null);
+  let pendingLocalCount = $state(0);
 
   const hasSyncKey = $derived(!!config.syncKey);
 
@@ -83,29 +89,59 @@
     return requestSyncHostPermission(RELAY_SUPABASE_URL, permissions);
   }
 
+  async function commitSyncKey(
+    formatted: string,
+    mode: InitialSyncMode = "merge",
+    logMessage?: string
+  ) {
+    const changed = config.syncKey !== formatted;
+    config.syncKey = formatted;
+    config.syncConfigVersion = 2;
+    config.syncProtocolVersion = 2;
+    config.legacyV2AcknowledgedAt = null;
+    config.pendingInitialSyncMode = changed && mode === "replace-local" ? "replace-local" : null;
+    if (config.backends.length === 0 && isRelayConfigured()) config.backends = ["relay"];
+    const permissionPromise = requestRelayAccessIfNeeded();
+    if (changed && mode === "replace-local") {
+      await captureSyncSafetyBackup("Before replacing local library with cloud sync", {
+        force: true,
+      }).catch(() => {});
+    }
+    if (changed) {
+      resetSyncConfigCursors(config, null);
+      await clearLocalSyncRuntimeState(null);
+    }
+    await permissionPromise;
+    keyInput = "";
+    keyError = null;
+    pendingJoinKey = null;
+    await onPersist();
+    onLog(
+      logMessage ??
+        (mode === "replace-local"
+          ? 'Sync key saved (replace-local mode) — click "Sync now" to mirror cloud playlists'
+          : 'Sync key saved — click "Sync now" to sync this device'),
+      "success"
+    );
+  }
+
   async function applySyncKey(rawKey: string) {
-    if (isValidSyncKey(rawKey)) {
-      const formatted = formatSyncKey(rawKey);
-      const changed = config.syncKey !== formatted;
-      config.syncKey = formatted;
-      config.syncConfigVersion = 2;
-      config.syncProtocolVersion = 2;
-      config.legacyV2AcknowledgedAt = null;
-      if (config.backends.length === 0 && isRelayConfigured()) config.backends = ["relay"];
-      const permissionPromise = requestRelayAccessIfNeeded();
-      if (changed) {
-        resetSyncConfigCursors(config, null);
-        await clearLocalSyncRuntimeState(null);
-      }
-      await permissionPromise;
-      keyInput = "";
-      keyError = null;
-      await onPersist();
-      onLog('Sync key saved — click "Sync now" to sync this device', "success");
-    } else {
+    if (!isValidSyncKey(rawKey)) {
       keyError = `A sync key has ${SYNC_KEY_SYMBOLS} letters/digits, e.g. ABCDE-FGHJK-MNPQR-STVWX.`;
       onLog(keyError, "error");
+      return;
     }
+    const formatted = formatSyncKey(rawKey);
+    if (config.syncKey !== formatted) {
+      const snap = await librarySnapshot().catch(() => ({ playlists: [] }));
+      if (snap.playlists.length > 0) {
+        pendingJoinKey = formatted;
+        pendingLocalCount = snap.playlists.length;
+        joinModalOpen = true;
+        return;
+      }
+    }
+    await commitSyncKey(formatted, "merge");
   }
 
   function handleGenerateKey() {
@@ -115,20 +151,12 @@
         "Only do this on your FIRST device. Every other device must scan or paste this same key to join.",
       color: "primary",
       confirmLabel: "Create key",
-      onConfirm: async () => {
-        config.syncKey = generateSyncKey();
-        config.syncConfigVersion = 2;
-        config.syncProtocolVersion = 2;
-        config.legacyV2AcknowledgedAt = null;
-        if (config.backends.length === 0 && isRelayConfigured()) config.backends = ["relay"];
-        const permissionPromise = requestRelayAccessIfNeeded();
-        resetSyncConfigCursors(config, null);
-        await clearLocalSyncRuntimeState(null);
-        await permissionPromise;
-        keyError = null;
-        await onPersist();
-        onLog("New sync key created — view QR or copy it to other devices", "success");
-      },
+      onConfirm: () =>
+        commitSyncKey(
+          generateSyncKey(),
+          "merge",
+          "New sync key created — view QR or copy it to other devices"
+        ),
     });
   }
 
@@ -137,24 +165,6 @@
       () => onLog("Sync key copied to clipboard", "success"),
       () => onLog("Could not copy — select manually", "error")
     );
-  }
-
-  function downloadBackupFile(backup: any) {
-    try {
-      const json = serializeSafetyBackupJson(backup);
-      const blob = new Blob([json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const datePart = new Date(backup.createdAt).toISOString().slice(0, 19).replace(/[:T]/g, "-");
-      a.href = url;
-      a.download = `iypm-pre-disconnect-backup-${datePart}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch {
-      // non-fatal if browser lacks download primitives
-    }
   }
 
   function handleRemoveKey() {
@@ -167,7 +177,7 @@
       onConfirm: async () => {
         try {
           const snap = await captureSyncSafetyBackup("Before removing sync key", { force: true });
-          if (snap) downloadBackupFile(snap);
+          if (snap) downloadSafetyBackupFile(snap, "iypm-pre-disconnect-backup");
         } catch {
           // ignore error
         }
@@ -180,6 +190,7 @@
     config.syncKey = null;
     config.syncProtocolVersion = null;
     config.legacyV2AcknowledgedAt = null;
+    config.pendingInitialSyncMode = null;
     resetSyncConfigCursors(config, null);
     await clearLocalSyncRuntimeState(null);
     await onPersist();
@@ -269,6 +280,14 @@
   mode={qrModalMode}
   syncKey={config.syncKey || ""}
   onScannedKey={(scanned) => applySyncKey(scanned)}
+/>
+
+<SyncJoinModeModal
+  bind:display={joinModalOpen}
+  localCount={pendingLocalCount}
+  onSelectMode={(mode) => {
+    if (pendingJoinKey) void commitSyncKey(pendingJoinKey, mode);
+  }}
 />
 
 <style>

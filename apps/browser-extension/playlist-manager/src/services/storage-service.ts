@@ -1,7 +1,8 @@
 import { mutateLibrary, librarySnapshot } from "../../../shared/storage-client.js";
 /// <reference path="../../node_modules/@types/firefox-webext-browser/index.d.ts" />
 
-import type { Playlist, PlaylistExport, Settings } from "../types/model.js";
+import type { Playlist, PlaylistExport, PlaylistImportSummary, Settings } from "../types/model.js";
+import { planPlaylistImport } from "./playlist-dedup.js";
 import { SystemLogger } from "./logger-service.js";
 import { pruneDeletedFavorites } from "./favorites.js";
 import type { SyncState } from "./sync-state-service.js";
@@ -484,55 +485,42 @@ window.savePlaylist = async (
   }
 };
 
-window.importPlaylists = async (playlistsExport: PlaylistExport[]): Promise<void> => {
-  // Remember the current favorite before importing
+window.importPlaylists = async (
+  playlistsExport: PlaylistExport[]
+): Promise<PlaylistImportSummary> => {
   const settings = await window.getSettings();
   const oldFavoriteId = settings.watchLaterPlaylistId;
-  let oldFavoriteTitle: string | null = null;
+  const currentLocal = await getLocalPlaylists();
+  const oldFavoriteTitle = oldFavoriteId?.startsWith("local-")
+    ? (currentLocal.find((p) => p.id === oldFavoriteId)?.title ?? null)
+    : null;
 
-  if (oldFavoriteId && oldFavoriteId.startsWith("local-")) {
-    const currentLocal = await getLocalPlaylists();
-    const oldFavorite = currentLocal.find((p) => p.id === oldFavoriteId);
-    if (oldFavorite) {
-      oldFavoriteTitle = oldFavorite.title;
-    }
+  // Deduplicate against existing local playlists (by ID, exact content, or same-title overlap)
+  const plan = planPlaylistImport(currentLocal, playlistsExport);
+  for (const p of [...plan.toUpdate, ...plan.toCreate]) {
+    await saveLocalPlaylist(p);
   }
-
-  // Always import locally first - regardless of sign-in status
-  // YouTube sync should only happen via explicit user action in the playlist editor
   for (const p of playlistsExport) {
-    await saveLocalPlaylist({
-      id: "",
-      title: p.title,
-      videos: p.videos,
-      timestamp: p.timestamp || Date.now(),
-      saved: false,
-    });
-    // Write any bundled metadata into the persistent IndexedDB cache
-    if (p.metadata && window.videoService) {
-      const validMeta: Record<string, any> = {};
-      for (const [vid, meta] of Object.entries(p.metadata)) {
-        if (meta && (meta.title || meta.durationISO || (meta as any).durationSeconds)) {
-          validMeta[vid] = meta;
-        }
+    if (!p.metadata || !window.videoService) continue;
+    const validMeta: Record<string, any> = {};
+    for (const [vid, meta] of Object.entries(p.metadata)) {
+      if (meta && (meta.title || meta.durationISO || (meta as any).durationSeconds)) {
+        validMeta[vid] = meta;
       }
-      if (Object.keys(validMeta).length > 0) {
-        if (typeof window.videoService.cacheScrapedMetadata === "function") {
-          await window.videoService.cacheScrapedMetadata(validMeta);
-        } else {
-          await window.videoService.cacheMetadata(validMeta);
-        }
+    }
+    if (Object.keys(validMeta).length > 0) {
+      if (typeof window.videoService.cacheScrapedMetadata === "function") {
+        await window.videoService.cacheScrapedMetadata(validMeta);
+      } else {
+        await window.videoService.cacheMetadata(validMeta);
       }
     }
   }
   notifyPlaylistsChanged();
 
-  // After import, check if the old favorite local playlist is gone
-  // and relink if a matching title was imported
   if (oldFavoriteId && oldFavoriteId.startsWith("local-") && oldFavoriteTitle) {
     const updatedLocal = await getLocalPlaylists();
-    const stillExists = updatedLocal.some((p) => p.id === oldFavoriteId);
-    if (!stillExists) {
+    if (!updatedLocal.some((p) => p.id === oldFavoriteId)) {
       const match = updatedLocal.find((p) => p.title === oldFavoriteTitle);
       if (match) {
         await window.storeObject("watchLaterPlaylistId", match.id);
@@ -546,13 +534,7 @@ window.importPlaylists = async (playlistsExport: PlaylistExport[]): Promise<void
     }
   }
 
-  // Show notification about how to sync if signed in
-  const signedIn = await window.isSignedIn();
-  if (signedIn && playlistsExport.length > 0) {
-    window.success(
-      `Imported ${playlistsExport.length} playlist(s) locally. Open a playlist and click "Sync to YouTube" to upload to your account.`
-    );
-  }
+  return plan.summary;
 };
 
 window.removePlaylist = async (playlist: Playlist): Promise<void> => {

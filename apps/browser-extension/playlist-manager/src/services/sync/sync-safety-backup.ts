@@ -211,6 +211,27 @@ export function parseSafetyBackupJson(rawJson: string): SyncSafetyBackup {
   );
 }
 
+export function downloadSafetyBackupFile(
+  backup: SyncSafetyBackup,
+  prefix = "iypm-safety-backup"
+): void {
+  try {
+    const json = serializeSafetyBackupJson(backup);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const datePart = new Date(backup.createdAt).toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    a.href = url;
+    a.download = `${prefix}-${datePart}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch {
+    // non-fatal if browser lacks download primitives
+  }
+}
+
 export async function importSyncSafetyBackupJson(rawJson: string): Promise<SyncSafetyBackup> {
   const entry = parseSafetyBackupJson(rawJson);
   const area = getLocalStorageArea();

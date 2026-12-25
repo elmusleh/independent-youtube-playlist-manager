@@ -123,5 +123,31 @@ export function createSyncStorageBridge() {
     }
   };
 
-  return { librarySnapshot, mutateLibrary, saveSettings, saveHistory };
+  const relinkPlaylistSettings = async (relinkedIds: Map<string, string>) => {
+    if (relinkedIds.size === 0) return;
+    const currentSettings = await readSyncableSettingsFromStorage();
+    const updates: Record<string, unknown> = {};
+    const wl = currentSettings?.watchLaterPlaylistId;
+    if (typeof wl === "string" && relinkedIds.has(wl)) {
+      updates.watchLaterPlaylistId = relinkedIds.get(wl);
+    }
+    const favs = currentSettings?.favoritePlaylistIds;
+    if (Array.isArray(favs)) {
+      let changed = false;
+      const seen = new Set<string>();
+      const nextFavs: string[] = [];
+      for (const id of favs) {
+        const mapped = typeof id === "string" && relinkedIds.has(id) ? relinkedIds.get(id)! : id;
+        if (mapped !== id) changed = true;
+        if (typeof mapped === "string" && mapped && !seen.has(mapped)) {
+          seen.add(mapped);
+          nextFavs.push(mapped);
+        }
+      }
+      if (changed) updates.favoritePlaylistIds = nextFavs;
+    }
+    if (Object.keys(updates).length > 0) await saveSettings(updates);
+  };
+
+  return { librarySnapshot, mutateLibrary, saveSettings, saveHistory, relinkPlaylistSettings };
 }

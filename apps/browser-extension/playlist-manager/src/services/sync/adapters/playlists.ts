@@ -6,6 +6,7 @@
  */
 
 import { mergePlaylists } from "../merge/playlists";
+import { reconcileUnsyncedLocalPlaylists } from "../merge/playlist-reconcile";
 import {
   getShadow,
   setShadow,
@@ -35,6 +36,8 @@ export type AdapterContext = {
   localDeviceId: string;
   conflictStrategy?: "merge" | "lww";
   allowEmptyLibrarySync?: boolean;
+  initialSyncMode?: "merge" | "replace-local" | null;
+  onRelinkPlaylistIds?: (relinkedIds: Map<string, string>) => Promise<void>;
   // injected by the engine
   librarySnapshot: () => Promise<{ playlists: any[]; revision: number }>;
   mutateLibrary: (op: any) => Promise<any>;
@@ -130,9 +133,13 @@ export async function applyRemotePlaylists(
   const { playlists: local } = await ctx.librarySnapshot();
   const keys = await deriveKeys(ctx.syncKey);
   const baseCopies = new Map<string, any>();
+  const syncedLocalIds = new Set<string>();
   for (const p of local) {
     const base = await getShadow("playlists", p.id);
-    if (base?.baseCopy) baseCopies.set(p.id, base.baseCopy);
+    if (base) {
+      syncedLocalIds.add(p.id);
+      if (base.baseCopy) baseCopies.set(p.id, base.baseCopy);
+    }
   }
 
   const failed: string[] = [];
@@ -177,59 +184,80 @@ export async function applyRemotePlaylists(
     }
   }
 
-  const mergeTargetIds = new Set([...remoteVersions.keys(), ...remoteDeletes.keys()]);
-  const targetLocal = local.filter((playlist) => mergeTargetIds.has(playlist.id));
-  const targetBase = [...baseCopies.entries()]
-    .filter(([id]) => mergeTargetIds.has(id))
-    .map(([, playlist]) => playlist);
-  const { merged, conflicts } = mergePlaylists(targetLocal, remotePlaylists, targetBase, {
-    strategy: ctx.conflictStrategy ?? "merge",
-    remoteVersions,
-  });
-  const mergedTargets = new Map(merged.map((playlist) => [playlist.id, playlist]));
-  const mergedById = new Map(local.map((playlist) => [playlist.id, playlist]));
-  for (const id of remoteVersions.keys()) {
-    const playlist = mergedTargets.get(id);
-    if (playlist) mergedById.set(id, playlist);
-    else mergedById.delete(id);
-  }
-  const localById = new Map(local.map((playlist: any) => [playlist.id, playlist]));
+  const replaceLocalMode =
+    ctx.initialSyncMode === "replace-local" && remotePlaylists.length > 0 && failed.length === 0;
+  const reconciled = reconcileUnsyncedLocalPlaylists(
+    local,
+    remotePlaylists,
+    replaceLocalMode ? new Set<string>() : syncedLocalIds
+  );
+
+  let finalPlaylists: any[];
+  let conflicts: Array<{ message: string }> = [];
   const locallyEditedDeletes = new Set<string>();
   const appliedDeletes = new Set<string>();
-  for (const [id, version] of remoteDeletes) {
-    const shadow = await getShadow("playlists", id);
-    if (shadow && version <= shadow.remoteVersion) continue;
-    const localPlaylist = localById.get(id);
-    if (localPlaylist && (await isDirty("playlists", id, localPlaylist))) {
-      // Preserve concurrent local edits and keep them dirty against the remote tombstone.
-      mergedById.set(id, localPlaylist);
-      locallyEditedDeletes.add(id);
-    } else {
-      mergedById.delete(id);
-      appliedDeletes.add(id);
-    }
-  }
 
-  if (
-    remotePlaylists.length === 0 &&
-    appliedDeletes.size === 0 &&
-    locallyEditedDeletes.size === 0
-  ) {
-    return { applied: 0, failed, conflicts: [] };
-  }
-
-  const finalPlaylists = [...mergedById.values()];
-
-  if (
-    local.length >= 3 &&
-    finalPlaylists.length === 0 &&
-    appliedDeletes.size >= local.length &&
-    !ctx.allowEmptyLibrarySync
-  ) {
-    failed.push(
-      `playlists safety guard: blocked automatic deletion of all ${local.length} local playlists from remote tombstones`
+  if (replaceLocalMode) {
+    finalPlaylists = remotePlaylists;
+  } else {
+    const mergeTargetIds = new Set([...remoteVersions.keys(), ...remoteDeletes.keys()]);
+    const targetLocal = local.filter((playlist) => mergeTargetIds.has(playlist.id));
+    const targetBase = [...baseCopies.entries()]
+      .filter(([id]) => mergeTargetIds.has(id))
+      .map(([, playlist]) => playlist);
+    const mergeOutcome = mergePlaylists(targetLocal, remotePlaylists, targetBase, {
+      strategy: ctx.conflictStrategy ?? "merge",
+      remoteVersions,
+    });
+    conflicts = mergeOutcome.conflicts;
+    const mergedTargets = new Map(mergeOutcome.merged.map((playlist) => [playlist.id, playlist]));
+    const mergedById = new Map(
+      local
+        .filter((playlist) => !reconciled.droppedLocalIds.has(playlist.id))
+        .map((playlist) => [playlist.id, playlist])
     );
-    return { applied: 0, failed, conflicts: [] };
+    for (const id of remoteVersions.keys()) {
+      const override = reconciled.mergedOverrides.get(id);
+      const playlist = override ?? mergedTargets.get(id);
+      if (playlist) mergedById.set(id, playlist);
+      else mergedById.delete(id);
+    }
+    const localById = new Map(local.map((playlist: any) => [playlist.id, playlist]));
+    for (const [id, version] of remoteDeletes) {
+      const shadow = await getShadow("playlists", id);
+      if (shadow && version <= shadow.remoteVersion) continue;
+      const localPlaylist = localById.get(id);
+      if (localPlaylist && (await isDirty("playlists", id, localPlaylist))) {
+        // Preserve concurrent local edits and keep them dirty against the remote tombstone.
+        mergedById.set(id, localPlaylist);
+        locallyEditedDeletes.add(id);
+      } else {
+        mergedById.delete(id);
+        appliedDeletes.add(id);
+      }
+    }
+
+    if (
+      remotePlaylists.length === 0 &&
+      appliedDeletes.size === 0 &&
+      locallyEditedDeletes.size === 0
+    ) {
+      return { applied: 0, failed, conflicts: [] };
+    }
+
+    finalPlaylists = [...mergedById.values()];
+
+    if (
+      local.length >= 3 &&
+      finalPlaylists.length === 0 &&
+      appliedDeletes.size >= local.length &&
+      !ctx.allowEmptyLibrarySync
+    ) {
+      failed.push(
+        `playlists safety guard: blocked automatic deletion of all ${local.length} local playlists from remote tombstones`
+      );
+      return { applied: 0, failed, conflicts: [] };
+    }
   }
 
   try {
@@ -241,6 +269,10 @@ export async function applyRemotePlaylists(
   } catch (e) {
     failed.push(`playlists: ${e instanceof Error ? e.message : String(e)}`);
     return { applied: 0, failed, conflicts: [] };
+  }
+
+  if (reconciled.relinkedIds.size > 0 && ctx.onRelinkPlaylistIds) {
+    await ctx.onRelinkPlaylistIds(reconciled.relinkedIds).catch(() => {});
   }
 
   try {
