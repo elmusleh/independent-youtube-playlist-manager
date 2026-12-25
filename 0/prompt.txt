@@ -1,0 +1,3 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager switch -C next origin/next</bash-input><bash-stdout>branch 'next' set up to track 'origin/next'.
+Switched to and reset branch 'next'
+Your branch is up to date with 'origin/next'.</bash-stdout><bash-stderr></bash-stderr>
