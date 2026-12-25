@@ -1,6 +1,49 @@
 import { mutateLibrary } from "./library-mutations.js";
 /* eslint-disable no-console */
 import { HISTORY_KEY } from "./utils.js";
+import { METADATA_UPDATED_AT_KEY } from "./metadata-queue.js";
+
+const PLACEHOLDER_TITLE_RE = /^(\[?(unavailable|private|deleted|unplayable)|unknown title$)/i;
+const PLACEHOLDER_CHANNEL_RE = /^(\[?(unavailable|private|deleted|unplayable)|unknown channel$)/i;
+
+/**
+ * Passively heals cached metadata in IndexedDB when the user watches a video
+ * directly on YouTube (e.g., age-restricted or previously rate-limited videos).
+ * @param {string} videoId
+ * @param {string} title
+ * @param {string} channel
+ * @param {number} dur
+ */
+async function healMetadataFromWatch(videoId, title, channel, dur) {
+  const cleanTitle = typeof title === "string" ? title.trim() : "";
+  const cleanChannel = typeof channel === "string" ? channel.trim() : "";
+  const durationSeconds = Number.isFinite(dur) && dur > 0 ? Math.round(dur) : 0;
+
+  if (!videoId || !cleanTitle || PLACEHOLDER_TITLE_RE.test(cleanTitle)) return;
+  const safeChannel =
+    cleanChannel && !PLACEHOLDER_CHANNEL_RE.test(cleanChannel) ? cleanChannel : "";
+
+  const g = /** @type {any} */ (globalThis);
+  if (typeof g.videoService?.cacheMetadata !== "function") return;
+
+  try {
+    await g.videoService.cacheMetadata({
+      [videoId]: {
+        videoId,
+        title: cleanTitle,
+        channel: safeChannel,
+        durationSeconds,
+        isPrivate: false,
+        isDeleted: false,
+        isBroken: false,
+        isUnavailable: false,
+      },
+    });
+    await browser.storage.local.set({ [METADATA_UPDATED_AT_KEY]: Date.now() });
+  } catch {
+    /* best-effort passive healing; never block watch history */
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Watch history persistence
@@ -37,6 +80,7 @@ export async function saveHistory(videoId, t, dur, title, channel, isCompleted) 
       lastWatchedAt: Date.now(),
     };
     await browser.storage.local.set({ [HISTORY_KEY]: history });
+    await healMetadataFromWatch(videoId, title, channel, dur);
     return true;
   } catch (e) {
     console.error("[Background] saveHistory failed:", e);

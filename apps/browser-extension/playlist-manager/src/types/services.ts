@@ -251,6 +251,7 @@ declare global {
       customInvidious?: string[]
     ) => Promise<Map<string, any>>;
     fetchVideoMetadataEmbedPage: (videoId: string) => Promise<YtVideoMetaResult | null>;
+    fetchVideoMetadataWatchPage: (videoId: string) => Promise<YtVideoMetaResult | null>;
     fetchVideoMetadataOEmbed: (videoId: string) => Promise<YtVideoMetaResult | null>;
     fetchVideoMetadataInnertube: (videoId: string) => Promise<YtVideoMetaResult | null>;
     fetchMetadataInnertube: (videoIds: string[]) => Promise<Map<string, any>>;

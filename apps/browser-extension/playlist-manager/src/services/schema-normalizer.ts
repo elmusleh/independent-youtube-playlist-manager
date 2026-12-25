@@ -98,6 +98,27 @@ export function normalizeVideoMeta(raw: any, fallbackId = ""): NormalizedVideoMe
   if (title === "Deleted video") isDeleted = true;
   if (title === "[Unavailable Video]") isUnavailable = true;
 
+  const isRealTitle =
+    Boolean(title) && !/^\[?(unavailable|private|deleted|unplayable)/i.test(title);
+
+  // If a real title + channel/duration were resolved and the video is not
+  // marked private/deleted/broken, clear any stale unavailable tombstone flag.
+  if (isRealTitle && !isPrivate && !isDeleted && !isBroken) {
+    isUnavailable = false;
+  }
+
+  const unavailableReason =
+    !isRealTitle || isPrivate || isDeleted || isBroken || isUnavailable
+      ? raw.unavailableReason
+      : undefined;
+  const statusDetail =
+    typeof raw.statusDetail === "string" && raw.statusDetail.trim() && unavailableReason
+      ? raw.statusDetail.trim()
+      : undefined;
+  const attemptedTiers = Array.isArray(raw.attemptedTiers)
+    ? raw.attemptedTiers.filter((t: unknown): t is string => typeof t === "string" && t.length > 0)
+    : undefined;
+
   let durationISO = "";
   if (isLive) {
     durationISO = "LIVE";
@@ -143,6 +164,9 @@ export function normalizeVideoMeta(raw: any, fallbackId = ""): NormalizedVideoMe
     isLive,
     isShort,
     isUnavailable,
+    ...(unavailableReason ? { unavailableReason } : {}),
+    ...(statusDetail ? { statusDetail } : {}),
+    ...(attemptedTiers && attemptedTiers.length > 0 ? { attemptedTiers } : {}),
     lastCachedAt,
     lastFetchAttempt,
   };

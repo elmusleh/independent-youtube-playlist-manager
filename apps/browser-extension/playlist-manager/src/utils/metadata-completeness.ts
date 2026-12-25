@@ -53,8 +53,11 @@ const PLACEHOLDER_TITLES = new Set([
   "null",
   "private video",
   "deleted video",
+  "unplayable video",
   "[private video]",
   "[deleted video]",
+  "[unavailable video]",
+  "unavailable video",
 ]);
 
 const PLACEHOLDER_CHANNELS = new Set([
@@ -63,6 +66,9 @@ const PLACEHOLDER_CHANNELS = new Set([
   "null",
   "private channel",
   "deleted channel",
+  "unplayable channel",
+  "[unavailable]",
+  "unavailable",
 ]);
 
 /**

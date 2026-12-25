@@ -1,7 +1,7 @@
 import type { NormalizedVideoMeta } from "../types/model";
 import { clampPage } from "./pagination";
 
-export type UnavailableReason = "deleted" | "private" | "broken" | "other";
+export type UnavailableReason = "deleted" | "private" | "restricted" | "broken" | "other";
 
 export interface QueueOrigin {
   id: string;
@@ -9,9 +9,24 @@ export interface QueueOrigin {
 }
 
 export function unavailableReason(meta: NormalizedVideoMeta): UnavailableReason {
-  if (meta.isPrivate) return "private";
-  if (meta.isBroken) return "broken";
-  if (meta.isDeleted || meta.isUnavailable) return "deleted";
+  if (
+    meta.unavailableReason === "age_restricted" ||
+    meta.unavailableReason === "region_blocked" ||
+    meta.unavailableReason === "members_only" ||
+    meta.unavailableReason === "embed_disabled" ||
+    meta.unavailableReason === "bot_blocked"
+  ) {
+    return "restricted";
+  }
+  if (meta.unavailableReason === "private" || meta.isPrivate) return "private";
+  if (
+    meta.unavailableReason === "fetch_failed" ||
+    meta.unavailableReason === "broken" ||
+    meta.isBroken
+  )
+    return "broken";
+  if (meta.unavailableReason === "deleted" || meta.isDeleted || meta.isUnavailable)
+    return "deleted";
   return "other";
 }
 
