@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Cloud Sync no longer triggers redundant relay runs during background metadata enrichment (`yph_metadata_bg_queue` / `yph_metadata_bg_updated_at` ignored) or every 5 seconds during continuous video playback (timestamp-only `local_yt_history` ticks now coalesce into a 25-second MV3-safe throttle window while completions, deletions, playlists, and settings still sync within 3 seconds).
+- Watch tracking now honors the **Track During Playback** setting (`ruleTrackDuringPlayback`, default on) and preserves completed (`✓ Watched`) status when an already-finished video is reopened briefly.
 - "Save current playlist" in the popup and right-click context menu now works directly on YouTube playlist pages (`/playlist?list=...`, desktop, mobile, and Watch Later/Liked lists) without needing to start playing a video first, with expanded DOM selectors, `ytInitialData` and playlist-page fallback, immediate scraped metadata caching, and a clear inline hint when the active tab is not a playlist.
 - Deleting a pinned playlist (single delete, bulk delete, or clear all) now automatically prunes its ID from `favoritePlaylistIds` and `watchLaterPlaylistId`, refreshes the Sidebar and Pinned view reactively, and self-heals orphaned local pins so deleted playlists never leave broken "Playlist not found" links in the sidebar.
 - "Play All" and "Play from here" on large local playlists no longer trigger Google's HTTP 400 URL-length error: `/watch_videos?video_ids=...` URLs are now capped to 50 valid video IDs per tab with a clear toast for continuing from video #51, chunk size is clamped to 1–50, and multi-tab chunking is capped at 10 tabs per invocation.

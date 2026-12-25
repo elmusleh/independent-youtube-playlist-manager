@@ -87,13 +87,14 @@ export async function saveHistory(videoId, t, dur, title, channel, isCompleted) 
     const history = data[HISTORY_KEY] || {};
 
     const existing = history[videoId] || {};
+    const stickyCompleted = Boolean(existing.isCompleted);
 
     history[videoId] = {
       title: title || existing.title || "Unknown Title",
       channel: channel || existing.channel || "Unknown Channel",
-      timestamp: t,
-      duration: dur,
-      isCompleted: !!isCompleted,
+      timestamp: stickyCompleted && !isCompleted ? Math.max(t, Number(existing.timestamp) || 0) : t,
+      duration: dur || Number(existing.duration) || 0,
+      isCompleted: Boolean(isCompleted || stickyCompleted),
       lastWatchedAt: Date.now(),
     };
     await browser.storage.local.set({ [HISTORY_KEY]: history });
