@@ -58,9 +58,16 @@
     type SyncRunReport,
   } from "../services/sync/sync-report.js";
   import { rotateSyncKey } from "../services/sync/rotate-key.js";
+  import type { DeviceRecord } from "../services/sync/adapters/devices.js";
   import { subscribeToSyncNudge } from "../services/sync/realtime-nudge.js";
   import { toast } from "../stores/toast.js";
   import { requestConfirm } from "../stores/confirmation";
+
+  async function syncRemovedDevice() {
+    await refreshStatus();
+    if (await ensureEndpointPermissions()) await triggerSyncNow().catch(() => {});
+    await refresh();
+  }
 
   async function triggerSyncNow(): Promise<any> {
     const b = (window as any).browser || (window as any).chrome;
@@ -93,6 +100,7 @@
   let lastError = $state<string | null>(null);
   let lastSyncSummary = $state<string | null>(null);
   let knownDevices = $state(0);
+  let syncedDevices = $state<DeviceRecord[]>([]);
   let isSyncing = $state(false);
   let manualSyncActive = $state(false);
   let testingBackend = $state<"relay" | "supabase-byo" | null>(null);
@@ -190,15 +198,15 @@
   async function refreshStatus(): Promise<any> {
     const b = (window as any).browser || (window as any).chrome;
     let s: any = {};
-    let deviceList: Array<{ deviceId?: string }> = [];
+    let deviceList: DeviceRecord[] = [];
     if (b?.storage?.local) {
       const stored = await b.storage.local.get(["yph_sync_status", "yph_sync_devices"]);
       s = stored?.yph_sync_status ?? {};
       deviceList = Array.isArray(stored?.yph_sync_devices) ? stored.yph_sync_devices : [];
     } else {
-      const engine = (window as any).syncEngine;
-      s = engine?.getStatus ? engine.getStatus() : {};
+      s = (window as any).syncEngine?.getStatus?.() ?? {};
     }
+    syncedDevices = deviceList;
 
     lastSyncedAt = s.lastRunAt ?? config.lastSyncedAt ?? null;
     lastError = s.lastError ?? config.lastError ?? null;
@@ -319,15 +327,14 @@
     await persist();
   }
 
-  function setUrl(value: string) {
+  const setUrl = (value: string) => {
     config.supabaseUrl = value;
     persist();
-  }
-
-  function setKey(value: string) {
+  };
+  const setKey = (value: string) => {
     config.supabaseKey = value;
     persist();
-  }
+  };
 
   async function chooseFolder() {
     try {
@@ -487,21 +494,13 @@
     if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} h ago`;
     return new Date(ts).toLocaleString();
   }
-
-  function getStageLabel(stage: string) {
-    switch (stage) {
-      case "pulling":
-        return "Downloading encrypted records…";
-      case "merging":
-        return "Merging playlists, history & settings…";
-      case "pushing":
-        return "Uploading changes…";
-      case "error":
-        return "Error";
-      default:
-        return "Ready";
-    }
-  }
+  const STAGE_LABELS: Record<string, string> = {
+    pulling: "Downloading encrypted records…",
+    merging: "Merging playlists, history & settings…",
+    pushing: "Uploading changes…",
+    error: "Error",
+  };
+  const getStageLabel = (stage: string) => STAGE_LABELS[stage] ?? "Ready";
 
   async function keepLocalAndReupload() {
     await clearAllShadows();
@@ -539,24 +538,18 @@
         lastSyncReport = changes.yph_last_sync_report.newValue;
       }
     };
-    const onFocus = () => {
-      refreshPermissionState();
-    };
-    const onPermissionChange = () => {
-      refreshPermissionState();
-    };
-    window.addEventListener("focus", onFocus);
+    window.addEventListener("focus", refreshPermissionState);
     b?.storage?.onChanged?.addListener?.(storageListener);
-    b?.permissions?.onAdded?.addListener?.(onPermissionChange);
-    b?.permissions?.onRemoved?.addListener?.(onPermissionChange);
+    b?.permissions?.onAdded?.addListener?.(refreshPermissionState);
+    b?.permissions?.onRemoved?.addListener?.(refreshPermissionState);
     refresh().then(() => subscribeNudge());
     return () => {
       clearInterval(timer);
       clearInterval(clockTimer);
-      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("focus", refreshPermissionState);
       b?.storage?.onChanged?.removeListener?.(storageListener);
-      b?.permissions?.onAdded?.removeListener?.(onPermissionChange);
-      b?.permissions?.onRemoved?.removeListener?.(onPermissionChange);
+      b?.permissions?.onAdded?.removeListener?.(refreshPermissionState);
+      b?.permissions?.onRemoved?.removeListener?.(refreshPermissionState);
       if (nudgeUnsubscribe) nudgeUnsubscribe();
     };
   });
@@ -604,6 +597,11 @@
       {formatWhen}
       inventory={localInventory}
       content={config.content}
+      devices={syncedDevices}
+      {localDeviceId}
+      onAfterRemoveDevice={syncRemovedDevice}
+      onRotateKey={handleRotateKey}
+      onLog={addLogEntry}
     />
 
     <div class="settings-grid">

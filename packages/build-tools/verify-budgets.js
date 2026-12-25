@@ -33,7 +33,8 @@ const budgets = [
   // 2-option onboarding choices in SyncKeyCard, and SyncQrModal camera/SVG styles (~3.5 KiB).
   // 238 KiB → 244 KiB (Multi-format export modal & editor UX enhancements).
   // 244 KiB → 248 KiB (SyncJoinModeModal & DuplicatePlaylistsModal for sync/import dedup).
-  { artifact: "dist/chrome/editor/bundle.css", maxBytes: 248 * 1024 },
+  // 248 KiB → 256 KiB (Connected Devices management modal & SyncCounters trigger styles).
+  { artifact: "dist/chrome/editor/bundle.css", maxBytes: 256 * 1024 },
   { artifact: "dist/chrome/popup/popup.css", maxBytes: 22 * 1024 },
   { artifact: "dist/chrome/background/background.js", maxBytes: 16 * 1024 },
 ];
