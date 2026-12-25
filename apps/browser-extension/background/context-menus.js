@@ -5,7 +5,7 @@ import { startCapture, scanPage, openCapture } from "./capture-controller.js";
 import { createJob } from "./capture-jobs.js";
 import { cacheScrapedMetadata } from "./capture-import.js";
 import { clickContext, linkCaptureVideoId } from "../shared/link-capture.js";
-import { sameTabPage } from "../shared/tab-selection.js";
+import { getTabUrl, sameTabPage } from "../shared/tab-selection.js";
 import {
   cleanYouTubePlaylistTitle,
   extractYouTubePlaylistId,
@@ -166,7 +166,7 @@ async function dispatch(info, tab) {
         resolvedTitle = fetched.title || "";
       }
       const current = await browser.tabs.get(tab.id);
-      if (!sameTabPage(current.url, tab.url) || current.windowId !== tab.windowId)
+      if (!sameTabPage(getTabUrl(current), getTabUrl(tab)) || current.windowId !== tab.windowId)
         throw new Error("The playlist page changed. Open the menu again.");
       await cacheScrapedMetadata(items);
       const ids = items.map((item) => item.id);

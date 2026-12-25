@@ -54,12 +54,13 @@ export function buildPlayAllPlan(options: PlayAllPlanOptions): PlayAllPlan {
     };
   }
 
+  const baseUrl = youtubeServiceURL.replace(/\/$/, "");
   const isNativeRemotePlaylist =
     Boolean(playlistId) && playlistId !== "WL" && !playlistId!.startsWith("local-");
 
   if (isNativeRemotePlaylist && !chunkEnabled) {
     return {
-      urls: [`https://www.youtube.com/watch?v=${cleanIds[0]}&list=${playlistId}`],
+      urls: [`${baseUrl}/watch?v=${cleanIds[0]}&list=${encodeURIComponent(playlistId!)}`],
       totalValidVideos: cleanIds.length,
       queuedVideos: cleanIds.length,
       truncatedVideos: 0,
@@ -67,7 +68,6 @@ export function buildPlayAllPlan(options: PlayAllPlanOptions): PlayAllPlan {
     };
   }
 
-  const baseUrl = youtubeServiceURL.replace(/\/$/, "");
   const chunks: string[][] = [];
 
   if (chunkEnabled) {
@@ -83,9 +83,9 @@ export function buildPlayAllPlan(options: PlayAllPlanOptions): PlayAllPlan {
   }
 
   const isLocal = Boolean(playlistId && playlistId.startsWith("local-"));
-  const urls = chunks.map((chunk, idx) => {
+  const urls = chunks.map((chunk) => {
     const base = `${baseUrl}/watch_videos?video_ids=${chunk.join(",")}`;
-    return idx === 0 && isLocal ? `${base}#yph_local_list=${playlistId}` : base;
+    return isLocal ? `${base}#yph_local_list=${encodeURIComponent(playlistId!)}` : base;
   });
 
   const queuedVideos = chunks.reduce((sum, c) => sum + c.length, 0);

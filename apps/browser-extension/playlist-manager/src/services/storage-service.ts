@@ -517,7 +517,11 @@ window.importPlaylists = async (playlistsExport: PlaylistExport[]): Promise<void
         }
       }
       if (Object.keys(validMeta).length > 0) {
-        await window.videoService.cacheMetadata(validMeta);
+        if (typeof window.videoService.cacheScrapedMetadata === "function") {
+          await window.videoService.cacheScrapedMetadata(validMeta);
+        } else {
+          await window.videoService.cacheMetadata(validMeta);
+        }
       }
     }
   }
@@ -1078,6 +1082,7 @@ window.getSettings = async (): Promise<Settings> => {
       autoFetchMetadata: true, // Auto-fetch missing metadata on page load (default ON)
       metadataExecutionStrategy: "free_first",
       enableInnertubeScraping: true,
+      enableWatchPageScraping: true,
       enableEmbedScraping: true,
       enableOEmbedScraping: true,
       enableInvidiousPiped: true,

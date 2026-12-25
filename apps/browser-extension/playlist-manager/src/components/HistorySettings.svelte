@@ -245,7 +245,7 @@
       </span>
     </div>
     <ToggleSwitch
-      checked={settings?.ruleTrackDuringPlayback ?? false}
+      checked={settings?.ruleTrackDuringPlayback ?? true}
       onchange={(val) => {
         if (settings) settings!.ruleTrackDuringPlayback = val;
         save("ruleTrackDuringPlayback", val);

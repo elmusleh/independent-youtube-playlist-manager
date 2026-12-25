@@ -361,5 +361,39 @@ describe("normalizeHistoryRecord", () => {
     const ts = 1700000000000;
     const result = normalizeHistoryRecord({ t: 0, dur: 0, lastUpdated: ts }, "abc12345678");
     expect(result.lastUpdated).toBe(ts);
+    expect(result.lastWatchedAt).toBe(ts);
+  });
+
+  it("reads canonical local_yt_history fields (timestamp, duration, lastWatchedAt) and exposes aliases", () => {
+    const raw = {
+      timestamp: 145,
+      duration: 600,
+      lastWatchedAt: 1700001234000,
+      isCompleted: false,
+      title: "Canonical Video",
+      channel: "Canonical Channel",
+    };
+    const result = normalizeHistoryRecord(raw, "dQw4w9WgXcQ");
+    expect(result).toMatchObject({
+      videoId: "dQw4w9WgXcQ",
+      timestamp: 145,
+      duration: 600,
+      lastWatchedAt: 1700001234000,
+      t: 145,
+      dur: 600,
+      lastUpdated: 1700001234000,
+      isCompleted: false,
+      title: "Canonical Video",
+      channel: "Canonical Channel",
+    });
+  });
+
+  it("supports watchedAt fallback when lastWatchedAt and lastUpdated are absent", () => {
+    const result = normalizeHistoryRecord(
+      { timestamp: 60, duration: 120, watchedAt: 1700009999000 },
+      "abc12345678"
+    );
+    expect(result.lastWatchedAt).toBe(1700009999000);
+    expect(result.lastUpdated).toBe(1700009999000);
   });
 });

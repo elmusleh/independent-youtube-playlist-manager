@@ -104,9 +104,8 @@ export function serializePlaylists(
     const meta = (pl.metadata || {}) as Record<string, any>;
     for (const vid of pl.videos || []) {
       const m = meta[vid] || {};
-      const dur = Number.isFinite(Number(m.durationSeconds))
-        ? Math.round(Number(m.durationSeconds))
-        : -1;
+      const rawDur = Number(m.durationSeconds);
+      const dur = Number.isFinite(rawDur) && rawDur > 0 ? Math.round(rawDur) : -1;
       const labelParts = [cleanM3uText(m.channel), cleanM3uText(m.title)].filter(Boolean);
       const label = labelParts.length > 0 ? labelParts.join(" - ") : vid;
       lines.push(`#EXTINF:${dur},${label}`);
@@ -212,6 +211,9 @@ function parseCsvPlaylists(text: string, filename: string): PlaylistExport[] {
   const idxVTitle = col("title");
   const idxChan = col("channel");
   const idxDur = col("duration_seconds");
+  const idxDurIso = col("duration_iso");
+  const idxViews = col("views");
+  const idxPublished = col("published_at");
 
   const defaultName = fallbackTitleFromFilename(filename);
   const groups = new Map<string, PlaylistExport>();
@@ -238,12 +240,20 @@ function parseCsvPlaylists(text: string, filename: string): PlaylistExport[] {
     const vTitle = idxVTitle >= 0 ? r[idxVTitle]?.trim() : "";
     const channel = idxChan >= 0 ? r[idxChan]?.trim() : "";
     const dur = idxDur >= 0 ? Number(r[idxDur]) : NaN;
-    if (vTitle || channel || Number.isFinite(dur)) {
+    const durIso = idxDurIso >= 0 ? r[idxDurIso]?.trim() : "";
+    const viewsRaw = idxViews >= 0 && r[idxViews]?.trim() !== "" ? Number(r[idxViews]) : NaN;
+    const publishedAt = idxPublished >= 0 ? r[idxPublished]?.trim() : "";
+    const hasDur = Number.isFinite(dur) && dur > 0;
+    const hasViews = Number.isFinite(viewsRaw) && viewsRaw >= 0;
+    if (vTitle || channel || hasDur || durIso || hasViews || publishedAt) {
       pl.metadata![vid] = {
         videoId: vid,
         ...(vTitle ? { title: vTitle } : {}),
         ...(channel ? { channel } : {}),
-        ...(Number.isFinite(dur) && dur > 0 ? { durationSeconds: dur } : {}),
+        ...(hasDur ? { durationSeconds: dur } : {}),
+        ...(durIso ? { durationISO: durIso } : {}),
+        ...(hasViews ? { viewCount: Math.floor(viewsRaw) } : {}),
+        ...(publishedAt ? { publishedAt } : {}),
       } as any;
     }
   }
@@ -325,6 +335,11 @@ export function parseImportedPlaylistsFile(text: string, filename = ""): Playlis
     return parseCsvPlaylists(trimmed, filename);
   }
   const parsed = JSON.parse(trimmed);
-  if (!Array.isArray(parsed)) throw new Error("Invalid JSON playlist export.");
+  if (
+    !Array.isArray(parsed) ||
+    !parsed.every((item) => item && typeof item === "object" && Array.isArray(item.videos))
+  ) {
+    throw new Error("Invalid JSON playlist export.");
+  }
   return parsed as PlaylistExport[];
 }

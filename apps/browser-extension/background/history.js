@@ -308,34 +308,38 @@ export async function pruneHistory() {
 export function pruneStaleMetadataCache() {
   if (typeof indexedDB === "undefined") return;
   try {
-    const dbRequest = indexedDB.open("keyval-store");
+    const dbRequest = indexedDB.open("yph_metadata_db_v2");
+    dbRequest.onupgradeneeded = (e) => {
+      // Never initialize an empty v1 database before db-service creates its store.
+      if (e.oldVersion === 0) e.target.transaction?.abort();
+    };
     dbRequest.onerror = (e) => {
-      console.warn("[Background] Failed to open keyval-store for pruning:", e.target.error);
+      if (e.target.error?.name === "AbortError") return;
+      console.warn("[Background] Failed to open metadata cache for pruning:", e.target.error);
     };
     dbRequest.onsuccess = (e) => {
       const db = e.target.result;
-      if (!db.objectStoreNames.contains("keyval")) return;
-      const tx = db.transaction("keyval", "readwrite");
+      if (!db.objectStoreNames.contains("metadata")) {
+        db.close();
+        return;
+      }
+      const tx = db.transaction("metadata", "readwrite");
+      tx.oncomplete = tx.onabort = () => db.close();
       tx.onerror = (ev) => {
         console.warn("[Background] Prune transaction failed:", ev.target.error);
+        db.close();
       };
-      const store = tx.objectStore("keyval");
-      const req = store.openCursor();
+      const req = tx.objectStore("metadata").openCursor();
       const now = Date.now();
       const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
-
       req.onsuccess = (event) => {
         const cursor = event.target.result;
-        if (cursor) {
-          const key = String(cursor.key);
-          if (key.startsWith("yph:meta:")) {
-            const val = cursor.value;
-            if (val && val.lastCachedAt && now - val.lastCachedAt > MAX_AGE_MS) {
-              cursor.delete();
-            }
-          }
-          cursor.continue();
+        if (!cursor) return;
+        if (String(cursor.key).startsWith("yph:meta:")) {
+          const val = cursor.value;
+          if (val && val.lastCachedAt && now - val.lastCachedAt > MAX_AGE_MS) cursor.delete();
         }
+        cursor.continue();
       };
     };
   } catch (err) {

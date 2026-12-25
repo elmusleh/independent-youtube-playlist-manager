@@ -103,6 +103,22 @@
 
   <div class="toggle-row">
     <div class="toggle-info">
+      <span>YouTube Watch Page Scraper</span>
+      <span class="sub-text">
+        Direct /watch HTML parser for embed-disabled and age-restricted videos — zero quota fallback
+      </span>
+    </div>
+    <ToggleSwitch
+      checked={settings?.enableWatchPageScraping ?? true}
+      onchange={(val) => {
+        if (settings) settings!.enableWatchPageScraping = val;
+        save("enableWatchPageScraping", val);
+      }}
+    />
+  </div>
+
+  <div class="toggle-row">
+    <div class="toggle-info">
       <span>Embed Page Headless Scraper</span>
       <span class="sub-text">
         Direct YouTube embed player response parser — zero quota fallback

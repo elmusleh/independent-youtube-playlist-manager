@@ -1,6 +1,6 @@
 import { mutateLibrary } from "./library-mutations.js";
 import { permittedUI } from "./message-access.js";
-import { parseYouTubeVideoId } from "../shared/tab-selection.js";
+import { getTabUrl, parseYouTubeVideoId } from "../shared/tab-selection.js";
 /* eslint-disable no-console */
 import { isAndroid, playlistBuilderId, updateBadge } from "./utils.js";
 console.log("[Background] Module loaded, registering onMessage listener");
@@ -69,8 +69,9 @@ if (browser.commands?.onCommand) {
     if (command === "quick_add_active_video") {
       try {
         const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-        if (tabs.length > 0 && tabs[0].url) {
-          const videoId = tabs[0].incognito ? null : parseYouTubeVideoId(tabs[0].url);
+        const tabUrl = tabs.length > 0 ? getTabUrl(tabs[0]) : "";
+        if (tabUrl) {
+          const videoId = tabs[0].incognito ? null : parseYouTubeVideoId(tabUrl);
           if (videoId) {
             await mutateLibrary({ type: "builder-append", ids: [videoId] });
             const { alert } = await import("./utils.js");
@@ -200,6 +201,10 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
       });
     return true;
   } else if (request.cmd === "clear-yph-history") {
+    if (!permittedUI(sender)) {
+      sendResponse(false);
+      return false;
+    }
     browser.storage.local
       .remove("local_yt_history")
       .then(() => sendResponse(true))
@@ -209,6 +214,10 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
       });
     return true;
   } else if (request.cmd === "delete-yph-history-item") {
+    if (!permittedUI(sender)) {
+      sendResponse(false);
+      return false;
+    }
     deleteHistoryItem(request.videoId)
       .then(sendResponse)
       .catch((e) => {
@@ -227,20 +236,6 @@ browser.runtime.onMessage.addListener((request, sender, sendResponse) => {
     (async () => {
       const revision = await getPlaylistsRevision();
       sendResponse({ revision });
-    })();
-    return true;
-  } else if (request.cmd === "enqueue-playlist-mutation") {
-    // For SPA to enqueue mutations through the background queue
-    (async () => {
-      try {
-        const { mutationFn, expectedRevision } = request;
-        // Note: We can't serialize functions over message passing.
-        // This is a placeholder for future use if needed.
-        // For now, SPA mutations go directly through storage-service.ts
-        sendResponse({ success: false, error: "Function serialization not supported" });
-      } catch (e) {
-        sendResponse({ success: false, error: e.message });
-      }
     })();
     return true;
   }
@@ -286,10 +281,7 @@ async function createPlaylist(videoIds, title) {
           "INFO",
           `Background: Opening editor for playlist: ${playlistId}`
         );
-      const isLocal = playlistId.startsWith("local-");
-      const url = isLocal
-        ? `/editor/index.html#/playlist?id=${encodeURIComponent(playlistId)}`
-        : `/editor/index.html#/playlist?id=${encodeURIComponent(playlistId)}`;
+      const url = `/editor/index.html#/playlist?id=${encodeURIComponent(playlistId)}`;
 
       await browser.tabs.create({
         url: browser.runtime.getURL(url),

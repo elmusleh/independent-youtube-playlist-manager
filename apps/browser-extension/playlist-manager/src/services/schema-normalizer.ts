@@ -220,6 +220,9 @@ export function normalizeHistoryRecord(
   videoId: string
 ): {
   videoId: string;
+  timestamp: number;
+  duration: number;
+  lastWatchedAt: number;
   t: number;
   dur: number;
   lastUpdated: number;
@@ -231,17 +234,42 @@ export function normalizeHistoryRecord(
     raw = {};
   }
   const cleanId = sanitizeVideoId(videoId || raw.videoId || "");
-  const t = Math.max(0, typeof raw.t === "number" ? raw.t : 0);
-  const dur = Math.max(0, typeof raw.dur === "number" ? raw.dur : 0);
-  const lastUpdated =
-    typeof raw.lastUpdated === "number" && raw.lastUpdated > 0 ? raw.lastUpdated : Date.now();
-  const isCompleted = raw.isCompleted === true || (dur > 0 && t >= dur * 0.95);
+  const rawTime =
+    typeof raw.timestamp === "number" && Number.isFinite(raw.timestamp)
+      ? raw.timestamp
+      : typeof raw.t === "number" && Number.isFinite(raw.t)
+        ? raw.t
+        : 0;
+  const rawDur =
+    typeof raw.duration === "number" && Number.isFinite(raw.duration)
+      ? raw.duration
+      : typeof raw.dur === "number" && Number.isFinite(raw.dur)
+        ? raw.dur
+        : 0;
+  const rawLastWatched =
+    typeof raw.lastWatchedAt === "number" &&
+    Number.isFinite(raw.lastWatchedAt) &&
+    raw.lastWatchedAt > 0
+      ? raw.lastWatchedAt
+      : typeof raw.lastUpdated === "number" &&
+          Number.isFinite(raw.lastUpdated) &&
+          raw.lastUpdated > 0
+        ? raw.lastUpdated
+        : typeof raw.watchedAt === "number" && Number.isFinite(raw.watchedAt) && raw.watchedAt > 0
+          ? raw.watchedAt
+          : Date.now();
+  const timestamp = Math.max(0, rawTime);
+  const duration = Math.max(0, rawDur);
+  const isCompleted = raw.isCompleted === true || (duration > 0 && timestamp >= duration * 0.95);
 
   return {
     videoId: cleanId,
-    t,
-    dur,
-    lastUpdated,
+    timestamp,
+    duration,
+    lastWatchedAt: rawLastWatched,
+    t: timestamp,
+    dur: duration,
+    lastUpdated: rawLastWatched,
     isCompleted,
     title: typeof raw.title === "string" ? raw.title.trim() : undefined,
     channel: typeof raw.channel === "string" ? raw.channel.trim() : undefined,

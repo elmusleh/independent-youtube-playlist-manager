@@ -46,6 +46,36 @@ describe("playlist-export serialization & import round-trips", () => {
     expect(parsed[0].title).toBe('Focus, "Deep" Work');
     expect(parsed[0].videos).toEqual(["dQw4w9WgXcQ", "abcdefghijk"]);
     expect((parsed[0].metadata as any).dQw4w9WgXcQ.durationSeconds).toBe(213);
+    expect((parsed[0].metadata as any).dQw4w9WgXcQ.durationISO).toBe("PT3M33S");
+    expect((parsed[0].metadata as any).dQw4w9WgXcQ.viewCount).toBe(1500000);
+    expect((parsed[0].metadata as any).dQw4w9WgXcQ.publishedAt).toBe("2020-01-01T00:00:00Z");
+  });
+
+  it("emits -1 in M3U #EXTINF when durationSeconds is 0 or missing and rejects malformed JSON exports", () => {
+    const zeroDur: PlaylistExport[] = [
+      {
+        title: "Live & Unknown",
+        videos: ["dQw4w9WgXcQ"],
+        timestamp: 1700000000000,
+        metadata: {
+          dQw4w9WgXcQ: {
+            title: "Live Stream",
+            channel: "Streamer",
+            durationISO: "LIVE",
+            durationSeconds: 0,
+          },
+        },
+      },
+    ];
+    const m3u = serializePlaylists(zeroDur, "m3u");
+    expect(m3u.content).toContain("#EXTINF:-1,Streamer - Live Stream");
+
+    expect(() => parseImportedPlaylistsFile("[1, 2, 3]", "bad.json")).toThrow(
+      "Invalid JSON playlist export."
+    );
+    expect(() => parseImportedPlaylistsFile('[{"title":"No videos"}]', "bad.json")).toThrow(
+      "Invalid JSON playlist export."
+    );
   });
 
   it("serializes Extended M3U with #PLAYLIST and #EXTINF and re-imports it cleanly", () => {

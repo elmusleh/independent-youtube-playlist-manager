@@ -481,7 +481,7 @@ class VideoService {
         const durationISO = next.durationISO || before?.durationISO || "";
         const title = next.title || before?.title || "";
         const channel = next.channel || before?.channel || "";
-        if (!title && !channel && !durationISO) continue;
+        if (!title && !channel && !durationISO && !next.durationSeconds) continue;
         merged[id] = normalizeVideoMeta(
           {
             ...before,
