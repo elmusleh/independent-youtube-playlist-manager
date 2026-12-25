@@ -1,0 +1,1 @@
+Isn't how I would like to know about the users' IP addresses and how they are stored. And is this okay? Why would I use the IP addresses? What if they are changed because of the location and the way of accessing the internet? How this is handled? And what if this could be personal and private and leak some information about individual people from IP addresses? Or is this normal?
