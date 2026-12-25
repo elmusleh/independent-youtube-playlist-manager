@@ -115,7 +115,7 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    background: #3ea6ff;
+    background: var(--color-brand-primary);
     color: white;
     display: flex;
     align-items: center;
@@ -125,7 +125,7 @@
   }
 
   .action-btn:hover {
-    background: #2d8fe5;
+    background: var(--color-brand-primary-hover);
   }
 
   .info-box {
@@ -133,14 +133,14 @@
     padding: 24px;
     background: rgba(62, 166, 255, 0.05);
     border-radius: 16px;
-    border-left: 4px solid #3ea6ff;
+    border-left: 4px solid var(--active-text-color);
     max-width: 600px;
   }
 
   .info-box h3 {
     margin: 0 0 12px 0;
     font-size: 18px;
-    color: #3ea6ff;
+    color: var(--active-text-color);
   }
 
   .info-box p {

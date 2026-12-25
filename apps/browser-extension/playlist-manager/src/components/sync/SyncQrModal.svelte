@@ -258,7 +258,7 @@
     max-width: 440px;
   }
   .qr-svg-wrapper {
-    background: #ffffff;
+    background: #ffffff; /* theme-invariant: QR quiet zone must stay white for camera scanners */
     padding: 16px;
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);

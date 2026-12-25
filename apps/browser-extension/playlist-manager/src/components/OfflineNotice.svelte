@@ -50,7 +50,7 @@
   .signin-link {
     background: none;
     border: none;
-    color: #3ea6ff;
+    color: var(--active-text-color);
     padding: 0;
     font-size: inherit;
     font-weight: 700;

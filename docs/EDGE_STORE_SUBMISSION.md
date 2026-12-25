@@ -30,9 +30,7 @@ package per version, so each upload must have a higher version than the publishe
 
 - Microsoft account (or GitHub sign-in) for [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge).
 - **Free** Edge developer registration. There is no `$19` fee.
-- Public privacy policy and support URLs. These point at `main`; the local
-  privacy-policy update has not been pushed yet, so push it (or use a URL that
-  serves the current policy) before submitting.
+- Public privacy policy and support URLs (served from `main`).
 - The built Edge ZIP: `dist/independent-youtube-playlist-manager-edge.zip`.
 
 ### Automated releases (Edge Publish API v1.1)
@@ -45,11 +43,13 @@ The first submission is done; releases are now published by CI
    Record:
    - `EDGE_CLIENT_ID`
    - `EDGE_API_KEY`
-2. Store them as **GitHub repository secrets** (not in the repo):
+2. Store them as **GitHub secrets** (never in the repo) — currently configured as
+   repository secrets; environment secrets on `store-release` are optional tightening:
+   - `EDGE_PRODUCT_ID` = `20f9b17d-73e7-45f8-8692-796867b7ec80`
    - `EDGE_CLIENT_ID`
    - `EDGE_API_KEY`
-   - `EDGE_PRODUCT_ID` = `20f9b17d-73e7-45f8-8692-796867b7ec80` (can be a variable)
-3. The CI workflow then does:
+3. Dry run verified on 2026-12-25 (run `51689358283`); the first live automated release
+   submission happens on the next `v*` tag. The CI workflow then does:
    - Upload package: `POST /v1/products/{productId}/submissions/draft/package`
    - Poll operation status
    - Submit: `POST /v1/products/{productId}/submissions` with notes
@@ -85,12 +85,11 @@ npm run pack:edge
 ```
 
 Build the ZIP from the exact commit you intend to ship, not from a dirty working
-tree. `1.2.1` is prepared on `next` but not yet tagged, and the working tree still
-carries uncommitted UI-polish work, so commit what the package should contain and
-rebuild from that clean commit before uploading. The ZIP in `dist/` is **gitignored
+tree. Apply the same checks to the tag being released: commit what the package should
+contain and rebuild from that clean commit before uploading. The ZIP in `dist/` is **gitignored
 and drifts between sessions** — a leftover ZIP can be stale even when `dist/edge/`
 is fresh (its manifest disagrees with source). Always rebuild **and** repackage
-immediately before uploading:
+immediately before uploading. (The release workflow does this automatically for tags.)
 
 ```bash
 npm run build && npm run pack:edge
@@ -113,7 +112,7 @@ unzip -p dist/independent-youtube-playlist-manager-edge.zip manifest.json
 
 Confirm:
 
-- `manifest_version` is `3`, version is `1.2.1`.
+- `manifest_version` is `3`, version matches the release being shipped.
 - `short_name` is `IYPM` (4 chars — Edge's hard maximum is 12; longer values are
   rejected with "The string … has exceeded the maximum length of 12").
 - No `key`.
@@ -183,7 +182,7 @@ Paste the following into the certification notes field:
 > fields (key and browser_specific_settings) are removed from the Edge build. All
 > data is stored locally unless the user opts into sync.
 
-## 6. Submit
+## 6. First manual submission (historical)
 
 1. Sign in to [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge)
    and open the existing draft (Product ID

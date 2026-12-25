@@ -1502,7 +1502,7 @@
         onSave={handleManualSave}
       >
         {#snippet rightActions()}
-          <PlaylistQuickActions {playlist} videoCount={videos.length} {isPlaylistBuilder} />
+          <PlaylistQuickActions {playlist} {isPlaylistBuilder} />
           {#if showUndoToast}
             <SimpleButton
               secondary

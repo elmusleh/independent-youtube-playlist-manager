@@ -203,6 +203,9 @@ html.ui-page .page-input {
 .primary-action-btn:active {
   transform: translateY(1px);
 }
+[data-theme="dark"] .primary-action-btn {
+  color: #0f0f0f;
+}
 
 /* --- Quick Add ----------------------------------------------------------- */
 

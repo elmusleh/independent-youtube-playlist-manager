@@ -66,7 +66,7 @@
     left: 2px;
     width: 16px;
     height: 16px;
-    background-color: #fff;
+    background-color: #fff; /* theme-invariant: switch knob contrasts against track */
     border-radius: 50%;
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);

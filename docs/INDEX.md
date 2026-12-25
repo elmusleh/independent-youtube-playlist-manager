@@ -15,16 +15,17 @@ What each document is for, and who it is for. If you are an agent starting a ses
 
 ## Process
 
-| Document                               | Purpose                                                                                  |
-| -------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `RELEASING.md`                         | **The** release runbook: semver, version sync, changelog, tag, store uploads.            |
-| `DEV_BUILD_WORKFLOW.md`                | Mandatory `npm run build` workflow, browser reload steps, and hosted sync relay details. |
-| `IMPROVEMENT_PLAN.md`                  | Sequenced plan for in-flight work, the four open issues, debt and the sync rollout.      |
-| `DEPLOYMENT.md`                        | Vercel: why there is no root `vercel.json`, the Root Directory setting, `ignoreCommand`. |
-| `RELEASE_READINESS.md`                 | Pre-release checklist across stores and platforms.                                       |
-| `GITHUB_ISSUE_FIXES.md`                | Record of specific issue fixes and their verification.                                   |
-| `process/DAILY_ANALYSIS_2026_11_05.md` | Snapshot of codebase health, 783 passing tests, Sync v2 status, and prioritized items.   |
-| `process/TOPIC_CLUSTERS_2026_W45.md`   | Vault and codebase knowledge graph topic clusters (Sync v2, metadata, UI, OpenSpec).     |
+| Document                               | Purpose                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `RELEASING.md`                         | **The** release runbook: semver, version sync, changelog, tag, automated store submissions.        |
+| `TODO_RELEASE_AUTOMATION.md`           | Store publishing automation state: remote GitHub secret locations, dry-run history, release rules. |
+| `DEV_BUILD_WORKFLOW.md`                | Mandatory `npm run build` workflow, browser reload steps, and hosted sync relay details.           |
+| `IMPROVEMENT_PLAN.md`                  | Sequenced plan for in-flight work, the four open issues, debt and the sync rollout.                |
+| `DEPLOYMENT.md`                        | Vercel: why there is no root `vercel.json`, the Root Directory setting, `ignoreCommand`.           |
+| `RELEASE_READINESS.md`                 | Pre-release checklist across stores and platforms.                                                 |
+| `GITHUB_ISSUE_FIXES.md`                | Record of specific issue fixes and their verification.                                             |
+| `process/DAILY_ANALYSIS_2026_11_05.md` | Snapshot of codebase health, 783 passing tests, Sync v2 status, and prioritized items.             |
+| `process/TOPIC_CLUSTERS_2026_W45.md`   | Vault and codebase knowledge graph topic clusters (Sync v2, metadata, UI, OpenSpec).               |
 
 ## Technical reference
 

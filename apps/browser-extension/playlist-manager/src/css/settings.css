@@ -12,6 +12,12 @@
   margin-bottom: 12px;
 }
 
+[data-theme="dark"] .status-warning {
+  background: rgba(234, 179, 8, 0.14);
+  border-color: rgba(234, 179, 8, 0.35);
+  color: #fbbf24;
+}
+
 .status-warning :global(svg) {
   color: #d97706;
   font-size: 14px;
