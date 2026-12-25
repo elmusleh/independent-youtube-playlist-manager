@@ -1,7 +1,21 @@
 import { NextResponse } from "next/server";
-import { fetchGitHubReleases, fetchGitHubStars, summarizeReleaseChannels } from "@/lib/releases";
+import {
+  fetchGitHubReleases,
+  fetchGitHubStars,
+  getLastKnownReleases,
+  getLastKnownStars,
+  noStoreHeaders,
+  releaseCacheHeaders,
+  summarizeReleaseChannels,
+} from "@/lib/releases";
 
-export const revalidate = 300;
+/**
+ * Always evaluate at request time (never prerender at build time, which can
+ * bake pre-release GitHub data into an immutable PRERENDER artifact before a
+ * release tag is published and cause oscillation on Vercel).
+ * Edge caching is handled exclusively by `CDN-Cache-Control` / `Vercel-CDN-Cache-Control`.
+ */
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -10,18 +24,22 @@ export async function GET() {
       fetchGitHubStars().catch(() => null),
     ]);
 
+    const resolvedStars = stars ?? getLastKnownStars();
+
     if (!data) {
-      return NextResponse.json(summarizeReleaseChannels([], stars), {
-        headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" },
+      const cached = getLastKnownReleases();
+      return NextResponse.json(summarizeReleaseChannels(cached ?? [], resolvedStars), {
+        headers: noStoreHeaders(),
       });
     }
 
-    return NextResponse.json(summarizeReleaseChannels(data, stars), {
-      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+    return NextResponse.json(summarizeReleaseChannels(data, resolvedStars), {
+      headers: releaseCacheHeaders(),
     });
   } catch {
-    return NextResponse.json(summarizeReleaseChannels([]), {
-      headers: { "Cache-Control": "public, s-maxage=60" },
+    const cached = getLastKnownReleases();
+    return NextResponse.json(summarizeReleaseChannels(cached ?? [], getLastKnownStars()), {
+      headers: noStoreHeaders(),
     });
   }
 }
