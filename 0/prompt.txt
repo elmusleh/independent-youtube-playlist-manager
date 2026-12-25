@@ -1,0 +1,2 @@
+docs/process/DAILY_ANALYSIS_2026_11_06.md: delete it
+main protection do recommended.
