@@ -4,16 +4,12 @@
  */
 
 import { isAndroid } from "./utils.js";
-import { MenuId, MenuLabels, DestinationType, TabScope } from "./menu-constants.js";
+import { MenuId, MenuLabels, DestinationType } from "./menu-constants.js";
 import {
-  getSettings,
   hasFavorite,
   hasSavedPlaylists,
   isBuilderEnabled,
-  isSavedEnabled,
   buildScopesLabel,
-  invalidateSettingsCache,
-  invalidatePlaylistsCache,
 } from "./menu-state.js";
 import { resolveDestination } from "../shared/quick-add.js";
 
