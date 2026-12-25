@@ -57,12 +57,18 @@ code, so they get their own small PR rather than a long-lived release branch.
 ```bash
 git switch next && git pull origin next
 git switch -c chore/release-1.3.0
-npm run check && npm run build
+npm run check && npm run build && npm run test:theme
 git commit -am "chore(release): 1.3.0 version and changelog"
 git push -u origin chore/release-1.3.0
 gh pr create --base next --head chore/release-1.3.0 --title "chore(release): 1.3.0"
 gh pr merge --squash --delete-branch
 ```
+
+> **Theme & color gate (required before every release):** `npm run check` runs
+> `verify-theme-tokens.js` (blocks undefined CSS variables and unannotated hardcoded light
+> surfaces), and `npm run test:extension` / `npm run test:theme` runs
+> `verify-theme-contrast.js` across every route and the popup in both **light** and **dark**
+> modes. Do not cut or publish a release if either check fails.
 
 Requirements on both `next` and `main`: the three checks (Quality & Security, Extension
 CI, Web & Extension E2E) plus every review thread resolved. `strict` is off, so no rebase.

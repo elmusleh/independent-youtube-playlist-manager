@@ -191,7 +191,7 @@
   }
 
   .estimate-help a {
-    color: var(--color-brand-primary, var(--primary-color));
+    color: var(--active-text-color);
   }
 
   .estimate-grid {

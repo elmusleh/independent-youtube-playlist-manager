@@ -265,6 +265,14 @@ Rollup uses `rollup-plugin-css-only` to bundle all CSS into `editor/bundle.css`.
    - Both `npm run check` and `npm run build` run `packages/build-tools/verify-css-bundle.js`.
    - Any component containing `@import` or any build resulting in stray `@import` in `bundle.css` will trigger a **hard build failure**.
 
+4. **Theme & Color Consistency (Light & Dark Modes — Mandatory Per-Implementation & Pre-Release Rule):**
+   - **Never reference undefined CSS variables** (`var(--card-bg, #fafafa)`, `var(--input-bg, #fff)`, etc.) or hardcode light surface backgrounds (`#fff`, `#fafafa`, `white`, opaque white `rgba(...)`) in components or views. Always use canonical semantic tokens from `apps/browser-extension/playlist-manager/src/css/design-tokens.css` (e.g. `--color-bg-primary`, `--color-bg-secondary`, `--text-color`, `--text-muted`, `--active-text-color`, `--border-color`, `--danger-bg`, `--danger-color`) that define values for **both** `:root` (light) and `[data-theme="dark"]`.
+   - If a surface is intentionally theme-invariant (e.g. a QR code quiet zone that camera scanners require to stay white, or a toggle knob), annotate the CSS line with `/* theme-invariant: <reason> */`.
+   - **Per-implementation & pre-release gates (automated):**
+     - `packages/build-tools/verify-theme-tokens.js` runs in `npm run check` and `npm run build` — fails on any undefined `var(--*)` or unannotated hardcoded light background.
+     - `packages/build-tools/verify-theme-contrast.js` (`npm run test:theme`) runs in `npm run test:extension` (CI, beta releases, and official releases) — loads the built extension in Chromium and verifies **every SPA route and the popup** in both **light** and **dark** themes for dark-mode bright-surface regressions and readable text contrast (`>= 3.0:1`).
+   - **Before every release (and after any UI change):** run `npm run check && npm run build && npm run test:theme` (or `npm run test:extension`) and verify visual snapshots (`npm run test:visual`) in both light and dark modes before cutting or publishing a release.
+
 ---
 
 ## 📦 Packaging & Store Submission (traps)

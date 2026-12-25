@@ -1,0 +1,21 @@
+# Session Note — Extension Theme & Color Consistency + Automated Gates (2026-12-25)
+
+- **Branch:** `fix/theme-color-consistency` (off `next` @ `05240f1`)
+- **Problem:** On the Sync page in dark mode, `SyncKeyOnboarding.svelte` referenced undefined CSS variables (`--card-bg`, `--input-bg`) with light fallbacks (`#fafafa`, `#fff`), rendering white cards and invisible white text on a dark page.
+- **Root Cause & Full Audit:**
+  - Static audit of all 121 `.svelte` and `.css` files in `apps/browser-extension/` found undefined CSS variables across multiple components (`--card-bg`, `--input-bg`, `--danger-bg`, `--danger-border`, `--danger-color`, `--active-bg-color-secondary`, `--surface-color`, `--color-primary`, `--background-color-rgb`, `--text-secondary`, etc.) and hardcoded light surfaces (`SyncQrCameraBanner.svelte`).
+  - Runtime Chromium contrast audit across all 17 SPA routes + toolbar popup in both `light` and `dark` modes uncovered additional contrast bugs: light-mode `--color-text-muted` (`#999999`, 2.85:1), dark-mode `ViewHeader` `.count-badge` (1.80:1), `OpenById` primary button/heading, `OfflineNotice` sign-in link, `StorageSettings` inline warning color, `MetadataEngineList` beta badge, `MetadataUsageEstimate` link, and dark-mode popup `.primary-action-btn` text (2.59:1).
+- **Fixes Applied:**
+  - Defined missing semantic tokens and aliases for both `:root` (light) and `[data-theme="dark"]` in `src/css/design-tokens.css` and darkened light `--color-text-muted` to `#666666` (5.74:1).
+  - Updated `SyncKeyOnboarding.svelte`, `SyncQrCameraBanner.svelte`, `ErrorState.svelte`, `ProgressBar.svelte`, `ExportFormatModal.svelte`, `DestinationOptions.svelte`, `ViewHeader.svelte`, `OfflineNotice.svelte`, `OpenById.svelte`, `StorageSettings.svelte`, `MetadataEngineList.svelte`, `MetadataUsageEstimate.svelte`, `settings.css`, `sync.css`, `global.css`, and `popup/popup.css`.
+  - Annotated intentional theme-invariant white surfaces (`SyncQrModal.svelte` QR quiet zone, `ToggleSwitch.svelte` knob) with `/* theme-invariant: ... */`.
+- **Automated Per-Implementation & Pre-Release Gates:**
+  - `packages/build-tools/verify-theme-tokens.js` (+ unit test `verify-theme-tokens.test.js`): wired into `npm run check` and `npm run build` — blocks any undefined `var(--*)` or unannotated hardcoded light background.
+  - `packages/build-tools/verify-theme-contrast.js` (`npm run test:theme`): wired into `npm run test:extension` (CI, `beta-release.yml`, `release.yml`) — loads `dist/chrome` in Chromium and checks all 17 SPA routes + popup in both light and dark themes (36 checks) for dark-mode bright-surface regressions and text contrast (`>= 3.0:1`).
+  - Documented mandatory per-implementation and pre-release theme rules in `AGENTS.md` and `docs/RELEASING.md`.
+- **Verification:**
+  - `npm run check`: PASS (101 test files, 855 tests, ESLint, Prettier, svelte-check, CSS bundle, theme tokens, lockfiles, release guards).
+  - `npm run build`: PASS (Chrome, Firefox, Edge, 53 modules, all budgets).
+  - `npm run test:visual`: PASS (24/24 snapshots updated and verified in light & dark).
+  - `npm run test:extension`: PASS (102 route/viewport checks, 13 interaction groups, 36 route × theme contrast checks, Firefox background, popup sizing, Edge package).
+- **Skills used:** None required; followed project guidance in `AGENTS.md` and `docs/RELEASING.md`.

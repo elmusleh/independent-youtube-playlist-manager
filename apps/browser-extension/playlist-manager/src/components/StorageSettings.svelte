@@ -62,10 +62,7 @@
         <span>Local Folder Access Revoked (Click Connect to re-authorize)</span>
       </div>
     {:else}
-      <div
-        class="status-warning"
-        style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); color: #d97706;"
-      >
+      <div class="status-warning">
         <Fa icon={faHdd} />
         <span>Browser Storage (Local disconnected)</span>
       </div>
