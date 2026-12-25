@@ -40,7 +40,7 @@ Install IYPM on any browser that supports WebExtensions. Chromium-based browsers
 
 ## 📱 Platform Roadmap (On hold)
 
-> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the upcoming 1.4 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
+> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the 1.4.0 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
 >
 > **Client-only platforms:** These are companion apps that **consume your synced playlists** but **cannot capture from YouTube pages** (no right-click menus, no auto-fetch, no history tracking). You create/manage playlists on desktop, then watch them on these platforms.
 
@@ -266,13 +266,13 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 ## 📊 Current Status
 
 > Live state (branches, SHAs, pending work) is in [`.ai-sync/HANDOFF.md`](.ai-sync/HANDOFF.md).
-> Last reviewed 2026-11-29.
+> Last reviewed 2026-12-25.
 
-- **Latest release**: [v1.3.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.3.0) on `main` (2026-11-05)
-- **In development**: 1.4.0 on `next` (not released yet; pre-release builds are published on request as `1.4.0-beta.N` on GitHub Releases)
-- **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); each listing shows the version it currently serves
+- **Latest release**: [v1.4.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.4.0) on `main` (2026-12-25)
+- **In development**: `next` tracks post-1.4.0 changes; beta prereleases publish on demand via `Beta Release (next)` on GitHub Releases
+- **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); v1.4.0 submits automatically via the `store-release` workflow gate
 - **Android / TV companion apps**: on hold (prototype kept on the `feat/android-tv-companion` branch)
-- **Enforced on `next`**: quality, extension diagnostics and E2E must pass before merge
+- **Enforced on `next` and `main`**: quality, extension diagnostics, theme contrast, and E2E must pass before merge
 - **Cutting a release**: see [docs/RELEASING.md](docs/RELEASING.md)
 
 ---

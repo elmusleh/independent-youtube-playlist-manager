@@ -67,7 +67,7 @@ shared capture design, permissions and browser tests; implementation pending.
 
 ## Per-release records
 
-`RELEASE_1.1.0.md`, `RELEASE_1.1.1.md`, `RELEASE_1.2.0.md` — the note written at each release.
+`RELEASE_1.1.0.md`, `RELEASE_1.1.1.md`, `RELEASE_1.2.0.md`, `RELEASE_1.2.1.md`, `RELEASE_1.4.0.md` — the note written at each release.
 Immutable history; do not update them when cutting a new one.
 
 ## Archive
