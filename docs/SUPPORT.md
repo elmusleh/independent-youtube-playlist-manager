@@ -79,7 +79,7 @@ Context menus are desktop-only. On Android/Fenix they are skipped by design.
 
 **Short version:**
 
-- **Web Portal (TV browsers):** Opens `iypm.vercel.app` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **On hold.**
+- **Web Portal (TV browsers):** Opens `iypm.mawqiei.net` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **On hold.**
 - **Native Android TV app:** Capacitor wrapper around our Svelte UI → Play Store → same pairing → deep-links to YouTube app. **On hold.**
 - **iOS/iPadOS:** Same Capacitor build → App Store.
 - **All are client-only:** They show your synced playlists and play them. They **cannot** capture from YouTube pages (no right-click menus, no auto-fetch). You manage playlists on desktop.

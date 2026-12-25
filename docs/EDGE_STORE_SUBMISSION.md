@@ -136,7 +136,7 @@ after the rebuild; do not reuse a hash from an earlier build.
 | Detailed description | Use the text in `docs/edge-release-metadata.json` (250–10,000 chars)                                                      |
 | Privacy policy       | https://github.com/elmusleh/independent-youtube-playlist-manager/blob/main/docs/PRIVACY_POLICY.md                         |
 | Support              | https://github.com/elmusleh/independent-youtube-playlist-manager/issues                                                   |
-| Website              | https://iypm.vercel.app/                                                                                                  |
+| Website              | https://iypm.mawqiei.net/                                                                                                 |
 | Pricing              | Free                                                                                                                      |
 
 The extension name and short description are read-only after upload because they

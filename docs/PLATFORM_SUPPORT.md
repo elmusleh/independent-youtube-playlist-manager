@@ -244,7 +244,7 @@ The **WebExtension Runtime** is the browser's built-in MV3 execution environment
 │  ✅ Edge Desktop Extension                                  │
 │  ✅ Firefox Desktop Extension                               │
 │  ✅ Firefox Android (Fenix) Extension                       │
-│  ✅ Web Portal (iypm.vercel.app)                            │
+│  ✅ Web Portal (iypm.mawqiei.net)                           │
 │  ✅ Native Android App (coming soon)                        │
 │  ✅ iOS App (coming soon)                                   │
 │  ✅ Tauri Desktop App (future)                              │
@@ -314,7 +314,7 @@ mkdir -p packages/sync-crypto/src
 
 ### "Does the web portal work on my Fire TV?"
 
-**Yes — Fire TV has a browser (Silk).** Open `iypm.vercel.app`, pair with your sync key, play playlists. Deep-link opens the YouTube app on Fire TV.
+**Yes — Fire TV has a browser (Silk).** Open `iypm.mawqiei.net`, pair with your sync key, play playlists. Deep-link opens the YouTube app on Fire TV.
 
 ### "Is my data less secure on the web portal?"
 

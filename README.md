@@ -293,7 +293,7 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 - [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)
 - [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)
 - [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno)
-- [Web Portal](https://iypm.vercel.app/)
+- [Web Portal](https://iypm.mawqiei.net/)
 - [GitHub Repository](https://github.com/elmusleh/independent-youtube-playlist-manager)
 
 ### Desktop right-click capture (under development)
