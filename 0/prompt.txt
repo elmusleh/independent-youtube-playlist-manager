@@ -1,0 +1,7 @@
+<task-notification>
+<task-id>b82xap36q</task-id>
+<tool-use-id>toolu_01BvXpN49BaHCJTPtEpNgFG9</tool-use-id>
+<output-file>/tmp/claude-1000/-home-steve-dev-independent-youtube-playlist-manager/3a551e70-3a2e-4902-834e-3557c4282aaa/tasks/b82xap36q.output</output-file>
+<status>completed</status>
+<summary>Background command "Wait for the four PRs' CI to finish, then list failures" completed (exit code 0)</summary>
+</task-notification>
