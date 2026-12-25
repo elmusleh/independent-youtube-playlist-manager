@@ -1,0 +1,1 @@
+Once you're back, I want to tell you about every time I push to the next, it creates a new batch release and I receive an email. It's too much because I'm pushing too much to the next, which is the developer branch. How am I supposed to adjust this or improve it or make it more efficient by showing messages only in specific cases and situations, not all the time?
