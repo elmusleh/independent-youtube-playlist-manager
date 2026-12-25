@@ -5,6 +5,7 @@
 - **Worktree:** `/home/steve/dev/iypm-worktrees/v14-extension-fixes`
 
 ## Changes
+
 1. **Unify `local_yt_history` backup export/import schema (P0-3):**
    - `schema-normalizer.ts` (`normalizeHistoryRecord`): reads canonical `timestamp`/`duration`/`lastWatchedAt` (with fallback to legacy `t`/`dur`/`lastUpdated`/`watchedAt`) and outputs both canonical and legacy fields.
    - `backup-service.ts`: restores canonical `local_yt_history` entries on import, compares canonical timestamps/completion in merge mode, and updates stale fallback manifest version from `"2.12.10"` to `"1.4.0"`.
