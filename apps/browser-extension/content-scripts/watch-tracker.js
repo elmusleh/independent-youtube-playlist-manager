@@ -47,7 +47,7 @@
       ruleCompletionThreshold: data.ruleCompletionThreshold || 99,
       ruleHistoryThrottleMs: data.ruleHistoryThrottleMs || 5000,
       ruleHistoryDebounceMs: data.ruleHistoryDebounceMs || 1000,
-      ruleTrackDuringPlayback: !!data.ruleTrackDuringPlayback,
+      ruleTrackDuringPlayback: data.ruleTrackDuringPlayback !== false,
     };
   }
 
@@ -384,11 +384,11 @@
 
     if (!dur || isNaN(dur)) return;
 
-    // Always save position periodically during playback (throttled). On mobile
+    // Save position periodically during playback (throttled) when enabled. On mobile
     // (m.youtube.com / Fenix) the pause/ended events do not reliably fire, and the
     // unload flush often runs after YouTube has already reset the video element
-    // (readyState back to 0), so periodic saves are the only reliable signal.
-    if (now - lastSaveTimestamp >= rules.ruleHistoryThrottleMs) {
+    // (readyState back to 0), so periodic saves default to ON for reliability.
+    if (rules.ruleTrackDuringPlayback && now - lastSaveTimestamp >= rules.ruleHistoryThrottleMs) {
       await performSave("timeupdate");
     }
 
