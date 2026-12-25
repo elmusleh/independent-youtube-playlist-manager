@@ -1,0 +1,15 @@
+<pasted_content id="f35f">
+steve@steve-laptop:~/dev/independent-youtube-playlist-manager$ git -C ~/dev/independent-youtube-playlist-manager push origin --delete ci/beta-on-demand docs/readme-demo-placeholder
+error: unable to delete 'ci/beta-on-demand': remote ref does not exist
+error: unable to delete 'docs/readme-demo-placeholder': remote ref does not exist
+error: failed to push some refs to 'https://github.com/elmusleh/independent-youtube-playlist-manager.git'
+steve@steve-laptop:~/dev/independent-youtube-playlist-manager$ git -C ~/dev/independent-youtube-playlist-manager branch -d ci/beta-on-demand docs/readme-demo-placeholder chore/release-guard-and-templates chore/realign-next-1.4
+error: cannot delete branch 'ci/beta-on-demand' used by worktree at '/home/steve/dev/independent-youtube-playlist-manager'
+warning: deleting branch 'docs/readme-demo-placeholder' that has been merged to
+         'refs/remotes/origin/docs/readme-demo-placeholder', but not yet merged to HEAD
+error: the branch 'chore/release-guard-and-templates' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D chore/release-guard-and-templates'
+error: the branch 'chore/realign-next-1.4' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D chore/realign-next-1.4'
+Deleted branch docs/readme-demo-placeholder (was 8064754).
+</pasted_content id="f35f">
