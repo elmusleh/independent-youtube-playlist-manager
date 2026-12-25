@@ -132,7 +132,11 @@ Environments → `store-release`.
 
 The nine store credentials are currently configured as **repository secrets**, which the
 approval-gated job can read. Moving them to `store-release` environment secrets is
-optional tightening (if a name exists in both places, the environment secret wins).
+optional tightening (if a name exists in both places, the environment secret wins). CI
+reads all credentials from GitHub remote secrets — never in the repo and not needed in a
+local `.env`; local `.env` is only an optional convenience for running `publish:firefox.js`
+by hand. Secret values are write-only: `gh secret list` shows names only, so agents must
+never print, commit, or ask the owner to paste them.
 
 ### Secrets to add
 

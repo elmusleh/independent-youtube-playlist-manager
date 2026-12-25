@@ -1,9 +1,16 @@
 # TODO: Automate Store Publishing
 
-Goal: pushing a `v*` tag builds, packages and **submits** to Edge, Chrome and Firefox
+**Status (2026-12-25): implemented and ready.** All nine store credentials live in
+**GitHub remote secrets** (Repository secrets under Settings → Secrets and variables →
+Actions) — not in the repo and not in any local `.env`. Pushing a `v*` tag runs
+`.github/workflows/release.yml`: `package-extensions` builds, tests and packages the
+ZIPs, then `publish-stores` (gated by the `store-release` environment) runs
+`publish-edge.js`, `publish-chrome.js` and `publish-firefox.js` to submit them. Stores
+still review each release; automation removes only the manual upload. The first real
+`v*` tag submission is still pending observation.
+
+Pushing a `v*` tag builds, packages and **submits** to Edge, Chrome and Firefox
 (stores still review each release; automation only removes manual upload).
-Today `.github/workflows/release.yml` builds ZIPs and creates the GitHub Release;
-only `npm run publish:firefox` exists for stores.
 
 ## 1. Collect credentials (owner action)
 
@@ -15,9 +22,9 @@ Store them as GitHub repo secrets (Settings → Secrets and variables → Action
 | Chrome  | `CWS_EXTENSION_ID` (`dapjjdcnolpmfcnobilphjfpkmmokgid`), `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN` | Google Cloud OAuth client with Chrome Web Store API enabled; one-time refresh token.            |
 | Firefox | `AMO_API_KEY`, `AMO_API_SECRET` (same names as `publish:firefox`)                                                  | addons.mozilla.org → Developer Hub → API keys (may already exist for `publish:firefox`).        |
 
-- [ ] Edge credentials created and added
-- [ ] Chrome credentials created and added
-- [ ] Firefox keys confirmed/added
+- [x] Edge credentials created and added (repository secrets, 2026-12-24)
+- [x] Chrome credentials created and added, including the generated `CWS_REFRESH_TOKEN` (repository secrets, 2026-12-24)
+- [x] Firefox keys confirmed/added (repository secrets)
 - [x] Create GitHub environment `store-release` with required reviewer (done; see `docs/RELEASING.md` → Store publishing automation for secret steps)
 
 ## 2. Implement (agent task)
@@ -98,3 +105,39 @@ Refresh token steps:
 
 - [x] Run the workflow manually: stores=`edge,chrome`, `dry_run=true` — passed 2026-12-25 (run `51689358283`) and the `store-release` prompt was approved.
 - [ ] On the next release, push a `v*` tag and approve the `store-release` prompt; check each store step's log.
+
+## 6. Agent handoff — verified state (2026-12-25)
+
+**Where the secrets are.** All nine store credentials are stored only in GitHub remote
+**Repository secrets** (`Settings → Secrets and variables → Actions → Repository secrets`):
+`EDGE_PRODUCT_ID`, `EDGE_CLIENT_ID`, `EDGE_API_KEY`, `CWS_EXTENSION_ID`,
+`CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `AMO_API_KEY`,
+`AMO_API_SECRET`. The `store-release` environment exists with required reviewer
+`elmusleh` and deployment policy allowing branch `next` and tags `v*`; it currently has
+0 environment secrets (the job can read the repository secrets). Moving the nine values
+to `store-release` environment secrets is optional hardening.
+
+**Do not** ask the owner to paste credentials into chat or a file, print them, or commit
+them. GitHub secret values are write-only: `gh secret list` shows names and timestamps
+only. A local `.env` is not needed for the automated flow; the only local convenience is
+optional `AMO_API_KEY` / `AMO_API_SECRET` for running `publish:firefox.js` by hand.
+
+**How release automation runs.** Only an annotated `v*` tag on `main` is a real release:
+`release.yml` builds and tests, creates the GitHub Release, then pauses at the
+`publish-stores` job until the `store-release` environment is approved. On approval it
+downloads the ZIP artifacts and submits Edge, Chrome and Firefox as independent
+`continue-on-error` steps; inspect each step log and then update README/release store
+status once the stores approve.
+
+**Dry run.** `gh workflow run release.yml --ref next -f stores=edge,chrome -f dry_run=true`
+then approve the `store-release` prompt (Actions UI or pending-deployments API). Dry run
+exits before contacting any store and does not validate credentials. Verified on
+2026-12-25: run `51689358283` passed. Never run a non-dry `workflow_dispatch` on `next`;
+that would submit the unreleased development version (`1.4.0`) to stores.
+
+**Release rules.** Version must be strictly higher than what every store currently
+serves (Edge keeps one package per version). Follow `docs/RELEASING.md` for release prep
+and owner approval. Edge API keys expire ~72 days — recreate and update `EDGE_API_KEY`.
+Keep the Chrome OAuth consent screen in **Production** or `CWS_REFRESH_TOKEN` expires
+after 7 days. First live automated submission is still pending; the dry run only proves
+workflow wiring and artifact packaging.
