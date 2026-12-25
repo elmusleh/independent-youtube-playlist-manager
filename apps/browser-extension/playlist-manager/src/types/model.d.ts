@@ -195,7 +195,7 @@ export interface Settings {
   ruleHistoryRetentionDays: number;
   ruleHistoryThrottleMs: number; // Minimum time between saves in milliseconds (default: 5000)
   ruleHistoryDebounceMs: number; // Delay before saving after pause/unload in milliseconds (default: 1000)
-  ruleTrackDuringPlayback: boolean; // Enable periodic position saves during active playback (default: false)
+  ruleTrackDuringPlayback: boolean; // Enable periodic position saves during active playback (default: true)
   playAllChunkEnabled: boolean; // true = split into multiple tabs, false = single tab
   playAllChunkSize: number; // max videos per tab when chunking is enabled
   enableLikedVideos: boolean;
@@ -214,6 +214,7 @@ export interface Settings {
   autoFetchMetadata: boolean; // Auto-fetch missing metadata on page load (default: false)
   metadataExecutionStrategy: "free_first" | "api_first"; // default: "free_first"
   enableInnertubeScraping: boolean; // default: true
+  enableWatchPageScraping: boolean; // default: true
   enableEmbedScraping: boolean; // default: true
   enableOEmbedScraping: boolean; // default: true
   enableInvidiousPiped: boolean; // default: true

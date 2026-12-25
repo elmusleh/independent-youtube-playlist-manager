@@ -56,7 +56,7 @@ describe("buildPlayAllPlan", () => {
     expect(plan.queuedVideos).toBe(500);
     expect(plan.truncatedVideos).toBe(1416);
     expect(plan.urls[0]).toContain("#yph_local_list=local-big");
-    expect(plan.urls[1]).not.toContain("#yph_local_list=");
+    expect(plan.urls[1]).toContain("#yph_local_list=local-big");
   });
 
   it("filters out malformed video IDs before building watch_videos URL", () => {
@@ -68,6 +68,34 @@ describe("buildPlayAllPlan", () => {
     expect(plan.totalValidVideos).toBe(2);
     expect(plan.urls[0]).toBe(
       "https://www.youtube.com/watch_videos?video_ids=validId1234,anotherGood#yph_local_list=local-clean"
+    );
+  });
+
+  it("honors custom youtubeServiceURL and URI-encodes playlist IDs on native remote and local playlists", () => {
+    const ids = makeIds(3);
+    const remotePlan = buildPlayAllPlan({
+      videoIds: ids,
+      playlistId: "PL test&id=1",
+      youtubeServiceURL: "https://music.youtube.com/",
+      chunkEnabled: false,
+    });
+    expect(remotePlan.urls).toEqual([
+      `https://music.youtube.com/watch?v=${ids[0]}&list=PL%20test%26id%3D1`,
+    ]);
+
+    const localPlan = buildPlayAllPlan({
+      videoIds: ids,
+      playlistId: "local-a&b",
+      youtubeServiceURL: "https://m.youtube.com/",
+      chunkEnabled: true,
+      chunkSize: 2,
+    });
+    expect(localPlan.urls).toHaveLength(2);
+    expect(localPlan.urls[0]).toBe(
+      `https://m.youtube.com/watch_videos?video_ids=${ids[0]},${ids[1]}#yph_local_list=local-a%26b`
+    );
+    expect(localPlan.urls[1]).toBe(
+      `https://m.youtube.com/watch_videos?video_ids=${ids[2]}#yph_local_list=local-a%26b`
     );
   });
 

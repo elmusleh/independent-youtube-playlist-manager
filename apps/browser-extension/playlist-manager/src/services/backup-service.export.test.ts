@@ -95,4 +95,37 @@ describe("exportFullDatabaseBackup settings privacy", () => {
     expect(JSON.stringify(syncSet.mock.calls)).not.toContain("attacker-key");
     expect(JSON.stringify(syncSet.mock.calls)).not.toContain("attacker-token");
   });
+
+  it("preserves canonical local_yt_history watch timestamps, durations, and lastWatchedAt on export", async () => {
+    const localGet = vi.fn(async () => ({
+      local_yt_history: {
+        dQw4w9WgXcQ: {
+          title: "Never Gonna Give You Up",
+          channel: "Rick Astley",
+          timestamp: 142,
+          duration: 213,
+          isCompleted: false,
+          lastWatchedAt: 1700001234000,
+        },
+      },
+    }));
+    window.browser.storage.local.get = localGet;
+    const { exportFullDatabaseBackup } = await import("./backup-service");
+
+    const backup = await exportFullDatabaseBackup();
+
+    expect(backup.metadata.totalHistoryEntries).toBe(1);
+    expect(backup.data.history.dQw4w9WgXcQ).toMatchObject({
+      videoId: "dQw4w9WgXcQ",
+      title: "Never Gonna Give You Up",
+      channel: "Rick Astley",
+      timestamp: 142,
+      duration: 213,
+      lastWatchedAt: 1700001234000,
+      t: 142,
+      dur: 213,
+      lastUpdated: 1700001234000,
+      isCompleted: false,
+    });
+  });
 });

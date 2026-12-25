@@ -13,14 +13,7 @@ const CLIENT_ID = "456478079131-cu0s6f03kou9obge8olkron2frju5j2s.apps.googleuser
 const YT_SCOPE = "https://www.googleapis.com/auth/youtube";
 const TOKEN_CACHE_KEY = "yt_auth_token_cache";
 
-/**
- * SECURITY NOTE: OAuth tokens are stored in browser.storage.local which persists
- * across browser sessions and is accessible to any content script with storage
- * permission. Consider using browser.storage.session (if available) for tokens
- * that should be cleared when the browser closes. The current approach trades
- * security for convenience (users stay signed in across sessions).
- * @see https://developer.chrome.com/docs/extensions/reference/api/storage
- */
+// OAuth tokens persist in browser.storage.local across sessions (trades session-only isolation for UX).
 
 interface TokenCache {
   token: string;
@@ -130,17 +123,12 @@ async function fetchFreshToken(
     !isAndroid && typeof (browser as any).identity?.launchWebAuthFlow === "function";
   const oauthState = crypto.randomUUID();
 
-  /**
-   * Parse an OAuth token from a redirect URL (handles both hash and query params).
-   */
-  /**
-   * Tabs-based OAuth flow for Firefox for Android (Fenix).
-   * Opens a tab, monitors navigation until it hits the redirect URI, then extracts the token.
-   */
+  /** Tabs-based OAuth flow for Firefox for Android (Fenix). */
   async function fetchTokenViaTab(authUrl: string, redirectUri: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       let authTabId: number | null = null;
       let settled = false;
+      let handlingRedirect = false;
       const timeout = setTimeout(
         () => settle(() => reject(new Error("Sign-in timed out. Please try again."))),
         120000
@@ -164,14 +152,16 @@ async function fetchFreshToken(
       }
 
       const onUpdated = (_tabId: number, changeInfo: any, tab: any) => {
-        if (_tabId !== authTabId) return;
+        if (_tabId !== authTabId || handlingRedirect || settled) return;
         const url: string = changeInfo.url || tab.url || "";
         if (!url.startsWith(redirectUri)) return;
+        handlingRedirect = true;
         try {
           const result = parseOAuthResponse(url, redirectUri, oauthState);
           if (result) {
-            settle(() => resolve(result.token));
-            cacheToken(result.token, result.expiresIn);
+            cacheToken(result.token, result.expiresIn).finally(() =>
+              settle(() => resolve(result.token))
+            );
           } else {
             settle(() => reject(new Error("No token in redirect response")));
           }
@@ -364,14 +354,17 @@ window.revokeYouTubeToken = async (): Promise<void> => {
   const cached = result[TOKEN_CACHE_KEY];
   if (cached?.token && (await hasDataConsent(ACCOUNT_DATA))) {
     try {
-      await fetch(`https://accounts.google.com/o/oauth2/revoke?token=${cached.token}`);
+      await fetch("https://accounts.google.com/o/oauth2/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ token: cached.token }),
+      });
       appendAuthLog("Token revoked from Google");
     } catch (e) {
       appendAuthLog("Revoke from Google failed: " + getErrorMessage(e));
     }
   }
-  await browser.storage.local.remove(TOKEN_CACHE_KEY);
-  await browser.storage.local.remove("userProfile");
+  await browser.storage.local.remove([TOKEN_CACHE_KEY, "userProfile"]);
   appendAuthLog("Local auth cache cleared");
   updateIsSignedIn(false);
   if (window.invalidatePlaylistCache) window.invalidatePlaylistCache();
@@ -380,11 +373,14 @@ window.revokeYouTubeToken = async (): Promise<void> => {
 // Initial Auth State Check
 (async () => {
   try {
-    const cached = await getCachedToken();
-    const signedIn = cached !== null;
+    const c = (await browser.storage.local.get(TOKEN_CACHE_KEY))[TOKEN_CACHE_KEY] as
+      TokenCache | undefined;
+    const signedIn = Boolean(
+      c?.token && Date.now() < c.expiry && (await hasDataConsent(ACCOUNT_DATA))
+    );
     window._isSignedIn = signedIn;
     if (!signedIn) appendAuthLog("Initial auth check: signed out");
-  } catch (e) {}
+  } catch {}
   window._youtubeAuthLoading = false;
 })();
 

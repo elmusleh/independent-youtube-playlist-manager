@@ -22,6 +22,9 @@ const IGNORED_STORAGE_KEYS = new Set([
   "yt_playlist_cache_v1",
   "yph_metadata_bg_queue",
   "yph_metadata_bg_updated_at",
+  "yph_context_menu_ids",
+  "yph_capture_jobs",
+  "yt_auth_token_cache",
 ]);
 
 const FAST_SYNC_DEBOUNCE_MS = 3_000;

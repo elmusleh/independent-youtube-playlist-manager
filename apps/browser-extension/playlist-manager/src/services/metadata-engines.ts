@@ -79,6 +79,7 @@ export const METADATA_ENGINES: readonly MetadataEngineDescriptor[] = [
   {
     id: "watch-page",
     label: "YouTube Watch page",
+    settingKey: "enableWatchPageScraping",
     providesDuration: true,
     badge: "BETA",
     badgeKind: "beta",
@@ -155,7 +156,7 @@ export function describeEngines(
   dataApiState = "Not configured"
 ): MetadataEngineStatus[] {
   return METADATA_ENGINES.map((engine) => {
-    if (engine.id === "page-cache" || engine.id === "watch-page") {
+    if (engine.id === "page-cache") {
       return { ...engine, enabled: true, state: "Always on" };
     }
     if (engine.id === "data-api") {

@@ -465,6 +465,9 @@ describe("sync engine runtime registration", () => {
         {
           yph_metadata_bg_queue: { newValue: { ids: ["dQw4w9WgXcQ"], updatedAt: 1 } },
           yph_metadata_bg_updated_at: { newValue: 1 },
+          yph_context_menu_ids: { newValue: ["yph:root"] },
+          yph_capture_jobs: { newValue: { job1: { status: "open" } } },
+          yt_auth_token_cache: { newValue: { token: "tok", expiry: 9999999999999 } },
         },
         "local"
       );

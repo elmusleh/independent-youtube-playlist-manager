@@ -59,6 +59,7 @@ export const SYNCABLE_SETTING_KEYS = [
   "autoFetchMetadata",
   "metadataExecutionStrategy",
   "enableInnertubeScraping",
+  "enableWatchPageScraping",
   "enableEmbedScraping",
   "enableOEmbedScraping",
   "enableInvidiousPiped",

@@ -14,6 +14,8 @@
   let debounceTimer = null;
   let isSaving = false;
   let resumeTimer = null;
+  let resumeTimeout = null;
+  let navGeneration = 0;
 
   async function log(level, message, /** @type {any} */ details = null) {
     try {
@@ -90,11 +92,18 @@
       resumeTimer = null;
     }
 
+    if (resumeTimeout) {
+      clearTimeout(resumeTimeout);
+      resumeTimeout = null;
+    }
+
     document.getElementById("yph-native-panel")?.remove();
   }
 
   async function onNavigateFinish() {
+    const gen = ++navGeneration;
     await teardown();
+    if (gen !== navGeneration) return;
     isCompleting = false;
     lastTimeUpdateTick = 0;
     lastSaveTimestamp = 0;
@@ -123,30 +132,36 @@
     if (!currentVideoId) return;
 
     await getSettings();
+    if (gen !== navGeneration) return;
 
     if (!rules.ruleEnabled) return;
 
     await log("INFO", `Initializing for video ${currentVideoId}`, {
       playlistId: currentPlaylistId,
     });
+    if (gen !== navGeneration) return;
 
     if (currentPlaylistId) {
       // Validate the playlist still exists in storage
       try {
         const LOCAL_PLAYLISTS_KEY = "yph_local_playlists";
         const result = await browser.storage.local.get(LOCAL_PLAYLISTS_KEY);
+        if (gen !== navGeneration) return;
         const playlists = result[LOCAL_PLAYLISTS_KEY] || [];
         if (!playlists.find((p) => p.id === currentPlaylistId)) {
           await log("WARN", `Playlist ${currentPlaylistId} not found in storage`);
+          if (gen !== navGeneration) return;
           currentPlaylistId = null;
         }
       } catch (e) {
         await log("ERROR", "Failed to load local playlists for cleanup context", e);
+        if (gen !== navGeneration) return;
         currentPlaylistId = null;
       }
     }
 
     const videoEl = await waitForVideoElement();
+    if (gen !== navGeneration) return;
     if (!videoEl) {
       await log("WARN", "No video element found after observing.");
       return;
@@ -158,11 +173,12 @@
           cmd: "get-yph-history",
           videoId: currentVideoId,
         });
+        if (gen !== navGeneration) return;
         if (history?.t && !history.isCompleted) {
           const resumeTarget = history.t;
           let resumeDone = false;
           const tryResume = () => {
-            if (resumeDone) return;
+            if (resumeDone || gen !== navGeneration) return;
             const video = getVideo();
             // Wait for the real video to be ready and for any pre-roll ad to finish —
             // both the element and the ad state change during mobile load.
@@ -170,6 +186,8 @@
             resumeDone = true;
             if (resumeTimer) clearInterval(resumeTimer);
             resumeTimer = null;
+            if (resumeTimeout) clearTimeout(resumeTimeout);
+            resumeTimeout = null;
             log("INFO", `Auto-resuming video to ${resumeTarget}s`);
             video.currentTime = resumeTarget;
           };
@@ -177,19 +195,23 @@
           // replaces the <video> element around pre-roll ads, so a listener attached to
           // the first element never fires on its replacement.
           tryResume();
-          resumeTimer = setInterval(tryResume, 500);
-          setTimeout(() => {
-            if (resumeTimer) {
-              clearInterval(resumeTimer);
-              resumeTimer = null;
-            }
-          }, 60000);
+          if (!resumeDone) {
+            resumeTimer = setInterval(tryResume, 500);
+            resumeTimeout = setTimeout(() => {
+              resumeTimeout = null;
+              if (resumeTimer) {
+                clearInterval(resumeTimer);
+                resumeTimer = null;
+              }
+            }, 60000);
+          }
         }
       } catch {
         /* ignore */
       }
     }
 
+    if (gen !== navGeneration) return;
     startProgressTracking();
   }
 

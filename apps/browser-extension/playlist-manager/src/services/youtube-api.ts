@@ -1430,6 +1430,7 @@ window.ytFetchVideoDurations = async (
 
   const strategy = settings?.metadataExecutionStrategy || "free_first";
   const enableInnertube = settings?.enableInnertubeScraping !== false;
+  const enableWatchPage = settings?.enableWatchPageScraping !== false;
   const enableEmbed = settings?.enableEmbedScraping !== false;
   const enableOEmbed = settings?.enableOEmbedScraping !== false;
   const enableInvidious = settings?.enableInvidiousPiped !== false;
@@ -1521,6 +1522,7 @@ window.ytFetchVideoDurations = async (
 
     // Helper: Step Watch Page HTML Scraper (handles embed-disabled & restricted videos)
     const runWatchPage = async () => {
+      if (!enableWatchPage) return;
       const missing = unresolved();
       if (!missing.length) return;
       try {
