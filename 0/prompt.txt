@@ -1,0 +1,9 @@
+<bash-input>git -C ~/dev/worktrees/independent-youtube-playlist-manager/dependabot-pr-125 push origin dependabot/npm_and_yarn/npm_and_yarn-32d1bb6196</bash-input><bash-stdout>Enumerating objects: 60, done.
+Counting objects: 100% (60/60), done.
+Delta compression using up to 20 threads
+Compressing objects: 100% (33/33), done.
+Writing objects: 100% (33/33), 13.29 KiB | 3.32 MiB/s, done.
+Total 33 (delta 26), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (26/26), completed with 25 local objects.
+To https://github.com/elmusleh/independent-youtube-playlist-manager.git
+   f5666d9..9d57897  dependabot/npm_and_yarn/npm_and_yarn-32d1bb6196 -&gt; dependabot/npm_and_yarn/npm_and_yarn-32d1bb6196</bash-stdout><bash-stderr></bash-stderr>
