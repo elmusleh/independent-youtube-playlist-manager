@@ -4,7 +4,13 @@
  * Each device is its own record; merge is per-device LWW by lastSeen.
  */
 
-import { getShadow, setShadow, isDirty, deleteShadow } from "../shadow-store";
+import {
+  getShadow,
+  setShadow,
+  isDirty,
+  deleteShadow,
+  getShadowsByCollection,
+} from "../shadow-store";
 import type { DirtyCandidate } from "./types";
 import { computeRecordId, deriveKeys } from "../keys";
 import { encryptRecord, decryptRecord, RECORD_VERSION } from "../record-codec";
@@ -30,6 +36,7 @@ export type AdapterContext = {
 };
 
 export async function collectDirtyDevices(ctx: AdapterContext): Promise<DirtyCandidate[]> {
+  const localDevices = (await ctx.librarySnapshot()).devices ?? [];
   const device: DeviceRecord = {
     deviceId: ctx.localDeviceId,
     platform: ctx.platform,
@@ -37,10 +44,13 @@ export async function collectDirtyDevices(ctx: AdapterContext): Promise<DirtyCan
     lastSeen: Math.floor(Date.now() / 3_600_000) * 3_600_000, // coarse hourly bucket (M3)
   };
   const keys = await deriveKeys(ctx.syncKey);
+  const dirty: DirtyCandidate[] = [];
+  let lastHlc: any = ctx.hlcState?.lastHlc;
+
   if (await isDirty("devices", ctx.localDeviceId, device)) {
     const rid = await computeRecordId(ctx.syncKey, "devices", ctx.localDeviceId);
-    const hlc = await getHlc(ctx.syncKey, ctx.hlcState?.lastHlc, ctx.localDeviceId);
-    if (ctx.hlcState) ctx.hlcState.lastHlc = hlc;
+    const hlc = await getHlc(ctx.syncKey, lastHlc, ctx.localDeviceId);
+    lastHlc = hlc;
     const version = hlc.value;
     const envelope: RecordEnvelope = {
       v: RECORD_VERSION,
@@ -51,24 +61,62 @@ export async function collectDirtyDevices(ctx: AdapterContext): Promise<DirtyCan
       data: device,
     };
     const encrypted = await encryptRecord(envelope, keys);
-    return [
-      {
-        record: {
-          collection: "devices",
-          rid,
-          version,
-          payload: JSON.stringify(encrypted),
-          deleted: false,
-        },
+    dirty.push({
+      record: {
         collection: "devices",
-        recordId: ctx.localDeviceId,
-        value: device,
+        rid,
         version,
+        payload: JSON.stringify(encrypted),
         deleted: false,
       },
-    ];
+      collection: "devices",
+      recordId: ctx.localDeviceId,
+      value: device,
+      version,
+      deleted: false,
+    });
   }
-  return [];
+
+  // Deletion tombstones: propagate locally removed stale/inactive devices to other devices
+  const activeIds = new Set(localDevices.map((d) => d.deviceId));
+  activeIds.add(ctx.localDeviceId);
+  const shadows = await getShadowsByCollection("devices");
+  for (const shadow of shadows) {
+    if (activeIds.has(shadow.recordId)) continue;
+    if (shadow.deleted) continue;
+    const baseCopy = shadow.baseCopy as DeviceRecord | null;
+    if (!baseCopy) continue;
+    const rid = await computeRecordId(ctx.syncKey, "devices", shadow.recordId);
+    const hlc = await getHlc(ctx.syncKey, lastHlc, ctx.localDeviceId);
+    lastHlc = hlc;
+    const version = hlc.value;
+    const envelope: RecordEnvelope = {
+      v: RECORD_VERSION,
+      collection: "devices",
+      id: rid,
+      hlc: version,
+      deleted: true,
+      data: baseCopy,
+    };
+    const encrypted = await encryptRecord(envelope, keys);
+    dirty.push({
+      record: {
+        collection: "devices",
+        rid,
+        version,
+        payload: JSON.stringify(encrypted),
+        deleted: true,
+      },
+      collection: "devices",
+      recordId: shadow.recordId,
+      value: baseCopy,
+      version,
+      deleted: true,
+    });
+  }
+
+  if (ctx.hlcState) ctx.hlcState.lastHlc = lastHlc;
+  return dirty;
 }
 
 export async function applyRemoteDevices(
