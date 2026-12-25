@@ -15,6 +15,7 @@ describe("metadata engines", () => {
       "page-cache",
       "innertube",
       "data-api",
+      "watch-page",
       "embed",
       "oembed",
       "invidious",

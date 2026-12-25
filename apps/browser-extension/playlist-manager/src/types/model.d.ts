@@ -1,3 +1,14 @@
+export type UnavailableReasonKind =
+  | "deleted"
+  | "private"
+  | "age_restricted"
+  | "region_blocked"
+  | "embed_disabled"
+  | "members_only"
+  | "bot_blocked"
+  | "fetch_failed"
+  | "broken";
+
 export interface Video {
   id: string | number;
   videoId: string;
@@ -19,6 +30,10 @@ export interface Video {
   isDeleted?: boolean;
   isBroken?: boolean;
   isUnavailable?: boolean;
+  /** Structured reason why metadata is unavailable or restricted */
+  unavailableReason?: UnavailableReasonKind;
+  /** Human-readable detail from YouTube's playabilityStatus.reason or fetch error */
+  statusDetail?: string;
   /** Transient UI flag: background metadata enrichment in progress (never persisted) */
   isEnriching?: boolean;
 }
@@ -38,6 +53,9 @@ export interface NormalizedVideoMeta {
   isLive: boolean;
   isShort?: boolean;
   isUnavailable?: boolean;
+  unavailableReason?: UnavailableReasonKind;
+  statusDetail?: string;
+  attemptedTiers?: string[];
   lastCachedAt: number;
   lastFetchAttempt?: number;
 }
@@ -55,6 +73,9 @@ export interface RawVideoMeta {
   isBroken?: boolean;
   isLive?: boolean;
   isShort?: boolean;
+  isUnavailable?: boolean;
+  unavailableReason?: UnavailableReasonKind;
+  statusDetail?: string;
 }
 
 export interface VideoMetaExport {

@@ -50,7 +50,8 @@
     { id: "all", label: "All reasons" },
     { id: "deleted", label: "Deleted or unavailable" },
     { id: "private", label: "Private" },
-    { id: "broken", label: "Unplayable" },
+    { id: "restricted", label: "Restricted (age / region / blocked)" },
+    { id: "broken", label: "Unplayable or fetch failed" },
   ];
 
   let filteredUnavailable = $derived(

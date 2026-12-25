@@ -53,7 +53,7 @@
   import * as utils from "../utils/playlist-utils";
   import { dbGetMetadataBatch, dbPutMetadataBatch } from "../services/db-service.js";
   import { builderAdditions } from "../utils/builder-capture";
-  import { hasCompleteMetadata } from "../utils/metadata-completeness";
+  import { hasChannel, hasCompleteMetadata, hasTitle } from "../utils/metadata-completeness";
   import { enrichVideoMetadata } from "../services/enrichment-service.js";
   import { clampPage } from "../utils/pagination";
   import { reorderItems } from "../utils/reorder";
@@ -63,7 +63,12 @@
     subscribeWatchHistory,
   } from "../utils/watch-progress";
   import type { WatchHistoryEntry } from "../utils/watch-progress";
-  import { refreshMissingVideosFromCache } from "../utils/editor-metadata-sync";
+  import {
+    buildSaveMetadataBatch,
+    findVideosNeedingRefetch,
+    hydrateVideoFromCache,
+    refreshMissingVideosFromCache,
+  } from "../utils/editor-metadata-sync";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -223,43 +228,16 @@
     loadFavoriteStatus();
 
     const metaBatch = await dbGetMetadataBatch(playlist.videos);
-    videos = playlist.videos.map((id) => {
-      const cached = metaBatch[id];
-      if (
-        cached &&
-        (cached.title || cached.channel || cached.durationISO || cached.durationSeconds)
-      ) {
-        return {
-          id: window.videoIdCount++,
-          videoId: id,
-          url: (window.videoService?.YOUTUBE_URL_PREFIX || "https://www.youtube.com/watch?v=") + id,
-          title: cached.title,
-          channel: cached.channel,
-          duration: cached.durationISO,
-          durationISO: cached.durationISO,
-          durationSeconds: cached.durationSeconds || window.isoToSecs(cached.durationISO),
-          viewCount: cached.viewCount,
-          publishedAt: cached.publishedAt,
-          isPrivate: cached.isPrivate,
-          isDeleted: cached.isDeleted,
-          isBroken: cached.isBroken,
-          isLive: cached.isLive,
-          thumbnailUrl:
-            window.videoService?.getVideoThumbnailUrl(id) ||
-            `https://i.ytimg.com/vi/${id}/default.jpg`,
-        };
-      }
-      return {
-        id: window.videoIdCount++,
-        videoId: id,
-        url: (window.videoService?.YOUTUBE_URL_PREFIX || "https://www.youtube.com/watch?v=") + id,
-        title: "",
-        channel: "",
-        thumbnailUrl:
-          window.videoService?.getVideoThumbnailUrl(id) ||
-          `https://i.ytimg.com/vi/${id}/default.jpg`,
-      };
-    });
+    const urlPrefix = window.videoService?.YOUTUBE_URL_PREFIX || "https://www.youtube.com/watch?v=";
+    videos = playlist.videos.map((id) =>
+      hydrateVideoFromCache(
+        id,
+        metaBatch[id],
+        window.videoIdCount++,
+        urlPrefix,
+        window.videoService?.getVideoThumbnailUrl(id) || `https://i.ytimg.com/vi/${id}/default.jpg`
+      )
+    );
 
     if (window.logSystemEvent) {
       const foundCount = videos.filter((v) => v.title).length;
@@ -715,25 +693,7 @@
     await status
       .save(
         async () => {
-          // Guarantee all video metadata in memory is atomically written to IndexedDB
-          const metaBatch: Record<string, any> = {};
-          for (const v of videos) {
-            if (v && v.videoId && (v.title || v.channel || v.durationISO || v.durationSeconds)) {
-              metaBatch[v.videoId] = {
-                videoId: v.videoId,
-                title: v.title,
-                channel: v.channel,
-                durationISO: v.durationISO || v.duration,
-                durationSeconds: v.durationSeconds,
-                viewCount: v.viewCount,
-                publishedAt: v.publishedAt,
-                isPrivate: v.isPrivate,
-                isDeleted: v.isDeleted,
-                isBroken: v.isBroken,
-                isLive: v.isLive,
-              };
-            }
-          }
+          const metaBatch = buildSaveMetadataBatch(videos);
           if (Object.keys(metaBatch).length > 0) {
             await dbPutMetadataBatch(metaBatch);
           }
@@ -916,12 +876,8 @@
 
   /** A video is missing essential metadata if it lacks title, channel, or duration. */
   function isVideoMissingMetadata(v: Partial<Video>): boolean {
-    const title = (v.title || "").trim();
-    const channel = (v.channel || "").trim();
-    const hasTitle = title && title !== "undefined";
-    const hasChannel = channel && channel !== "undefined";
-    const hasDuration = hasCompleteMetadata({ title: "Known", channel: "Known", ...v });
-    return !hasTitle || !hasChannel || !hasDuration;
+    const hasValidDuration = hasCompleteMetadata({ title: "Known", channel: "Known", ...v });
+    return !hasTitle(v) || !hasChannel(v) || !hasValidDuration;
   }
 
   /** Fill placeholder stubs with metadata already cached in IndexedDB (instant, no network). */
@@ -1093,17 +1049,7 @@
     } else if (type === "live") {
       videos = videos.filter((v) => !v.isLive && v.durationISO !== "LIVE" && v.duration !== "LIVE");
     } else if (type === "refetch") {
-      // Find videos that are missing metadata (title, channel, durationISO)
-      const missingMetadataVideos = videos.filter((v) => {
-        const title = (v.title || "").trim();
-        const channel = (v.channel || "").trim();
-
-        const hasTitle = title && title !== "undefined";
-        const hasChannel = channel && channel !== "undefined";
-        const hasDuration = hasCompleteMetadata({ ...v, title: "Known", channel: "Known" });
-
-        return !hasTitle || !hasChannel || !hasDuration;
-      });
+      const missingMetadataVideos = findVideosNeedingRefetch(videos);
 
       if (missingMetadataVideos.length === 0) {
         requestConfirm({
@@ -1117,11 +1063,11 @@
       } else {
         requestConfirm({
           title: "Refetch Missing Metadata",
-          message: `Found ${missingMetadataVideos.length} video(s) with missing metadata (title, channel, or duration) out of ${videos.length} total videos.\n\nDo you want to fetch metadata for these ${missingMetadataVideos.length} video(s)?`,
+          message: `Found ${missingMetadataVideos.length} video(s) with missing or unavailable metadata out of ${videos.length} total videos.\n\nDo you want to force-refetch metadata for these ${missingMetadataVideos.length} video(s) from source?`,
           color: "primary",
           confirmLabel: "Fetch Missing",
           cancelLabel: "Cancel",
-          onConfirm: () => startRefetchProcess(missingMetadataVideos, false),
+          onConfirm: () => startRefetchProcess(missingMetadataVideos, true),
         });
       }
     } else {
@@ -1187,12 +1133,14 @@
         videos = videos.map((v) => {
           const meta = metaMap.get(v.videoId);
           if (!meta) return v;
+          const prevTitle = hasTitle(v) ? v.title : "";
+          const prevChannel = hasChannel(v) ? v.channel : "";
           return {
             ...v,
             isEnriching: false,
             title:
               meta.title ||
-              v.title ||
+              prevTitle ||
               (meta.isPrivate
                 ? "Private video"
                 : meta.isDeleted
@@ -1200,7 +1148,7 @@
                   : "[Unavailable Video]"),
             channel:
               meta.channel ||
-              v.channel ||
+              prevChannel ||
               (meta.isPrivate
                 ? "Private channel"
                 : meta.isDeleted
@@ -1219,6 +1167,8 @@
             isBroken: meta.isBroken,
             isLive: meta.isLive,
             isUnavailable: meta.isUnavailable === true,
+            unavailableReason: meta.unavailableReason,
+            statusDetail: meta.statusDetail,
           };
         });
       }
@@ -1232,9 +1182,13 @@
           return {
             ...v,
             isEnriching: false,
-            title: "[Unavailable Video]",
-            channel: "[Unavailable]",
-            isUnavailable: true,
+            title: hasTitle(v) ? v.title : "[Unavailable Video]",
+            channel: hasChannel(v) ? v.channel : "[Unavailable]",
+            isUnavailable: !hasTitle(v),
+            unavailableReason: hasTitle(v) ? v.unavailableReason : "fetch_failed",
+            statusDetail: hasTitle(v)
+              ? v.statusDetail
+              : "All metadata sources failed or were rate-limited. Retry or open on YouTube.",
           };
         }
         return v;

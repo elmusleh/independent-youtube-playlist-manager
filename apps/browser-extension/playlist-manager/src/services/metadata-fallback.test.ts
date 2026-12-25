@@ -9,6 +9,7 @@ it("continues to a duration-capable source after oEmbed returns only a title", a
   window.getSettings = vi
     .fn()
     .mockResolvedValue({ enableInnertubeScraping: false, enableEmbedScraping: false });
+  window.fetchVideoMetadataWatchPage = vi.fn().mockResolvedValue(null);
   window.fetchVideoMetadataOEmbed = vi
     .fn()
     .mockResolvedValue({ title: "Video", channel: "Channel", duration: "" });

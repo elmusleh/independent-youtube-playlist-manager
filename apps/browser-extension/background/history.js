@@ -1,6 +1,66 @@
 import { mutateLibrary } from "./library-mutations.js";
 /* eslint-disable no-console */
 import { HISTORY_KEY } from "./utils.js";
+import { METADATA_UPDATED_AT_KEY } from "./metadata-queue.js";
+
+const PLACEHOLDER_TITLES = new Set(
+  "|undefined|null|unknown title|private video|deleted video|unplayable video|[private video]|[deleted video]|[unavailable video]|unavailable video".split(
+    "|"
+  )
+);
+const PLACEHOLDER_CHANNELS = new Set(
+  "|undefined|null|unknown channel|private channel|deleted channel|unplayable channel|[unavailable]|unavailable".split(
+    "|"
+  )
+);
+const healedWatchIds = new Set();
+
+/** Passively heals missing/unavailable metadata when watching a video on YouTube. */
+async function healMetadataFromWatch(videoId, title, channel, dur) {
+  const cleanTitle = typeof title === "string" ? title.trim() : "";
+  const cleanChannel = typeof channel === "string" ? channel.trim() : "";
+  const durationSeconds = Number.isFinite(dur) && dur > 0 ? Math.round(dur) : 0;
+  if (!videoId || !cleanTitle || PLACEHOLDER_TITLES.has(cleanTitle.toLowerCase())) return;
+  if (healedWatchIds.has(videoId)) return;
+  const safeChannel =
+    cleanChannel && !PLACEHOLDER_CHANNELS.has(cleanChannel.toLowerCase()) ? cleanChannel : "";
+
+  const g = /** @type {any} */ (globalThis);
+  const vs = g.videoService;
+  const writeMeta =
+    typeof vs?.cacheScrapedMetadata === "function"
+      ? (/** @type {Record<string, any>} */ m) => vs.cacheScrapedMetadata(m)
+      : typeof vs?.cacheMetadata === "function"
+        ? (/** @type {Record<string, any>} */ m) => vs.cacheMetadata(m)
+        : null;
+  if (!writeMeta) return;
+
+  try {
+    if (typeof vs?.getVideoMetadataBatch === "function") {
+      const c = (await vs.getVideoMetadataBatch([videoId]))?.[videoId];
+      if (c && !c.isUnavailable && !c.isPrivate && !c.isDeleted && !c.isBroken) {
+        healedWatchIds.add(videoId);
+        return;
+      }
+    }
+    await writeMeta({
+      [videoId]: {
+        videoId,
+        title: cleanTitle,
+        ...(safeChannel ? { channel: safeChannel } : {}),
+        ...(durationSeconds > 0 ? { durationSeconds } : {}),
+        isPrivate: false,
+        isDeleted: false,
+        isBroken: false,
+        isUnavailable: false,
+      },
+    });
+    healedWatchIds.add(videoId);
+    await browser.storage.local.set({ [METADATA_UPDATED_AT_KEY]: Date.now() });
+  } catch {
+    /* best-effort passive healing; never block watch history */
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Watch history persistence
@@ -37,6 +97,7 @@ export async function saveHistory(videoId, t, dur, title, channel, isCompleted) 
       lastWatchedAt: Date.now(),
     };
     await browser.storage.local.set({ [HISTORY_KEY]: history });
+    await healMetadataFromWatch(videoId, title, channel, dur);
     return true;
   } catch (e) {
     console.error("[Background] saveHistory failed:", e);
