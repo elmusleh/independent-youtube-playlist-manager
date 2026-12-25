@@ -4,7 +4,8 @@
   import SimpleButton from "./SimpleButton.svelte";
   import ArchivedThumbnail from "./ArchivedThumbnail.svelte";
   import CategoryBadge from "./CategoryBadge.svelte";
-  import type { Playlist } from "../types/model";
+  import WatchProgressBadge from "./editor/WatchProgressBadge.svelte";
+  import type { PlaylistWatchProgressInfo } from "../utils/watch-progress";
 
   interface Action {
     label: string;
@@ -29,6 +30,7 @@
     actions?: Action[];
     category?: string;
     onCategoryClick?: (category?: string) => void;
+    watchProgress?: PlaylistWatchProgressInfo | null;
   }
 
   const {
@@ -46,6 +48,7 @@
     actions = [],
     category,
     onCategoryClick,
+    watchProgress = null,
   }: Props = $props();
 </script>
 
@@ -77,6 +80,7 @@
       clickable={!!onCategoryClick}
       onclick={onCategoryClick ? () => onCategoryClick(category) : undefined}
     />
+    <WatchProgressBadge progress={watchProgress} mode="bar" />
   </button>
   <div class="playlist-details">
     <div class="playlist-title-row">
@@ -104,6 +108,7 @@
         </SimpleButton>
       {/each}
       <div class="playlist-badges">
+        <WatchProgressBadge progress={watchProgress} mode="badge" showPlaytime={false} />
         {#if isWatchLater}
           <span
             class="playlist-badge watchlater-badge"

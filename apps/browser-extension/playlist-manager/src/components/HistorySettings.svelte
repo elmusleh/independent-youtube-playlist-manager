@@ -29,7 +29,8 @@
   async function clearWatchHistory() {
     requestConfirm({
       title: "Clear Watch History?",
-      message: "This will reset all your saved video timestamps. This cannot be undone.",
+      message:
+        "This will reset all your saved video timestamps on this device (and synced devices if Cloud Sync is enabled). This cannot be undone.",
       color: "danger",
       onConfirm: async () => {
         if (window.logSystemEvent)
@@ -188,7 +189,10 @@
 
   <div class="field">
     <label for="ruleHistoryRetentionDays">Keep History For (Days)</label>
-    <p class="sub-text">How long your local watch history is stored before being pruned.</p>
+    <p class="sub-text">
+      How long your watch history is stored before being pruned (pruned entries also sync when Cloud
+      Sync is enabled).
+    </p>
     <input
       aria-label="History retention days"
       id="ruleHistoryRetentionDays"
