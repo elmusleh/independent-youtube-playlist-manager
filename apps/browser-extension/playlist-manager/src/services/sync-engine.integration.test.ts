@@ -564,6 +564,157 @@ describe("sync engine real relay/storage path", () => {
     expect(chromeSync3.pulledCount).toBe(0);
     expect(chromeSync3.pushedCount).toBe(0);
   });
+
+  it("reconciles unsynced imported local playlists with matching remote playlists instead of duplicating", async () => {
+    const keys = await deriveKeys(SYNC_KEY);
+    const remoteP1 = {
+      id: "local-phone-1",
+      title: "Study",
+      videos: ["dQw4w9WgXcQ", "9bZkp7q19f0"],
+      timestamp: 1000,
+      updatedAt: 1000,
+      revision: 1,
+    };
+    const remoteP2 = {
+      id: "local-phone-2",
+      title: "Music",
+      videos: ["3JZ_D3ELwOQ"],
+      timestamp: 1000,
+      updatedAt: 1000,
+      revision: 1,
+    };
+    const rid1 = await computeRecordId(SYNC_KEY, "playlists", remoteP1.id);
+    const rid2 = await computeRecordId(SYNC_KEY, "playlists", remoteP2.id);
+    remoteRows = [
+      {
+        collection: "playlists",
+        rid: rid1,
+        version: 10,
+        seq: 1,
+        payload: JSON.stringify(
+          await encryptRecord(
+            {
+              v: RECORD_VERSION,
+              collection: "playlists",
+              id: rid1,
+              hlc: 10,
+              deleted: false,
+              data: remoteP1,
+            },
+            keys
+          )
+        ),
+        deleted: false,
+        updatedAt: "2026-12-25T10:00:00.000Z",
+      },
+      {
+        collection: "playlists",
+        rid: rid2,
+        version: 11,
+        seq: 2,
+        payload: JSON.stringify(
+          await encryptRecord(
+            {
+              v: RECORD_VERSION,
+              collection: "playlists",
+              id: rid2,
+              hlc: 11,
+              deleted: false,
+              data: remoteP2,
+            },
+            keys
+          )
+        ),
+        deleted: false,
+        updatedAt: "2026-12-25T10:00:01.000Z",
+      },
+    ];
+
+    // Reinstalled browser imported the same playlists from a backup file -> brand-new UUIDs, no shadows
+    localPlaylists = [
+      {
+        id: "local-imported-a",
+        title: "Study",
+        videos: ["dQw4w9WgXcQ", "9bZkp7q19f0"],
+        timestamp: 2000,
+      },
+      { id: "local-imported-b", title: "Music", videos: ["3JZ_D3ELwOQ"], timestamp: 2000 },
+    ];
+    state.watchLaterPlaylistId = "local-imported-a";
+    state.favoritePlaylistIds = ["local-imported-a", "local-imported-b"];
+
+    const { runOnce } = await import("./sync-engine");
+    const result = await runOnce();
+    expect(result.phase).toBe("idle");
+    expect(result.failedCount).toBe(0);
+
+    // Must keep 2 playlists (NOT 4), adopting canonical remote IDs
+    expect(localPlaylists).toHaveLength(2);
+    expect(localPlaylists.map((p) => p.id).sort()).toEqual(["local-phone-1", "local-phone-2"]);
+
+    // Must push ZERO duplicate playlist records to the relay
+    const pushedPlaylists = wirePushes
+      .flatMap((push) => push.p_records as Array<Record<string, any>>)
+      .filter((r) => r.collection === "playlists");
+    expect(pushedPlaylists).toHaveLength(0);
+
+    // Favorite & pinned references are relinked to canonical remote IDs
+    expect(state.watchLaterPlaylistId).toBe("local-phone-1");
+    expect(state.favoritePlaylistIds).toEqual(["local-phone-1", "local-phone-2"]);
+  });
+
+  it("replaces local playlists on first sync when pendingInitialSyncMode is replace-local and clears the flag", async () => {
+    const keys = await deriveKeys(SYNC_KEY);
+    const remoteP = {
+      id: "local-cloud-only",
+      title: "Cloud Playlist",
+      videos: ["dQw4w9WgXcQ"],
+      timestamp: 1000,
+      updatedAt: 1000,
+      revision: 1,
+    };
+    const rid = await computeRecordId(SYNC_KEY, "playlists", remoteP.id);
+    remoteRows = [
+      {
+        collection: "playlists",
+        rid,
+        version: 20,
+        seq: 1,
+        payload: JSON.stringify(
+          await encryptRecord(
+            {
+              v: RECORD_VERSION,
+              collection: "playlists",
+              id: rid,
+              hlc: 20,
+              deleted: false,
+              data: remoteP,
+            },
+            keys
+          )
+        ),
+        deleted: false,
+        updatedAt: "2026-12-25T10:00:00.000Z",
+      },
+    ];
+    state.yph_sync_config.pendingInitialSyncMode = "replace-local";
+    localPlaylists = [
+      { id: "local-stale-1", title: "Old Local", videos: ["oldVid11111"], timestamp: 500 },
+    ];
+
+    const { runOnce } = await import("./sync-engine");
+    const result = await runOnce();
+    expect(result.phase).toBe("idle");
+    expect(result.failedCount).toBe(0);
+    expect(localPlaylists).toHaveLength(1);
+    expect(localPlaylists[0].id).toBe("local-cloud-only");
+    expect(state.yph_sync_config.pendingInitialSyncMode).toBeNull();
+
+    const pushedPlaylists = wirePushes
+      .flatMap((push) => push.p_records as Array<Record<string, any>>)
+      .filter((r) => r.collection === "playlists");
+    expect(pushedPlaylists).toHaveLength(0);
+  });
 });
 
 function jsonResponse(value: unknown): Response {

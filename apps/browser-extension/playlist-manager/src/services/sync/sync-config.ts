@@ -15,6 +15,7 @@ import { clampSyncIntervalMinutes } from "./sync-schedule.js";
 
 export type SyncBackend = "relay" | "supabase-byo" | "file";
 export type ConflictStrategy = "merge" | "lww";
+export type InitialSyncMode = "merge" | "replace-local";
 
 export type SyncContentSelection = {
   playlists: boolean;
@@ -88,6 +89,8 @@ export type SyncConfig = {
   lastSyncedRelayUrl?: string | null;
   /** Explicit opt-in required before remote tombstones can wipe >= 3 local playlists down to 0. */
   allowEmptyLibrarySync?: boolean;
+  /** One-shot initial sync mode chosen when linking an existing key with local playlists present. */
+  pendingInitialSyncMode?: InitialSyncMode | null;
 };
 
 const KEY = "yph_sync_config";
@@ -114,6 +117,7 @@ export const DEFAULT_SYNC_CONFIG: SyncConfig = {
   conflictStrategy: "merge",
   lastSyncedSpace: null,
   lastSyncedRelayUrl: null,
+  pendingInitialSyncMode: null,
 };
 
 /**
@@ -242,6 +246,10 @@ export function migrateSyncConfig(stored: unknown): SyncConfig {
     lastSyncedSpace: typeof source.lastSyncedSpace === "string" ? source.lastSyncedSpace : null,
     lastSyncedRelayUrl:
       typeof source.lastSyncedRelayUrl === "string" ? source.lastSyncedRelayUrl : null,
+    pendingInitialSyncMode:
+      source.pendingInitialSyncMode === "replace-local" || source.pendingInitialSyncMode === "merge"
+        ? source.pendingInitialSyncMode
+        : null,
     syncIntervalMinutes: clampSyncIntervalMinutes(
       source.syncIntervalMinutes,
       DEFAULT_SYNC_CONFIG.syncIntervalMinutes

@@ -68,4 +68,41 @@ it("preserves the saved playlist when storage fails and allows retry", async () 
   expect(stored.yph_local_playlists[0].title).toBe("Changed");
 });
 
+it("deduplicates repeated Manage playlist imports and preserves local-* IDs", async () => {
+  const first = await window.importPlaylists([
+    {
+      id: "local-keep-id",
+      title: "Saved Mix",
+      videos: ["dQw4w9WgXcQ", "9bZkp7q19f0"],
+      timestamp: 100,
+    },
+  ]);
+  expect(first).toEqual({ imported: 1, merged: 0, skipped: 0, total: 1 });
+  expect(stored.yph_local_playlists).toHaveLength(1);
+  expect(stored.yph_local_playlists[0].id).toBe("local-keep-id");
+
+  // Re-importing the same playlist without an ID (legacy export) must skip instead of duplicating
+  const second = await window.importPlaylists([
+    { title: "Saved Mix", videos: ["dQw4w9WgXcQ", "9bZkp7q19f0"], timestamp: 200 },
+  ]);
+  expect(second).toEqual({ imported: 0, merged: 0, skipped: 1, total: 1 });
+  expect(stored.yph_local_playlists).toHaveLength(1);
+
+  // Importing with an additional video merges into the existing playlist cleanly
+  const third = await window.importPlaylists([
+    {
+      title: "Saved Mix",
+      videos: ["dQw4w9WgXcQ", "9bZkp7q19f0", "3JZ_D3ELwOQ"],
+      timestamp: 300,
+    },
+  ]);
+  expect(third).toEqual({ imported: 0, merged: 1, skipped: 0, total: 1 });
+  expect(stored.yph_local_playlists).toHaveLength(1);
+  expect(stored.yph_local_playlists[0].videos).toEqual([
+    "dQw4w9WgXcQ",
+    "9bZkp7q19f0",
+    "3JZ_D3ELwOQ",
+  ]);
+});
+
 afterEach(() => vi.unstubAllGlobals());

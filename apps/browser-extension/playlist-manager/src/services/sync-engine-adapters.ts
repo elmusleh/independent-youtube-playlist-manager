@@ -125,7 +125,8 @@ export async function runAdapterPass(ctx: AdapterPassContext): Promise<AdapterPa
   const dirtyCandidates: DirtyCandidate[] = [];
   let appliedCount = 0;
 
-  const { librarySnapshot, mutateLibrary, saveSettings, saveHistory } = createSyncStorageBridge();
+  const { librarySnapshot, mutateLibrary, saveSettings, saveHistory, relinkPlaylistSettings } =
+    createSyncStorageBridge();
 
   if (
     ctx.incoming.length > 0 &&
@@ -195,12 +196,14 @@ export async function runAdapterPass(ctx: AdapterPassContext): Promise<AdapterPa
     const playlistCtx = {
       ...ctxBase,
       allowEmptyLibrarySync: !!ctx.cfg?.allowEmptyLibrarySync,
+      initialSyncMode: ctx.cfg?.pendingInitialSyncMode ?? null,
       relayConfig: ctx.relayConfig,
       librarySnapshot: async () => {
         const snap = await librarySnapshot();
         return { playlists: snap.playlists, revision: snap.revision };
       },
       mutateLibrary,
+      onRelinkPlaylistIds: relinkPlaylistSettings,
     };
     const remotePlaylists = toRemoteBatch("playlists");
     const pr = await applyRemotePlaylists(playlistCtx as any, remotePlaylists);
