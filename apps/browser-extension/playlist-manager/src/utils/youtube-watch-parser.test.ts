@@ -128,6 +128,25 @@ describe("metadata placeholders, normalization, and diagnostics", () => {
     expect(hasChannel({ channel: "[Unavailable]" })).toBe(false);
     expect(hasTitle({ title: "Real Title" })).toBe(true);
     expect(hasChannel({ channel: "Real Channel" })).toBe(true);
+    expect(hasTitle({ title: "Deleted Scenes from Breaking Bad" })).toBe(true);
+    expect(hasTitle({ title: "Private Jet Tour" })).toBe(true);
+    expect(hasTitle({ title: "Unavailable (Official Video)" })).toBe(true);
+  });
+
+  it("does not misclassify real titles starting with Deleted/Private/Unavailable", () => {
+    const meta = normalizeVideoMeta(
+      {
+        videoId: "dQw4w9WgXcQ",
+        title: "Deleted Scenes Compilation",
+        channel: "Movie Clips",
+        durationSeconds: 180,
+        isUnavailable: true,
+        unavailableReason: "fetch_failed",
+      },
+      "dQw4w9WgXcQ"
+    );
+    expect(meta.isUnavailable).toBe(false);
+    expect(meta.unavailableReason).toBeUndefined();
   });
 
   it("clears stale unavailableReason when real metadata is normalized", () => {

@@ -9,6 +9,7 @@
   import SimpleButton from "../SimpleButton.svelte";
   import type { NormalizedVideoMeta } from "../../types/model";
   import { formatUnavailableInfo } from "../../utils/youtube-watch-parser";
+  import { hasTitle } from "../../utils/metadata-completeness";
 
   type Origin = { id: string; title: string };
 
@@ -32,7 +33,7 @@
 
   function displayTitle(meta: NormalizedVideoMeta): string {
     const title = (meta.title || "").trim();
-    if (!title || /^\[?(unavailable|private|deleted)/i.test(title)) return "[Unavailable Video]";
+    if (!hasTitle({ title })) return "[Unavailable Video]";
     return title;
   }
 

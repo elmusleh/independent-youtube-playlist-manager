@@ -3,42 +3,59 @@ import { mutateLibrary } from "./library-mutations.js";
 import { HISTORY_KEY } from "./utils.js";
 import { METADATA_UPDATED_AT_KEY } from "./metadata-queue.js";
 
-const PLACEHOLDER_TITLE_RE = /^(\[?(unavailable|private|deleted|unplayable)|unknown title$)/i;
-const PLACEHOLDER_CHANNEL_RE = /^(\[?(unavailable|private|deleted|unplayable)|unknown channel$)/i;
+const PLACEHOLDER_TITLES = new Set(
+  "|undefined|null|unknown title|private video|deleted video|unplayable video|[private video]|[deleted video]|[unavailable video]|unavailable video".split(
+    "|"
+  )
+);
+const PLACEHOLDER_CHANNELS = new Set(
+  "|undefined|null|unknown channel|private channel|deleted channel|unplayable channel|[unavailable]|unavailable".split(
+    "|"
+  )
+);
+const healedWatchIds = new Set();
 
-/**
- * Passively heals cached metadata in IndexedDB when the user watches a video
- * directly on YouTube (e.g., age-restricted or previously rate-limited videos).
- * @param {string} videoId
- * @param {string} title
- * @param {string} channel
- * @param {number} dur
- */
+/** Passively heals missing/unavailable metadata when watching a video on YouTube. */
 async function healMetadataFromWatch(videoId, title, channel, dur) {
   const cleanTitle = typeof title === "string" ? title.trim() : "";
   const cleanChannel = typeof channel === "string" ? channel.trim() : "";
   const durationSeconds = Number.isFinite(dur) && dur > 0 ? Math.round(dur) : 0;
-
-  if (!videoId || !cleanTitle || PLACEHOLDER_TITLE_RE.test(cleanTitle)) return;
+  if (!videoId || !cleanTitle || PLACEHOLDER_TITLES.has(cleanTitle.toLowerCase())) return;
+  if (healedWatchIds.has(videoId)) return;
   const safeChannel =
-    cleanChannel && !PLACEHOLDER_CHANNEL_RE.test(cleanChannel) ? cleanChannel : "";
+    cleanChannel && !PLACEHOLDER_CHANNELS.has(cleanChannel.toLowerCase()) ? cleanChannel : "";
 
   const g = /** @type {any} */ (globalThis);
-  if (typeof g.videoService?.cacheMetadata !== "function") return;
+  const vs = g.videoService;
+  const writeMeta =
+    typeof vs?.cacheScrapedMetadata === "function"
+      ? (/** @type {Record<string, any>} */ m) => vs.cacheScrapedMetadata(m)
+      : typeof vs?.cacheMetadata === "function"
+        ? (/** @type {Record<string, any>} */ m) => vs.cacheMetadata(m)
+        : null;
+  if (!writeMeta) return;
 
   try {
-    await g.videoService.cacheMetadata({
+    if (typeof vs?.getVideoMetadataBatch === "function") {
+      const c = (await vs.getVideoMetadataBatch([videoId]))?.[videoId];
+      if (c && !c.isUnavailable && !c.isPrivate && !c.isDeleted && !c.isBroken) {
+        healedWatchIds.add(videoId);
+        return;
+      }
+    }
+    await writeMeta({
       [videoId]: {
         videoId,
         title: cleanTitle,
-        channel: safeChannel,
-        durationSeconds,
+        ...(safeChannel ? { channel: safeChannel } : {}),
+        ...(durationSeconds > 0 ? { durationSeconds } : {}),
         isPrivate: false,
         isDeleted: false,
         isBroken: false,
         isUnavailable: false,
       },
     });
+    healedWatchIds.add(videoId);
     await browser.storage.local.set({ [METADATA_UPDATED_AT_KEY]: Date.now() });
   } catch {
     /* best-effort passive healing; never block watch history */

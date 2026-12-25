@@ -1,4 +1,5 @@
 import type { NormalizedVideoMeta, Playlist } from "../types/model.js";
+import { hasTitle } from "../utils/metadata-completeness.js";
 
 /**
  * Converts seconds to ISO 8601 duration format (e.g. PT5M30S)
@@ -98,8 +99,7 @@ export function normalizeVideoMeta(raw: any, fallbackId = ""): NormalizedVideoMe
   if (title === "Deleted video") isDeleted = true;
   if (title === "[Unavailable Video]") isUnavailable = true;
 
-  const isRealTitle =
-    Boolean(title) && !/^\[?(unavailable|private|deleted|unplayable)/i.test(title);
+  const isRealTitle = hasTitle({ title });
 
   // If a real title + channel/duration were resolved and the video is not
   // marked private/deleted/broken, clear any stale unavailable tombstone flag.
