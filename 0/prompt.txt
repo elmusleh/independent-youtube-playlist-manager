@@ -1,0 +1,3 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager push -u origin ci/beta-on-demand docs/readme-demo-placeholder</bash-input><bash-stdout>branch 'ci/beta-on-demand' set up to track 'origin/ci/beta-on-demand'.
+branch 'docs/readme-demo-placeholder' set up to track 'origin/docs/readme-demo-placeholder'.
+Everything up-to-date</bash-stdout><bash-stderr></bash-stderr>
