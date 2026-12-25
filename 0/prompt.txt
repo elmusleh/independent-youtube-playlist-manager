@@ -1,0 +1,1 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager switch --detach origin/next</bash-input><bash-stdout>HEAD is now at 0a33114 docs(readme): remove the broken demo GIF link until the GIF exists (#134)</bash-stdout><bash-stderr></bash-stderr>
