@@ -1,0 +1,1 @@
+It was really quite good that how you handle the writing the message and the checking and debugging and all this process for every issue reported to the repo. How I can make this more automated, or next time if I ask you to check the issues, you follow the same process.
