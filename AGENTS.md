@@ -45,15 +45,11 @@ merge time.
 
 **Every session MUST end with a commit — never leave implementation work uncommitted.**
 After implementing: (1) run `npm run check` and `npm run build` (evidence, not
-assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); (3) record
+assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); and (3) record
 what changed and the commit SHA (in `.ai-sync/sessions/<date>-<slug>.md` or
-`HANDOFF.md`/`PROGRESS.md`); and (4) if a concurrent session moved the main checkout or
-opened/updated a PR, report it in a **3-field actionable notice** so the owner immediately
-knows whether anything is wrong:
-
-- **Status:** `Safe (isolated in worktree)` or `Action needed (<reason>)`
-- **Blocker?** `No` or `Yes (<what is blocked>)`
-- **What you need to do:** `Nothing` or a concrete 1-line next step (plus current PR status)
+`HANDOFF.md`/`PROGRESS.md`). Do not append a boilerplate `Concurrent-Session Notice`
+section to replies; only mention a concurrent checkout/branch change if there is an actual
+conflict or blocker requiring the owner's action.
 
 Leaving edits in the working tree across sessions risks losing them to — or clobbering —
 a parallel agent.
