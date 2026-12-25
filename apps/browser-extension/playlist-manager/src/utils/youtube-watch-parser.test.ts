@@ -98,6 +98,12 @@ describe("extractJsonObjectAfter & parseWatchPageHtml", () => {
     expect(parsed?.viewCount).toBe(4200);
   });
 
+  it("decodes HTML entities in a single pass without double-unescaping", () => {
+    const html = `<html><head><meta name="title" content="&amp;quot;A &amp;amp; B&amp;quot; &#39;C&#x27; &lt;1&gt;"></head></html>`;
+    const parsed = parseWatchPageHtml(html);
+    expect(parsed?.title).toBe("&quot;A &amp; B&quot; 'C' <1>");
+  });
+
   it("parses embedded_player_response JSON from /embed HTML", () => {
     const embedded = JSON.stringify({
       previewPlayabilityStatus: { status: "OK" },

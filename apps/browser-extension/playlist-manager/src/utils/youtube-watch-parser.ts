@@ -66,13 +66,21 @@ function extractSubreason(playabilityStatus: any): string {
   return "";
 }
 
+const HTML_ENTITY_MAP: Record<string, string> = {
+  "&amp;": "&",
+  "&quot;": '"',
+  "&#39;": "'",
+  "&#x27;": "'",
+  "&apos;": "'",
+  "&lt;": "<",
+  "&gt;": ">",
+};
+
 function decodeHtmlEntities(str: string): string {
-  return str
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
+  return str.replace(
+    /&(?:amp|quot|#39|#x27|apos|lt|gt);/gi,
+    (entity) => HTML_ENTITY_MAP[entity.toLowerCase()] ?? entity
+  );
 }
 
 function readMetaTag(html: string, attr: string, value: string): string {
