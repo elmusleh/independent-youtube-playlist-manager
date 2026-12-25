@@ -19,7 +19,7 @@ import {
   createAnchorSnapshot,
 } from "../shared/tab-selection.js";
 import { enqueuePlaylistMutation, getPlaylistsRevision } from "./mutation-queue.js";
-import { createCaptureJob, updateJob, getJob } from "./job-store.js";
+import { createCaptureJob, updateJob } from "./job-store.js";
 
 /**
  * Main capture execution function.

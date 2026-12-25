@@ -9,17 +9,13 @@ import {
   MenuLabels,
   ROOT_CONTEXTS,
   LINK_VIDEO_CONTEXTS,
-  PAGE_CONTEXTS,
   YOUTUBE_WATCH_PATTERNS,
-  YOUTUBE_PLAYLIST_PATTERNS,
   ORDINARY_PAGE_PATTERNS,
 } from "./menu-constants.js";
 import {
-  getSettings,
   hasFavorite,
   hasSavedPlaylists,
   isBuilderEnabled,
-  isSavedEnabled,
   buildScopesLabel,
 } from "./menu-state.js";
 import { DestinationType } from "../shared/quick-add.js";
@@ -42,7 +38,7 @@ export async function createRootMenu() {
       title,
       contexts: ROOT_CONTEXTS,
     });
-  } catch (e) {
+  } catch {
     try {
       await browser.contextMenus.update(MenuId.ROOT, { title });
     } catch (err) {
@@ -98,7 +94,7 @@ export async function createScopesSubmenu(settings) {
       parentId: MenuId.ROOT,
       contexts: ROOT_CONTEXTS,
     });
-  } catch (e) {
+  } catch {
     try {
       await browser.contextMenus.update(MenuId.SCOPES_ROOT, { title: label });
     } catch (err) {
@@ -159,7 +155,7 @@ export async function createLinkVideoItems(settings) {
       documentUrlPatterns: ORDINARY_PAGE_PATTERNS,
       targetUrlPatterns: ["*://*.youtube.com/*", "*://youtu.be/*"],
     });
-  } catch (e) {
+  } catch {
     try {
       await browser.contextMenus.update(MenuId.ADD_LINK_TO_DEST, {
         title: `Add this YouTube link to ${destLabel}`,
@@ -177,7 +173,7 @@ export async function createLinkVideoItems(settings) {
       contexts: ["video"],
       documentUrlPatterns: YOUTUBE_WATCH_PATTERNS,
     });
-  } catch (e) {
+  } catch {
     try {
       await browser.contextMenus.update(MenuId.ADD_VIDEO_TO_DEST, {
         title: `Add this YouTube video to ${destLabel}`,
