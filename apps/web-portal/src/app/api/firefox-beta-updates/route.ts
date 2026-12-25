@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import {
   fetchGitHubReleases,
   FIREFOX_BETA_GECKO_ID,
+  releaseCacheHeaders,
   summarizeReleaseChannels,
 } from "@/lib/releases";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 /**
  * Mozilla Firefox self-hosted `updates.json` manifest for unlisted Beta `.xpi`
@@ -13,10 +14,12 @@ export const revalidate = 300;
  */
 export async function GET() {
   const updates: Array<{ version: string; update_link: string }> = [];
+  let fetched = false;
 
   try {
     const data = await fetchGitHubReleases();
     if (data) {
+      fetched = true;
       const summary = summarizeReleaseChannels(data);
       if (summary.beta.numericVersion && summary.beta.firefoxXpiUrl) {
         updates.push({
@@ -38,7 +41,7 @@ export async function GET() {
       },
     },
     {
-      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+      headers: fetched ? releaseCacheHeaders() : releaseCacheHeaders(60, 120),
     }
   );
 }

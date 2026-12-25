@@ -3,6 +3,7 @@ import {
   betaTagToNumericVersion,
   FALLBACK_STABLE_TAG,
   isBetaNewerThanStable,
+  releaseCacheHeaders,
   summarizeReleaseChannels,
   type GitHubReleaseItem,
 } from "./releases";
@@ -132,5 +133,21 @@ describe("summarizeReleaseChannels", () => {
   it("propagates cached repository star counts when provided", () => {
     const summary = summarizeReleaseChannels([], 128);
     expect(summary.stars).toBe(128);
+  });
+});
+
+describe("releaseCacheHeaders", () => {
+  it("forces browser revalidation while caching at the CDN edge", () => {
+    expect(releaseCacheHeaders()).toEqual({
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+    });
+  });
+
+  it("supports custom short TTLs for fallback responses", () => {
+    expect(releaseCacheHeaders(60, 120)).toEqual({
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "CDN-Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+    });
   });
 });

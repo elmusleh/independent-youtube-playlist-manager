@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
-import { fetchGitHubReleases, fetchGitHubStars, summarizeReleaseChannels } from "@/lib/releases";
+import {
+  fetchGitHubReleases,
+  fetchGitHubStars,
+  releaseCacheHeaders,
+  summarizeReleaseChannels,
+} from "@/lib/releases";
 
-export const revalidate = 300;
+/**
+ * Always evaluate at request time (never prerender at build time, which can
+ * bake pre-release GitHub data into an ISR snapshot before a release tag is published).
+ * Edge caching is handled by `CDN-Cache-Control`.
+ */
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -12,16 +22,16 @@ export async function GET() {
 
     if (!data) {
       return NextResponse.json(summarizeReleaseChannels([], stars), {
-        headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" },
+        headers: releaseCacheHeaders(60, 120),
       });
     }
 
     return NextResponse.json(summarizeReleaseChannels(data, stars), {
-      headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600" },
+      headers: releaseCacheHeaders(),
     });
   } catch {
     return NextResponse.json(summarizeReleaseChannels([]), {
-      headers: { "Cache-Control": "public, s-maxage=60" },
+      headers: releaseCacheHeaders(60, 120),
     });
   }
 }

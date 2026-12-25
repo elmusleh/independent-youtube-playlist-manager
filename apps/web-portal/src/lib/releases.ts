@@ -96,22 +96,37 @@ function githubHeaders(): Record<string, string> {
   return headers;
 }
 
+/**
+ * Build response cache headers for release metadata endpoints:
+ * - Browsers always revalidate (`max-age=0, must-revalidate`) so stale release versions aren't held locally.
+ * - Vercel / CDN edge caches responses briefly (`s-maxage` + `stale-while-revalidate`).
+ */
+export function releaseCacheHeaders(
+  sMaxAge = RELEASES_REVALIDATE_SECONDS,
+  staleWhileRevalidate = sMaxAge * 2
+): Record<string, string> {
+  return {
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    "CDN-Cache-Control": `public, s-maxage=${sMaxAge}, stale-while-revalidate=${staleWhileRevalidate}`,
+  };
+}
+
 /** Fetch recent GitHub releases with optional GITHUB_TOKEN auth to avoid unauthenticated rate limits. */
 export async function fetchGitHubReleases(): Promise<GitHubReleaseItem[] | null> {
   const res = await fetch(GITHUB_RELEASES_API, {
     headers: githubHeaders(),
-    next: { revalidate: RELEASES_REVALIDATE_SECONDS },
+    cache: "no-store",
   });
   if (!res.ok) return null;
   return (await res.json()) as GitHubReleaseItem[];
 }
 
-/** Fetch cached GitHub repository star count server-side to avoid client-side API rate limits. */
+/** Fetch GitHub repository star count server-side to avoid client-side API rate limits. */
 export async function fetchGitHubStars(): Promise<number | null> {
   try {
     const res = await fetch(GITHUB_REPO_API, {
       headers: githubHeaders(),
-      next: { revalidate: RELEASES_REVALIDATE_SECONDS },
+      cache: "no-store",
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { stargazers_count?: unknown };
