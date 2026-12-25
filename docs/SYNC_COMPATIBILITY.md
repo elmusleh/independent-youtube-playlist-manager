@@ -110,16 +110,18 @@ it down and store it safely. This is deliberate — it is what keeps your data p
 
 ## 🔮 Coming Soon — Future Platforms (Client-Only)
 
-> These platforms are **planned or in design**. They appear in the app as **blurred/disabled cards** with "Coming Soon" badges.
+> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the upcoming 1.4 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
+>
+> These platforms are **planned**. They appear in the app as **blurred/disabled cards** with "Coming Soon" badges.
 >
 > **Key limitation:** They are **client-only** — they **consume** your synced playlists but **cannot capture** from YouTube pages (no right-click menus, no auto-fetch, no history tracking). You create/manage playlists on desktop, then watch them on these platforms.
 
-| Platform                      | Target Devices                                                | Sync Method     | Playback                   | Status                  |
-| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ----------------------- |
-| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | **Design complete**     |
-| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | **Architecture ready**  |
-| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | Free with Android build |
-| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority            |
+| Platform                      | Target Devices                                                | Sync Method     | Playback                   | Status       |
+| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ------------ |
+| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | ⏸ On hold    |
+| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority |
 
 ### What "Client-Only" Means for These Platforms
 

@@ -29,7 +29,8 @@
   async function clearWatchHistory() {
     requestConfirm({
       title: "Clear Watch History?",
-      message: "This will reset all your saved video timestamps. This cannot be undone.",
+      message:
+        "This will reset all your saved video timestamps on this device (and synced devices if Cloud Sync is enabled). This cannot be undone.",
       color: "danger",
       onConfirm: async () => {
         if (window.logSystemEvent)
@@ -158,9 +159,9 @@
     <div class="toggle-row">
       <div class="toggle-info">
         <span>Auto-Delete when finished</span>
-        <span class="sub-text"
-          >Remove the video from the local playlist once you finish watching it.</span
-        >
+        <span class="sub-text">
+          Remove the video from the local playlist once you finish watching it.
+        </span>
       </div>
       <ToggleSwitch
         checked={settings?.ruleAutoDelete ?? false}
@@ -188,7 +189,10 @@
 
   <div class="field">
     <label for="ruleHistoryRetentionDays">Keep History For (Days)</label>
-    <p class="sub-text">How long your local watch history is stored before being pruned.</p>
+    <p class="sub-text">
+      How long your watch history is stored before being pruned (pruned entries also sync when Cloud
+      Sync is enabled).
+    </p>
     <input
       aria-label="History retention days"
       id="ruleHistoryRetentionDays"
@@ -235,13 +239,13 @@
   <div class="toggle-row">
     <div class="toggle-info">
       <span>Track During Playback</span>
-      <span class="sub-text"
-        >Periodically save position while playing — required for reliable resume on mobile
-        (m.youtube.com). Recommended to leave on.</span
-      >
+      <span class="sub-text">
+        Periodically save position while playing — required for reliable resume on mobile
+        (m.youtube.com). Recommended to leave on.
+      </span>
     </div>
     <ToggleSwitch
-      checked={settings?.ruleTrackDuringPlayback ?? false}
+      checked={settings?.ruleTrackDuringPlayback ?? true}
       onchange={(val) => {
         if (settings) settings!.ruleTrackDuringPlayback = val;
         save("ruleTrackDuringPlayback", val);

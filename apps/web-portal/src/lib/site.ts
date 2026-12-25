@@ -6,4 +6,4 @@
  * host while social cards resolve against `http://localhost:3000` because
  * `metadataBase` was never set.
  */
-export const SITE_URL = "https://iypm.vercel.app";
+export const SITE_URL = "https://iypm.mawqiei.net";

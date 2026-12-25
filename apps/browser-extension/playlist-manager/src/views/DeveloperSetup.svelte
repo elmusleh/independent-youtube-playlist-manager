@@ -326,9 +326,9 @@
               and enter your
               <strong>own personal Gmail address</strong>.
               <br />
-              <span class="step-note"
-                >Without this, login will fail with a "Project not verified" error.</span
-              >
+              <span class="step-note">
+                Without this, login will fail with a "Project not verified" error.
+              </span>
             </li>
             <li>
               Go to <strong>APIs & Services > Credentials</strong>.

@@ -31,7 +31,8 @@ const budgets = [
   // SyncConflictCard, and SyncScheduleCard preset pills + custom duration inputs.
   // 232 KiB → 238 KiB (Mobile UX & Sync QR suite): ViewHeader responsive layout fix,
   // 2-option onboarding choices in SyncKeyCard, and SyncQrModal camera/SVG styles (~3.5 KiB).
-  { artifact: "dist/chrome/editor/bundle.css", maxBytes: 238 * 1024 },
+  // 238 KiB → 244 KiB (Multi-format export modal & editor UX enhancements).
+  { artifact: "dist/chrome/editor/bundle.css", maxBytes: 244 * 1024 },
   { artifact: "dist/chrome/popup/popup.css", maxBytes: 22 * 1024 },
   { artifact: "dist/chrome/background/background.js", maxBytes: 16 * 1024 },
 ];

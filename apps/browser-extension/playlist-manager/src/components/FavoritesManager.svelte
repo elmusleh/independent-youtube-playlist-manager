@@ -240,9 +240,9 @@
                   <span class="row-title">{fav.title}</span>
                 </div>
                 <div class="row-meta">
-                  <span class="row-count"
-                    >{fav.videoCount} video{fav.videoCount !== 1 ? "s" : ""}</span
-                  >
+                  <span class="row-count">
+                    {fav.videoCount} video{fav.videoCount !== 1 ? "s" : ""}
+                  </span>
                   <CategoryBadge
                     category={fav.isLocal
                       ? "local"

@@ -1,11 +1,14 @@
 # Beta releases for the `next` integration branch.
 #
 # Independent of .github/workflows/release.yml (which builds official releases from
-# `v*` tags pushed off `main`). Every PR merged to `next` runs this workflow and cuts a
+# `v*` tags pushed off `main`). It runs ON DEMAND only — Actions tab → "Beta Release
+# (next)" → Run workflow, or `gh workflow run beta-release.yml --ref next` — and cuts a
 # public GitHub *prerelease* so the extension can be tested before an official release.
+# It no longer runs on every push: that produced several betas (and release e-mails) a
+# day. PR checks still run on every push via ci.yml. Only the newest 3 betas are kept.
 #
 # The beta version is DERIVED and never committed:
-#   - tag:            vX.Y.Z-beta.N   (N = commits since the last OFFICIAL v* tag;
+#   - tag:            X.Y.Z-beta.N   (N = commits since the last OFFICIAL v* tag;
 #                                      beta tags are excluded so N keeps growing)
 #   - manifest build: X.Y.Z.N         (Chrome's manifest only accepts numeric versions)
 # `sync-version.mjs --set X.Y.Z.N` patches the version inside this throwaway checkout
@@ -21,17 +24,21 @@
 name: Beta Release (next)
 
 on:
-  push:
-    branches:
-      - next
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# Two requests close together run one after the other, never in parallel.
+concurrency:
+  group: beta-release
+  cancel-in-progress: false
+
 jobs:
   beta:
     name: Build beta and cut a prerelease
+    # Betas are builds of `next`; refuse a run started from any other branch.
+    if: github.ref == 'refs/heads/next'
     runs-on: ubuntu-latest
     env:
       BASE_VERSION: ""
@@ -48,7 +55,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: "npm"
 
       - name: Install Dependencies
@@ -91,11 +98,24 @@ jobs:
         run: |
           npm run build
           npm run pack:firefox
+          FIREFOX_BETA_UPDATE_URL="${FIREFOX_BETA_UPDATE_URL:-https://iypm.mawqiei.net/api/firefox-beta-updates}" \
+            node packages/build-tools/build-firefox-beta.js
           # Beta ZIPs are for load-unpacked testing, so keep the manifest `key`
           # (the store packers strip it, which would change the extension ID and
           # break the OAuth redirect URL). Zip the built dirs directly.
           (cd dist/chrome && zip -r -FS ../independent-youtube-playlist-manager-chrome.zip .)
           (cd dist/edge && zip -r -FS ../independent-youtube-playlist-manager-edge.zip .)
+
+      - name: Sign Unlisted Firefox Beta XPI (when AMO secrets are configured)
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          if [ -n "${AMO_API_KEY:-}" ] && [ -n "${AMO_API_SECRET:-}" ]; then
+            node packages/build-tools/sign-firefox-beta.js
+          else
+            echo "AMO_API_KEY / AMO_API_SECRET not set; skipping unlisted Firefox Beta XPI signing."
+          fi
 
       - name: Verify Loaded Extension
         run: |
@@ -108,11 +128,13 @@ jobs:
           mkdir -p dist
           mv release-source.zip dist/source-code.zip
 
-      - name: Upload Beta ZIP Artifacts
+      - name: Upload Beta Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: iypm-beta-${{ env.BETA_TAG }}
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*.xpi
           retention-days: 30
 
       - name: Build the prerelease body
@@ -140,7 +162,7 @@ jobs:
             echo "## Install"
             echo ""
             echo "- **Chrome / Edge** — unzip \`independent-youtube-playlist-manager-chrome.zip\`, then load unpacked from that folder (\`chrome://extensions\` → Enable developer mode → Load unpacked)."
-            echo "- **Firefox** — install \`independent-youtube-playlist-manager-firefox.zip\` via \`about:debugging#/runtime/this-firefox\` (temporary) or drag the ZIP onto the page."
+            echo "- **Firefox (Recommended — Beta XPI)** — click \`independent-youtube-playlist-manager-firefox-beta.xpi\` (unlisted AMO-signed build; installs side-by-side with Stable on Firefox Desktop & Android), or load \`independent-youtube-playlist-manager-firefox-beta.zip\` temporarily via \`about:debugging#/runtime/this-firefox\`."
             echo ""
             echo "> Beta builds are for testing only. They may be unstable and are separate from the official release on \`main\`."
             echo ""
@@ -171,4 +193,20 @@ jobs:
           prerelease: true
           make_latest: false
           body_path: beta-notes.md
-          files: dist/*.zip
+          files: |
+            dist/*.zip
+            dist/*.xpi
+
+      - name: Keep only the newest 3 beta prereleases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Beta tags are X.Y.Z-beta.N; official v* releases are never touched.
+          gh release list --limit 200 --json tagName,isPrerelease,createdAt \
+            --jq '[.[] | select(.isPrerelease and (.tagName | test("-beta\\.[0-9]+$")))]
+                  | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' |
+          while read -r tag; do
+            echo "Deleting old beta $tag"
+            gh release delete "$tag" --cleanup-tag --yes
+          done

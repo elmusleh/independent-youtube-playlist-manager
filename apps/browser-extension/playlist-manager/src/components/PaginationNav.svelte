@@ -27,8 +27,10 @@
       type="button"
       aria-label="Previous page"
       disabled={page === 1}
-      onclick={() => selectPage(page - 1)}>‹</button
+      onclick={() => selectPage(page - 1)}
     >
+      ‹
+    </button>
     {#each items as item, index (`${item}-${index}`)}
       {#if item === "ellipsis"}
         <span class="ellipsis" aria-hidden="true">…</span>
@@ -37,16 +39,20 @@
           type="button"
           aria-label={`Page ${item}`}
           aria-current={item === page ? "page" : undefined}
-          onclick={() => selectPage(item)}>{item}</button
+          onclick={() => selectPage(item)}
         >
+          {item}
+        </button>
       {/if}
     {/each}
     <button
       type="button"
       aria-label="Next page"
       disabled={page === totalPages}
-      onclick={() => selectPage(page + 1)}>›</button
+      onclick={() => selectPage(page + 1)}
     >
+      ›
+    </button>
   </div>
 </nav>
 

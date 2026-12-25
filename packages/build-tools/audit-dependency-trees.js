@@ -49,4 +49,5 @@ for (const directory of [".", "apps/browser-extension/playlist-manager", "apps/w
 fs.mkdirSync(path.dirname(output), { recursive: true });
 fs.writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
 console.log(`Saved triage report: ${output}`);
+// The report is written first, so a high/critical finding still leaves the evidence behind.
 if (failures) process.exitCode = 1;

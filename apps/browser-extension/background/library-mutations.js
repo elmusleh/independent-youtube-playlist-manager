@@ -1,6 +1,7 @@
 // @ts-check
 import { permittedUI } from "./message-access.js";
 import { updateBadge } from "./utils.js";
+import { nextUniqueDefaultTitle } from "../shared/playlist-naming.js";
 const KEY = "yph_local_playlists";
 const REV = "yph_library_revision";
 const BUILDER = "yphPlaylistBuilder";
@@ -133,6 +134,7 @@ async function apply(op) {
       ...(receiptKey ? { [receiptKey]: result } : {}),
     });
     updateBadge(videos.length ? String(videos.length) : "");
+    if (addedIds.length > 0) /** @type {any} */ (globalThis).yphEnqueueMetadata?.(addedIds);
     return result;
   }
   if (op.type === "replace") {
@@ -179,7 +181,10 @@ async function apply(op) {
     if (op.create) {
       destination = plainPlaylist({
         id: `local-${crypto.randomUUID()}`,
-        title: op.title || "New local playlist",
+        title: nextUniqueDefaultTitle(
+          op.title,
+          playlists.map((p) => p.title)
+        ),
         videos: [],
         timestamp: Date.now(),
       });
@@ -222,6 +227,11 @@ async function apply(op) {
     yph_deleted_playlist_ids: stored.yph_deleted_playlist_ids || [],
     ...(receiptKey ? { [receiptKey]: result } : {}),
   });
+  if (op.type === "append" && "addedIds" in result && result.addedIds.length > 0) {
+    /** @type {any} */ (globalThis).yphEnqueueMetadata?.(result.addedIds);
+  } else if (op.type === "put" && op.playlist?.videos?.length) {
+    /** @type {any} */ (globalThis).yphEnqueueMetadata?.(op.playlist.videos);
+  }
   return result;
 }
 // Set before importing bundled services: worker-local calls must not message themselves.

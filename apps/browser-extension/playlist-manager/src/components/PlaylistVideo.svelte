@@ -1,7 +1,15 @@
 <script lang="ts">
   import SimpleButton from "./SimpleButton.svelte";
   import ArchivedThumbnail from "./ArchivedThumbnail.svelte";
+  import WatchProgressBadge from "./editor/WatchProgressBadge.svelte";
   import type { Video } from "../types/model.js";
+  import type { WatchProgressInfo } from "../utils/watch-progress";
+  import { formatUnavailableInfo } from "../utils/youtube-playability";
+  import {
+    formatVideoDate,
+    formatVideoDuration,
+    formatVideoViews,
+  } from "../utils/editor-metadata-sync";
   import { requestConfirm } from "../stores/confirmation.js";
   import Fa from "svelte-fa";
   import {
@@ -25,6 +33,7 @@
     onmove,
     canMoveUp = false,
     canMoveDown = false,
+    watchProgress = null,
   }: {
     video: Video;
     active: boolean;
@@ -38,30 +47,22 @@
     onmove?: (direction: -1 | 1) => void;
     canMoveUp?: boolean;
     canMoveDown?: boolean;
+    watchProgress?: WatchProgressInfo | null;
   } = $props();
 
+  let unavailableInfo = $derived(formatUnavailableInfo(video));
+
   function videoClicked() {
-    if (selectable) {
-      toggleSelect();
-      return;
-    }
-
-    let url = video.url;
-    if (playlistId && playlistId.startsWith("local-")) {
-      url += `#yph_local_list=${playlistId}`;
-    }
-
-    window.open(url, "_blank");
+    if (selectable) return toggleSelect();
+    const suffix = playlistId?.startsWith("local-") ? `#yph_local_list=${playlistId}` : "";
+    window.open(video.url + suffix, "_blank");
   }
-
   function toggleSelect(e?: Event) {
-    if (e) e.stopPropagation();
-    if (ontoggleSelect) ontoggleSelect(video);
+    e?.stopPropagation();
+    ontoggleSelect?.(video);
   }
-
   function handleKeydown(event: KeyboardEvent) {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
       event.preventDefault();
       videoClicked();
     }
@@ -79,57 +80,6 @@
 
   function deleteVideo() {
     if (ondelete) ondelete(video);
-  }
-
-  function formatDuration(duration: string | number | undefined): string {
-    if (!duration) return "";
-    if (duration === "LIVE") return "LIVE";
-    let seconds = 0;
-
-    if (typeof duration === "string" && duration.startsWith("PT")) {
-      const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
-      if (match) {
-        const h = parseInt(match[1] || "0", 10);
-        const m = parseInt(match[2] || "0", 10);
-        const s = parseInt(match[3] || "0", 10);
-        seconds = h * 3600 + m * 60 + s;
-      }
-    } else if (typeof duration === "number") {
-      seconds = duration;
-    }
-
-    if (!seconds) return "";
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    if (h > 0) {
-      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-    return `${m}:${String(s).padStart(2, "0")}`;
-  }
-
-  function formatViews(views: number | undefined): string {
-    if (views === undefined || views === null) return "";
-    if (views >= 1000000000) return (views / 1000000000).toFixed(1) + "B views";
-    if (views >= 1000000) return (views / 1000000).toFixed(1) + "M views";
-    if (views >= 1000) return (views / 1000).toFixed(1) + "K views";
-    return views + " views";
-  }
-
-  function formatDate(dateStr: string | undefined): string {
-    if (!dateStr) return "";
-    try {
-      const date = new Date(dateStr);
-      const now = new Date();
-      const diffTime = Math.abs(now.getTime() - date.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      if (diffDays < 30) return `${diffDays} days ago`;
-      if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-      return `${Math.floor(diffDays / 365)} years ago`;
-    } catch (e) {
-      return "";
-    }
   }
 </script>
 
@@ -171,11 +121,16 @@
         <span class="status-badge private-badge">Private</span>
       {:else if video.isDeleted}
         <span class="status-badge deleted-badge">Deleted</span>
+      {:else if unavailableInfo}
+        <span class="status-badge deleted-badge" title={unavailableInfo.detail}>
+          {unavailableInfo.badge}
+        </span>
       {:else if video.durationISO || video.duration || video.durationSeconds}
-        <span class="duration-badge"
-          >{formatDuration(video.durationISO || video.duration || video.durationSeconds)}</span
-        >
+        <span class="duration-badge">
+          {formatVideoDuration(video.durationISO || video.duration || video.durationSeconds)}
+        </span>
       {/if}
+      <WatchProgressBadge progress={watchProgress} mode="bar" />
     </div>
   {/if}
   <div class="video-details">
@@ -196,17 +151,23 @@
           <span class="video-stats">
             <span class="stat-separator">•</span>
             {#if video.viewCount}
-              <span>{formatViews(video.viewCount)}</span>
+              <span>{formatVideoViews(video.viewCount)}</span>
             {/if}
             {#if video.viewCount && video.publishedAt}
               <span class="stat-separator">•</span>
             {/if}
             {#if video.publishedAt}
-              <span>{formatDate(video.publishedAt)}</span>
+              <span>{formatVideoDate(video.publishedAt)}</span>
             {/if}
           </span>
         {/if}
+        <WatchProgressBadge progress={watchProgress} mode="badge" />
       </div>
+      {#if unavailableInfo}
+        <div class="video-status-detail" title={unavailableInfo.detail}>
+          {unavailableInfo.label}: {unavailableInfo.detail}
+        </div>
+      {/if}
     {/if}
   </div>
   {#if !selectable}
@@ -220,8 +181,10 @@
           onclick={(e) => {
             e.stopPropagation();
             onmove?.(-1);
-          }}>↑</button
+          }}
         >
+          ↑
+        </button>
         <button
           type="button"
           class="move-btn"
@@ -230,8 +193,10 @@
           onclick={(e) => {
             e.stopPropagation();
             onmove?.(1);
-          }}>↓</button
+          }}
         >
+          ↓
+        </button>
       {/if}
       <a
         href={video.url}
@@ -249,12 +214,14 @@
             e.stopPropagation();
             onplayfromhere(video);
           }}
-          title="Play from here"><Fa icon={faPlay} fw /></SimpleButton
+          title="Play from here"
         >
+          <Fa icon={faPlay} fw />
+        </SimpleButton>
       {/if}
-      <SimpleButton onclick={requestDeleteVideo} title="Delete video"
-        ><Fa icon={faTrash} fw /></SimpleButton
-      >
+      <SimpleButton onclick={requestDeleteVideo} title="Delete video">
+        <Fa icon={faTrash} fw />
+      </SimpleButton>
     </div>
   {/if}
 </div>
@@ -644,5 +611,14 @@
     .live-badge {
       animation: none;
     }
+  }
+
+  .video-status-detail {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

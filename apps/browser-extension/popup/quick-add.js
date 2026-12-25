@@ -6,6 +6,7 @@ import { getById, getErrorMessage, alert } from "./utils.js";
 import { getActiveTab } from "./tabs.js";
 import { state } from "./state.js";
 import { scopeAliases } from "../shared/quick-add.js";
+import { getTabUrl } from "../shared/tab-selection.js";
 
 /**
  * @typedef {import("webextension-polyfill").Tabs.Tab} Tab
@@ -45,10 +46,18 @@ export async function getSmartDefaultPlaylistName() {
   return `Playlist (${dateStr})`;
 }
 
+function showPopupError(message) {
+  const el = getById("page-import-error");
+  if (!el) return;
+  el.textContent = message;
+  el.hidden = !message;
+}
+
 // The popup is a UI adapter. Capture, destination writes and closure live in the worker.
 async function sendCapture(args) {
   const button = getById("btn-execute-add");
   if (button) button.disabled = true;
+  showPopupError("");
   try {
     const response = await browser.runtime.sendMessage({ cmd: "capture", action: "start", args });
     if (!response?.ok) throw new Error(response?.error || "Capture could not be started.");
@@ -59,7 +68,9 @@ async function sendCapture(args) {
       );
     window.close();
   } catch (error) {
-    await alert(getErrorMessage(error));
+    const msg = getErrorMessage(error);
+    showPopupError(msg);
+    await alert(msg);
   } finally {
     if (button) button.disabled = false;
   }
@@ -76,13 +87,17 @@ export async function addVideosToResolvedPlaylist(videoIds) {
 }
 export async function executeQuickAddByScope(scope) {
   const tab = await getActiveTab();
-  if (!tab || tab.incognito) return alert("Select a non-private webpage first.");
+  if (!tab || tab.incognito) {
+    const msg = "Select a non-private webpage first.";
+    showPopupError(msg);
+    return alert(msg);
+  }
   const selectedScope = scopeAliases[scope] || scope;
   return sendCapture({
     ids: [],
     scope: selectedScope,
     anchorId: tab.id,
-    anchorUrl: tab.url,
+    anchorUrl: getTabUrl(tab),
     mode: mode(),
   });
 }

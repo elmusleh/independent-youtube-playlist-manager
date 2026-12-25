@@ -1,5 +1,10 @@
 # Microsoft Edge Add-ons Submission Guide
 
+> **Status (2026-11-11): published.** Microsoft approved the listing and it is live at
+> <https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno>.
+> The steps below document the first submission (kept for reference); future releases
+> use the automated flow in `docs/RELEASING.md` → _Store publishing automation_.
+
 This guide prepares the package for Microsoft Edge Add-ons. The Edge build is
 generated from the Chrome manifest; there is no separate Edge source manifest.
 
@@ -9,46 +14,42 @@ generated from the Chrome manifest; there is no separate Edge source manifest.
 | --------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Extension name  | Independent YouTube Playlist Manager                                                                                |
 | Version         | 1.2.0 (from `main` / tag `v1.2.0`)                                                                                  |
-| Status          | Draft / 1.1.1 package uploaded, never submitted for certification. 1.2.0 package ready to upload                    |
+| Status          | ✅ Published and live (approved 2026-11-11)                                                                         |
 | Store ID        | `0RDCKFZCVDRK`                                                                                                      |
 | CRX ID          | `ncmipojoamaoacinccopmdkflgocghno`                                                                                  |
 | Product ID      | `20f9b17d-73e7-45f8-8692-796867b7ec80`                                                                              |
 | Partner Center  | https://partner.microsoft.com/en-us/dashboard/microsoftedge/20f9b17d-73e7-45f8-8692-796867b7ec80/packages/dashboard |
-| Public URL      | Not available until published                                                                                       |
+| Public URL      | https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno        |
 | Package SHA-256 | `fecc3b7a1f2009dec8115450e6087801b19f646bdeaa03add21e459f66ca064d`                                                  |
 
-The listing is still a **draft**. Uploading a package alone does not publish it;
-certification and submission remain separate, explicit steps.
-
-> **Note:** the draft currently holds the **1.1.1** package, which predates the
-> first-run onboarding and still required an API key. Build the **1.2.0** package
-> from tag `v1.2.0` and upload it: Edge keeps one package per version, so a higher
-> version is accepted and becomes the submitted one. The 1.1.1 package is never
-> published.
+Historical note: the listing started as a draft; uploading a package alone does not
+publish it, and every new version goes through Microsoft certification. Edge keeps one
+package per version, so each upload must have a higher version than the published one.
 
 ## Prerequisites
 
 - Microsoft account (or GitHub sign-in) for [Microsoft Partner Center](https://partner.microsoft.com/dashboard/microsoftedge).
 - **Free** Edge developer registration. There is no `$19` fee.
-- Public privacy policy and support URLs. These point at `main`; the local
-  privacy-policy update has not been pushed yet, so push it (or use a URL that
-  serves the current policy) before submitting.
+- Public privacy policy and support URLs (served from `main`).
 - The built Edge ZIP: `dist/independent-youtube-playlist-manager-edge.zip`.
 
-### For automated future releases (Edge Publish API v1.1)
+### Automated releases (Edge Publish API v1.1)
 
-After the **first manual submission** (1.2.0), subsequent releases can be
-published via API without visiting Partner Center. One-time setup:
+The first submission is done; releases are now published by CI
+(`packages/build-tools/publish-edge.js`, job `publish-stores`). One-time setup
+(full steps in `docs/RELEASING.md`):
 
 1. In Partner Center → your extension → **Publish API** → _Enable the new experience_ → **Create API credentials**.
    Record:
    - `EDGE_CLIENT_ID`
    - `EDGE_API_KEY`
-2. Store them as **GitHub repository secrets** (not in the repo):
+2. Store them as **GitHub secrets** (never in the repo) — currently configured as
+   repository secrets; environment secrets on `store-release` are optional tightening:
+   - `EDGE_PRODUCT_ID` = `20f9b17d-73e7-45f8-8692-796867b7ec80`
    - `EDGE_CLIENT_ID`
    - `EDGE_API_KEY`
-   - `EDGE_PRODUCT_ID` = `20f9b17d-73e7-45f8-8692-796867b7ec80` (can be a variable)
-3. The CI workflow will then:
+3. Dry run verified on 2026-12-25 (run `51689358283`); the first live automated release
+   submission happens on the next `v*` tag. The CI workflow then does:
    - Upload package: `POST /v1/products/{productId}/submissions/draft/package`
    - Poll operation status
    - Submit: `POST /v1/products/{productId}/submissions` with notes
@@ -84,12 +85,11 @@ npm run pack:edge
 ```
 
 Build the ZIP from the exact commit you intend to ship, not from a dirty working
-tree. `1.2.1` is prepared on `next` but not yet tagged, and the working tree still
-carries uncommitted UI-polish work, so commit what the package should contain and
-rebuild from that clean commit before uploading. The ZIP in `dist/` is **gitignored
+tree. Apply the same checks to the tag being released: commit what the package should
+contain and rebuild from that clean commit before uploading. The ZIP in `dist/` is **gitignored
 and drifts between sessions** — a leftover ZIP can be stale even when `dist/edge/`
 is fresh (its manifest disagrees with source). Always rebuild **and** repackage
-immediately before uploading:
+immediately before uploading. (The release workflow does this automatically for tags.)
 
 ```bash
 npm run build && npm run pack:edge
@@ -112,7 +112,7 @@ unzip -p dist/independent-youtube-playlist-manager-edge.zip manifest.json
 
 Confirm:
 
-- `manifest_version` is `3`, version is `1.2.1`.
+- `manifest_version` is `3`, version matches the release being shipped.
 - `short_name` is `IYPM` (4 chars — Edge's hard maximum is 12; longer values are
   rejected with "The string … has exceeded the maximum length of 12").
 - No `key`.
@@ -135,7 +135,7 @@ after the rebuild; do not reuse a hash from an earlier build.
 | Detailed description | Use the text in `docs/edge-release-metadata.json` (250–10,000 chars)                                                      |
 | Privacy policy       | https://github.com/elmusleh/independent-youtube-playlist-manager/blob/main/docs/PRIVACY_POLICY.md                         |
 | Support              | https://github.com/elmusleh/independent-youtube-playlist-manager/issues                                                   |
-| Website              | https://iypm.vercel.app/                                                                                                  |
+| Website              | https://iypm.mawqiei.net/                                                                                                 |
 | Pricing              | Free                                                                                                                      |
 
 The extension name and short description are read-only after upload because they
@@ -182,7 +182,7 @@ Paste the following into the certification notes field:
 > fields (key and browser_specific_settings) are removed from the Edge build. All
 > data is stored locally unless the user opts into sync.
 
-## 6. Submit
+## 6. First manual submission (historical)
 
 1. Sign in to [Partner Center](https://partner.microsoft.com/dashboard/microsoftedge)
    and open the existing draft (Product ID
@@ -206,14 +206,14 @@ Paste the following into the certification notes field:
 1. Copy the final store URL. The URL format is
    `https://microsoftedge.microsoft.com/addons/detail/<slug>/20f9b17d-73e7-45f8-8692-796867b7ec80`.
    The `<slug>` is generated by Edge upon publication.
-2. Set the portal environment variable in Vercel and redeploy:
+2. **Done:** the portal now defaults to the live store URL. Optionally override it in Vercel and redeploy:
 
    ```bash
    NEXT_PUBLIC_EDGE_STORE_URL=https://microsoftedge.microsoft.com/addons/detail/<slug>/20f9b17d-73e7-45f8-8692-796867b7ec80
    ```
 
-   The **Add to Edge** button on the landing page (`page.tsx`) will appear
-   automatically once this variable is set — no code change needed.
+   The **Add to Edge** button on the landing page (`page.tsx`) uses this variable and
+   falls back to the live store URL.
 
 3. Update the **Store URL** in `docs/edge-release-metadata.json` (`storeUrl` field).
 4. If optional sign-in/sync is used, add the Edge redirect URIs to Google Cloud Console:
@@ -252,8 +252,7 @@ package works in Edge's runtime.
 
 ## Common Rejection Risks
 
-- Claiming Edge availability before the listing is approved (the portal button is
-  hidden until `NEXT_PUBLIC_EDGE_STORE_URL` is set).
+- Submitting a version that is not higher than the published one.
 - Submitting a package whose version differs from `package.json`.
 - Leaving the Chrome `key` or Firefox `browser_specific_settings` in the Edge ZIP.
 - Missing or non-public privacy/support URLs.

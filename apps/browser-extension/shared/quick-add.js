@@ -1,4 +1,5 @@
 export const scopeAliases = {
+  "all-this-window-include": "window",
   "all-this-window-exclude": "other",
   "all-windows": "all",
 };

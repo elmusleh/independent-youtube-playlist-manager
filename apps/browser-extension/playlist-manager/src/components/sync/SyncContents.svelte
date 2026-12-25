@@ -44,9 +44,10 @@
       </div>
       <div class="category-status">
         {#if categoryTimestamps.playlists}
-          <span class="synced-at"
-            ><Fa icon={faClock} /> {formatWhen(categoryTimestamps.playlists)}</span
-          >
+          <span class="synced-at">
+            <Fa icon={faClock} />
+            {formatWhen(categoryTimestamps.playlists)}
+          </span>
         {:else if isSyncing && (syncStage === "pulling" || syncStage === "pushing")}
           <span class="syncing-now"><Fa icon={faSpinner} class="spin" /> Syncing…</span>
         {:else}
@@ -67,9 +68,10 @@
       </div>
       <div class="category-status">
         {#if categoryTimestamps.settings}
-          <span class="synced-at"
-            ><Fa icon={faClock} /> {formatWhen(categoryTimestamps.settings)}</span
-          >
+          <span class="synced-at">
+            <Fa icon={faClock} />
+            {formatWhen(categoryTimestamps.settings)}
+          </span>
         {:else if isSyncing && (syncStage === "pulling" || syncStage === "pushing")}
           <span class="syncing-now"><Fa icon={faSpinner} class="spin" /> Syncing…</span>
         {:else}
@@ -90,9 +92,10 @@
       </div>
       <div class="category-status">
         {#if categoryTimestamps.history}
-          <span class="synced-at"
-            ><Fa icon={faClock} /> {formatWhen(categoryTimestamps.history)}</span
-          >
+          <span class="synced-at">
+            <Fa icon={faClock} />
+            {formatWhen(categoryTimestamps.history)}
+          </span>
         {:else if isSyncing && (syncStage === "pulling" || syncStage === "pushing")}
           <span class="syncing-now"><Fa icon={faSpinner} class="spin" /> Syncing…</span>
         {:else}

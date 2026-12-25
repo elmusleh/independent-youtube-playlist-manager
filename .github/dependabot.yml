@@ -1,18 +1,23 @@
 version: 2
 
-# Three independent npm trees, three entries. There are no npm workspaces: root, the
-# portal and the extension each carry their own package.json + lockfile, and Dependabot
-# only ever sees the directory it is pointed at. Pointing it at "/" alone left the portal
-# and the extension completely unmonitored.
+# Dependabot configuration for the three independent npm trees (root tooling, web portal,
+# browser extension). Each directory is grouped separately: one PR per directory per week,
+# grouping minor and patch updates to reduce PR noise and lockfile fragmentation.
 #
-# Each directory is grouped separately: one PR per directory per week, and a broken
-# lockfile in one tree cannot take the others down.
+# Disruptive majors are migrations, not weekly chores: they are ignored below and bumped
+# by hand.
+# Playwright is ignored everywhere because its browsers live in one shared cache keyed by
+# version — every tree must move in the same PR (see AGENTS.md "Shared toolchain versions"
+# and packages/build-tools/verify-tooling-versions.js), which Dependabot cannot do.
+# The Android/TV companion (apps/mobile-app, packages/sync-crypto) is parked on the
+# `feat/android-tv-companion` branch; re-add its entries when that work returns.
+#
+# Security updates are grouped too (`applies-to: security-updates`). Without this,
+# Dependabot opens one PR per vulnerable package per tree, and none can pass CI alone
+# because the audit gates check every tree — one advisory produced six blocked PRs.
 
 updates:
   # Root: shared tooling — eslint, prettier, vitest, playwright, husky, lint-staged.
-  # The old svelte/vite/esbuild ignores are gone: none of those three is declared here,
-  # so they were guarding dependencies this directory does not have. The svelte rule now
-  # lives next to svelte.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -21,6 +26,16 @@ updates:
       npm_and_yarn:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      root-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "playwright"
+      - dependency-name: "@playwright/test"
 
   # Web portal: Next.js 15 + React 19.
   - package-ecosystem: "npm"
@@ -29,6 +44,13 @@ updates:
       interval: "weekly"
     groups:
       portal:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      portal-security:
+        applies-to: security-updates
         patterns:
           - "*"
     ignore:
@@ -40,6 +62,17 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
         update-types: ["version-update:semver-major"]
+      # Tailwind 4 replaces the config format and PostCSS plugin; the Vercel build fails.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # typescript-eslint (via eslint-config-next) supports TypeScript < 6.1 only (#130).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Type definitions must match the Node runtime (24), not the newest Node release.
+      - dependency-name: "@types/node"
+        versions: [">=25"]
+      - dependency-name: "playwright"
+      - dependency-name: "@playwright/test"
 
   # Browser extension: Svelte 5 + TypeScript, its own lockfile.
   - package-ecosystem: "npm"
@@ -50,7 +83,17 @@ updates:
       extension:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      extension-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
     ignore:
       # Svelte 6 would require a full runes migration.
       - dependency-name: "svelte"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (the native Go compiler) needs a deliberate svelte-check/rollup check.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]

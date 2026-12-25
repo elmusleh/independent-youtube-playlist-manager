@@ -1,3 +1,14 @@
+export type UnavailableReasonKind =
+  | "deleted"
+  | "private"
+  | "age_restricted"
+  | "region_blocked"
+  | "embed_disabled"
+  | "members_only"
+  | "bot_blocked"
+  | "fetch_failed"
+  | "broken";
+
 export interface Video {
   id: string | number;
   videoId: string;
@@ -19,6 +30,10 @@ export interface Video {
   isDeleted?: boolean;
   isBroken?: boolean;
   isUnavailable?: boolean;
+  /** Structured reason why metadata is unavailable or restricted */
+  unavailableReason?: UnavailableReasonKind;
+  /** Human-readable detail from YouTube's playabilityStatus.reason or fetch error */
+  statusDetail?: string;
   /** Transient UI flag: background metadata enrichment in progress (never persisted) */
   isEnriching?: boolean;
 }
@@ -38,6 +53,9 @@ export interface NormalizedVideoMeta {
   isLive: boolean;
   isShort?: boolean;
   isUnavailable?: boolean;
+  unavailableReason?: UnavailableReasonKind;
+  statusDetail?: string;
+  attemptedTiers?: string[];
   lastCachedAt: number;
   lastFetchAttempt?: number;
 }
@@ -55,6 +73,9 @@ export interface RawVideoMeta {
   isBroken?: boolean;
   isLive?: boolean;
   isShort?: boolean;
+  isUnavailable?: boolean;
+  unavailableReason?: UnavailableReasonKind;
+  statusDetail?: string;
 }
 
 export interface VideoMetaExport {
@@ -174,7 +195,7 @@ export interface Settings {
   ruleHistoryRetentionDays: number;
   ruleHistoryThrottleMs: number; // Minimum time between saves in milliseconds (default: 5000)
   ruleHistoryDebounceMs: number; // Delay before saving after pause/unload in milliseconds (default: 1000)
-  ruleTrackDuringPlayback: boolean; // Enable periodic position saves during active playback (default: false)
+  ruleTrackDuringPlayback: boolean; // Enable periodic position saves during active playback (default: true)
   playAllChunkEnabled: boolean; // true = split into multiple tabs, false = single tab
   playAllChunkSize: number; // max videos per tab when chunking is enabled
   enableLikedVideos: boolean;
@@ -193,6 +214,7 @@ export interface Settings {
   autoFetchMetadata: boolean; // Auto-fetch missing metadata on page load (default: false)
   metadataExecutionStrategy: "free_first" | "api_first"; // default: "free_first"
   enableInnertubeScraping: boolean; // default: true
+  enableWatchPageScraping: boolean; // default: true
   enableEmbedScraping: boolean; // default: true
   enableOEmbedScraping: boolean; // default: true
   enableInvidiousPiped: boolean; // default: true

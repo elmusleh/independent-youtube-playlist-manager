@@ -11,7 +11,7 @@ When reporting a bug, please include:
 
 1. **Browser & version** (e.g., Chrome 126, Edge 126, Firefox 140).
 2. **Extension version** (visible in Settings → System Info).
-3. **Steps to reproduce** — what you did, what you expected, what happened.
+3. **Steps to reproduce:** what you did, what you expected, and what happened.
 4. **Screenshots** or error messages, if any.
 
 ## Platform Support Overview
@@ -27,14 +27,14 @@ See [`SYNC_COMPATIBILITY.md`](SYNC_COMPATIBILITY.md) for the full compatibility 
 | Firefox Desktop         | ✅        | Supabase + File (partial) | Full capture     |
 | Firefox Android (Fenix) | ✅        | Supabase only             | No context menus |
 
-### Coming Soon (Client-Only)
+### Planned (on hold, Client-Only)
 
-| Platform       | Target                            | Sync            | Playback                   | Status             |
-| -------------- | --------------------------------- | --------------- | -------------------------- | ------------------ |
-| Web Portal     | TV browsers, tablets, any browser | Supabase        | Deep-link → YouTube app    | Design complete    |
-| Native Android | Phone, tablet, **Android TV**     | Supabase        | Deep-link → YouTube app    | Architecture ready |
-| iOS / iPadOS   | iPhone, iPad                      | Supabase        | `youtube://` → YouTube app | Free with Android  |
-| Tauri Desktop  | Windows, macOS, Linux             | Supabase + File | System browser             | Low priority       |
+| Platform       | Target                            | Sync            | Playback                   | Status       |
+| -------------- | --------------------------------- | --------------- | -------------------------- | ------------ |
+| Web Portal     | TV browsers, tablets, any browser | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| Native Android | Phone, tablet, **Android TV**     | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| iOS / iPadOS   | iPhone, iPad                      | Supabase        | `youtube://` → YouTube app | ⏸ On hold    |
+| Tauri Desktop  | Windows, macOS, Linux             | Supabase + File | System browser             | Low priority |
 
 **Client-only =** View/play synced playlists only. No YouTube page capture, no context menus, no auto-fetch.
 
@@ -61,13 +61,13 @@ Your Google Cloud OAuth client is missing the correct redirect URI. Open **Setti
 
 All data is stored locally in your browser (`browser.storage.local` + IndexedDB). Use **Settings → Export** to save a JSON backup (Schema v2), CSV, or M3U. To restore, import the backup with merge or overwrite mode.
 
-### I removed the extension — is my data gone?
+### I removed the extension. Is my data gone?
 
 Yes. Removing the extension permanently deletes all local data **unless** you exported a backup first. Always export before uninstalling.
 
 ### Does the extension work on Android?
 
-Yes — Firefox for Android (Fenix) is supported. Chrome for Android does not support extensions. On Android, sign-in falls back to a tab-based OAuth flow automatically.
+Yes. Firefox for Android (Fenix) is supported. Chrome for Android does not support extensions. On Android, sign-in falls back to a tab-based OAuth flow automatically.
 
 ### The right-click "Add to Playlist Builder" menu doesn't appear
 
@@ -75,12 +75,12 @@ Context menus are desktop-only. On Android/Fenix they are skipped by design.
 
 ### Will there be a TV app / Android TV app / iOS app?
 
-**Yes — they're planned as "client-only" companion apps.** See [`PLATFORM_SUPPORT.md`](PLATFORM_SUPPORT.md) for the full roadmap.
+**They're planned as "client-only" companion apps, but the work is currently on hold** and not part of the next release. See [`PLATFORM_SUPPORT.md`](PLATFORM_SUPPORT.md) for the full roadmap.
 
 **Short version:**
 
-- **Web Portal (TV browsers):** Opens `iypm.vercel.app` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **Design complete.**
-- **Native Android TV app:** Capacitor wrapper around our Svelte UI → Play Store → same pairing → deep-links to YouTube app. **Architecture ready.**
+- **Web Portal (TV browsers):** Opens `iypm.mawqiei.net` on your TV browser → pair via QR code from desktop → play playlists → opens YouTube app. **On hold.**
+- **Native Android TV app:** Capacitor wrapper around our Svelte UI → Play Store → same pairing → deep-links to YouTube app. **On hold.**
 - **iOS/iPadOS:** Same Capacitor build → App Store.
 - **All are client-only:** They show your synced playlists and play them. They **cannot** capture from YouTube pages (no right-click menus, no auto-fetch). You manage playlists on desktop.
 
@@ -94,4 +94,4 @@ Context menus are desktop-only. On Android/Fenix they are skipped by design.
 
 ## Still stuck?
 
-Open a GitHub issue with the details above — we'll respond as quickly as possible.
+Open a GitHub issue with the details above and we'll respond as quickly as possible.

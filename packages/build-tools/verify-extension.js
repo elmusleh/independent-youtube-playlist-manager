@@ -259,10 +259,11 @@ async function main() {
     // StickyHeader; declaring it outside the component renders nothing.
     await page.setViewportSize({ width: 1440, height: 900 });
     await visit("/manage");
-    assert(
-      await page.getByRole("checkbox", { name: "Select all playlists", exact: true }).count(),
-      "Manage bulk selection bar is not rendered (subBar snippet missing from StickyHeader)"
-    );
+    // Wait, not count once: the bar renders only after playlists load (slow on CI).
+    await page
+      .getByRole("checkbox", { name: "Select all playlists", exact: true })
+      .waitFor({ timeout: 10000 })
+      .catch(() => assert.fail("Manage bulk selection bar is not rendered (subBar missing)"));
     report.interactions.push("Manage bulk selection bar renders");
 
     // Sync view smoke test: all three backend options render with capability badges.

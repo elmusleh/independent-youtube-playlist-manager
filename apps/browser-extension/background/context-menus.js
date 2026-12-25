@@ -5,6 +5,13 @@ import { startCapture, scanPage, openCapture } from "./capture-controller.js";
 import { createJob } from "./capture-jobs.js";
 import { cacheScrapedMetadata } from "./capture-import.js";
 import { clickContext, linkCaptureVideoId } from "../shared/link-capture.js";
+import { getTabUrl, sameTabPage } from "../shared/tab-selection.js";
+import {
+  cleanYouTubePlaylistTitle,
+  extractYouTubePlaylistId,
+  fetchYouTubePlaylistPage,
+  normalizeScrapedPlaylistItems,
+} from "../shared/playlist-page.js";
 let reconciliation = Promise.resolve();
 let generation = 0;
 const lastModel = new Map();
@@ -120,7 +127,7 @@ async function dispatch(info, tab) {
     if (!SCOPES.some(([value]) => value === scope)) throw new Error("Invalid tab scope.");
     requireDestinationEnabled(destination, settings, "menu");
     await window.storeObject("contextMenuDestination", destination);
-    const result = await startCapture({ scope, anchor: tab });
+    const result = await startCapture({ scope, anchor: tab, mode: destination });
     if (!result.review)
       await alert(`Saved ${result.added} video(s); ${result.duplicates} already present.`, true);
   } else if (id.startsWith("yph:destination:")) {
@@ -138,33 +145,38 @@ async function dispatch(info, tab) {
   } else if (id === "yph:import" || id === "yph:save-playlist") {
     requireDestinationEnabled("new", settings, "menu");
     if (id === "yph:save-playlist") {
-      const source = new URL(info.pageUrl || tab.url);
-      const playlistId = source.searchParams.get("list");
-      if (
-        !/^https?:$/.test(source.protocol) ||
-        !(source.hostname === "youtube.com" || source.hostname.endsWith(".youtube.com")) ||
-        !playlistId ||
-        !/^[\w-]{10,100}$/.test(playlistId)
-      )
-        throw new Error("Open a YouTube playlist page to save its videos.");
+      const pageUrl = info.pageUrl || tab.url;
+      const playlistId = extractYouTubePlaylistId(pageUrl);
+      if (!playlistId) throw new Error("Open a YouTube playlist page to save its videos.");
       // A read-only public extractor; saving still goes through the same review page.
-      const result = await browser.scripting.executeScript({
-        target: { tabId: tab.id, frameIds: [0] },
-        files: ["/content-scripts/injectors/get-playlist-video-ids.js"],
-      });
+      let items = [];
+      try {
+        const result = await browser.scripting.executeScript({
+          target: { tabId: tab.id, frameIds: [0] },
+          files: ["/content-scripts/injectors/get-playlist-video-ids.js"],
+        });
+        items = normalizeScrapedPlaylistItems(result?.[0]?.result);
+      } catch {
+        /* fall back to direct playlist page extraction below */
+      }
+      let resolvedTitle = "";
+      if (!items.length) {
+        const fetched = await fetchYouTubePlaylistPage(playlistId);
+        items = normalizeScrapedPlaylistItems(fetched.videos);
+        resolvedTitle = fetched.title || "";
+      }
       const current = await browser.tabs.get(tab.id);
-      if (current.url !== tab.url || current.windowId !== tab.windowId)
+      if (!sameTabPage(getTabUrl(current), getTabUrl(tab)) || current.windowId !== tab.windowId)
         throw new Error("The playlist page changed. Open the menu again.");
-      const items = result[0]?.result || [];
       await cacheScrapedMetadata(items);
-      const ids = items.map((item) => (typeof item === "string" ? item : item.id));
-      if (!Array.isArray(ids) || !ids.length)
-        throw new Error("No videos found. Open the playlist page and try again.");
+      const ids = items.map((item) => item.id);
+      if (!ids.length) throw new Error("No videos found. Open the playlist page and try again.");
       await openCapture(
         await createJob({
           operation: "capture",
           source: "menu",
           mode: "new",
+          title: cleanYouTubePlaylistTitle(resolvedTitle || tab.title),
           ids,
           tabs: [],
           position: "bottom",

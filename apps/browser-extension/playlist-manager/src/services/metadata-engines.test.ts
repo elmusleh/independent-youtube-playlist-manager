@@ -4,6 +4,7 @@ import { describeEngines, METADATA_ENGINES } from "./metadata-engines";
 
 const settings = {
   enableInnertubeScraping: true,
+  enableWatchPageScraping: true,
   enableEmbedScraping: false,
   enableOEmbedScraping: true,
   enableInvidiousPiped: false,
@@ -15,6 +16,7 @@ describe("metadata engines", () => {
       "page-cache",
       "innertube",
       "data-api",
+      "watch-page",
       "embed",
       "oembed",
       "invidious",
@@ -29,6 +31,10 @@ describe("metadata engines", () => {
       state: "Always on",
     });
     expect(engines.find((engine) => engine.id === "innertube")).toMatchObject({
+      enabled: true,
+      state: "Enabled",
+    });
+    expect(engines.find((engine) => engine.id === "watch-page")).toMatchObject({
       enabled: true,
       state: "Enabled",
     });

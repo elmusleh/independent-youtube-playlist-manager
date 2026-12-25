@@ -19,6 +19,7 @@ export function updateTargetUI() {
   latest.classList.toggle("active", state.activeTargetMode === "latest");
 
   if (state.activeTargetMode === "custom") {
+    if (state.selectedPlaylistId) select.value = state.selectedPlaylistId;
     select.classList.add("active");
   } else if (state.activeTargetMode === "create") {
     select.value = "__create_new__";

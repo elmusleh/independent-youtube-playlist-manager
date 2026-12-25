@@ -1,8 +1,15 @@
 <script lang="ts">
   import Fa from "svelte-fa";
-  import { faRotateRight, faTrash, faCircleInfo } from "@fortawesome/free-solid-svg-icons";
+  import {
+    faRotateRight,
+    faTrash,
+    faCircleInfo,
+    faArrowUpRightFromSquare,
+  } from "@fortawesome/free-solid-svg-icons";
   import SimpleButton from "../SimpleButton.svelte";
   import type { NormalizedVideoMeta } from "../../types/model";
+  import { formatUnavailableInfo } from "../../utils/youtube-watch-parser";
+  import { hasTitle } from "../../utils/metadata-completeness";
 
   type Origin = { id: string; title: string };
 
@@ -26,16 +33,16 @@
 
   function displayTitle(meta: NormalizedVideoMeta): string {
     const title = (meta.title || "").trim();
-    if (!title || /^\[?(unavailable|private|deleted)/i.test(title)) return "[Unavailable Video]";
+    if (!hasTitle({ title })) return "[Unavailable Video]";
     return title;
   }
 
   function reason(meta: NormalizedVideoMeta): string {
-    if (meta.isDeleted) return "Deleted";
-    if (meta.isPrivate) return "Private";
-    if (meta.isBroken) return "Unplayable";
-    if (meta.isUnavailable) return "Deleted or unavailable";
-    return "Unavailable";
+    return formatUnavailableInfo(meta)?.label || "Unavailable";
+  }
+
+  function reasonDetail(meta: NormalizedVideoMeta): string {
+    return formatUnavailableInfo(meta)?.detail || "";
   }
 
   function originEntries(videoId: string): Origin[] {
@@ -86,13 +93,34 @@
         }}
       />
       <div class="gap-info">
-        <div class="gap-title">{displayTitle(item)}</div>
+        <div class="gap-title">
+          {displayTitle(item)}
+          <span
+            class="reason-pill"
+            class:is-retryable={!formatUnavailableInfo(item)?.isConfirmedGone}
+          >
+            {reason(item)}
+          </span>
+        </div>
+        {#if reasonDetail(item)}
+          <div class="gap-detail" title={reasonDetail(item)}>{reasonDetail(item)}</div>
+        {/if}
         <div class="gap-meta">
-          {item.videoId} · {reason(item)} · Checked {checkedLabel(item)} · Origin:
+          <a
+            href={`https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open on YouTube (watching also heals metadata automatically)"
+          >
+            {item.videoId}
+            <Fa icon={faArrowUpRightFromSquare} size="xs" />
+          </a>
+          · Checked {checkedLabel(item)} · Origin:
           {#if originEntries(item.videoId).length}
             {#each originEntries(item.videoId) as origin, index (origin.id)}
-              <a href={`#/playlist?id=${encodeURIComponent(origin.id)}`}>{origin.title}</a
-              >{#if index < originEntries(item.videoId).length - 1},
+              <a href={`#/playlist?id=${encodeURIComponent(origin.id)}`}>
+                {origin.title}
+              </a>{#if index < originEntries(item.videoId).length - 1},
               {/if}
             {/each}
             {#if extraOriginCount(item.videoId) > 0}
@@ -179,11 +207,41 @@
   }
 
   .gap-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: var(--font-size-sm, 13px);
     font-weight: var(--font-weight-medium, 500);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .reason-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    background: var(--danger-bg);
+    color: var(--danger-color);
+  }
+
+  .reason-pill.is-retryable {
+    background: var(--color-bg-secondary);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+  }
+
+  .gap-detail {
+    font-size: var(--font-size-xs, 11px);
+    color: var(--color-text-secondary, var(--text-muted));
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .gap-meta {

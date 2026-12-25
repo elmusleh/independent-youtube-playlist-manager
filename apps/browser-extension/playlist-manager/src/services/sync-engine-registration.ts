@@ -20,7 +20,39 @@ const IGNORED_STORAGE_KEYS = new Set([
   "yph_sync_devices",
   "yph_sync_safety_backups",
   "yt_playlist_cache_v1",
+  "yph_metadata_bg_queue",
+  "yph_metadata_bg_updated_at",
+  "yph_context_menu_ids",
+  "yph_capture_jobs",
+  "yt_auth_token_cache",
 ]);
+
+const FAST_SYNC_DEBOUNCE_MS = 3_000;
+// Keep playback-tick coalescing under Chrome's 30s MV3 service-worker idle timeout
+// while cutting continuous-watch RPC volume by ~80% to stay well below relay rate limits.
+const HISTORY_TICK_SYNC_THROTTLE_MS = 25_000;
+
+function isCoalescableHistoryTick(changes: any, area: string, changedKeys: string[]): boolean {
+  if (area !== "local" || changedKeys.length !== 1 || changedKeys[0] !== "local_yt_history") {
+    return false;
+  }
+  const change = changes?.local_yt_history;
+  const oldVal = change?.oldValue;
+  const newVal = change?.newValue;
+  if (!oldVal || typeof oldVal !== "object" || !newVal || typeof newVal !== "object") {
+    return false;
+  }
+  const oldIds = Object.keys(oldVal);
+  const newIds = Object.keys(newVal);
+  if (newIds.length !== oldIds.length) return false;
+  for (const id of newIds) {
+    if (!Object.prototype.hasOwnProperty.call(oldVal, id)) return false;
+    const prev = oldVal[id];
+    const next = newVal[id];
+    if (next?.isCompleted && !prev?.isCompleted) return false;
+  }
+  return true;
+}
 
 function isTrustedExtensionSender(sender: any, browserObj: any): boolean {
   const runtimeId = browserObj?.runtime?.id;
@@ -145,6 +177,27 @@ export function registerSyncEngine(handlers: SyncEngineHandlers): void {
   }
 
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let historyThrottleTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function clearPendingAutoSyncTimers(): void {
+    if (debounceTimer) {
+      clearTimeout(debounceTimer);
+      debounceTimer = null;
+    }
+    if (historyThrottleTimer) {
+      clearTimeout(historyThrottleTimer);
+      historyThrottleTimer = null;
+    }
+  }
+
+  function triggerAutoSyncIfEnabled(): void {
+    loadSyncConfig()
+      .then((cfg) => {
+        if (cfg.autoSyncOnChange !== false) return runAutoSync();
+      })
+      .catch(() => {});
+  }
+
   browserObj.storage?.onChanged?.addListener?.((changes: any, area: string) => {
     if ((area !== "local" && area !== "sync") || handlers.isRunning()) return;
     const changedKeys = Object.keys(changes ?? {}).filter((k) => !IGNORED_STORAGE_KEYS.has(k));
@@ -154,9 +207,8 @@ export function registerSyncEngine(handlers: SyncEngineHandlers): void {
       refreshPeriodicAlarm().catch(() => {});
       const prev = changes.yph_sync_config.oldValue;
       const next = changes.yph_sync_config.newValue;
-      if (next?.autoSyncOnChange === false && debounceTimer) {
-        clearTimeout(debounceTimer);
-        debounceTimer = null;
+      if (next?.autoSyncOnChange === false) {
+        clearPendingAutoSyncTimers();
       }
       const onlyScheduleOrMetaChanged =
         prev &&
@@ -169,15 +221,20 @@ export function registerSyncEngine(handlers: SyncEngineHandlers): void {
       if (changedKeys.length === 1 && onlyScheduleOrMetaChanged) return;
     }
 
-    if (debounceTimer) clearTimeout(debounceTimer);
+    if (isCoalescableHistoryTick(changes, area, changedKeys)) {
+      if (debounceTimer || historyThrottleTimer) return;
+      historyThrottleTimer = setTimeout(() => {
+        historyThrottleTimer = null;
+        triggerAutoSyncIfEnabled();
+      }, HISTORY_TICK_SYNC_THROTTLE_MS);
+      return;
+    }
+
+    clearPendingAutoSyncTimers();
     debounceTimer = setTimeout(() => {
       debounceTimer = null;
-      loadSyncConfig()
-        .then((cfg) => {
-          if (cfg.autoSyncOnChange !== false) return runAutoSync();
-        })
-        .catch(() => {});
-    }, 3_000);
+      triggerAutoSyncIfEnabled();
+    }, FAST_SYNC_DEBOUNCE_MS);
   });
 
   browserObj.alarms?.onAlarm?.addListener?.((alarm: any) => {
@@ -191,6 +248,7 @@ export function registerSyncEngine(handlers: SyncEngineHandlers): void {
       if (!isTrustedExtensionSender(sender, browserObj)) return undefined;
     }
     if (request?.cmd === "sync-now") {
+      clearPendingAutoSyncTimers();
       const p = handlers
         .runOnce()
         .catch((error) => ({ phase: "error", lastError: String(error) }) as any);

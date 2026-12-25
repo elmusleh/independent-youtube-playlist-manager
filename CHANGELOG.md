@@ -7,6 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
+### Added
+
+- Playlist watch progress & playtime summaries: video rows in Playlist Editor now include compact watched playtime (`Watched N% · m:ss`) and full `watched / duration` tooltips; Playlist Editor displays a live playlist-level completion/percentage/playtime summary bar; Saved local playlist cards show a live progress strip and completion badge; Watch History rows display matching `✓ Watched` / `Watched N%` badges alongside playtime and clarify Cloud Sync deletion behavior.
+- Web Portal Stable vs. Beta/Nightly release channel toggle (`ReleaseChannelInstall`) backed by `/api/releases`, plus an unlisted AMO-signed Firefox Beta `.xpi` build & signing pipeline (`build-firefox-beta.js`, `sign-firefox-beta.js`) with a side-by-side Gecko ID and self-hosted `/api/firefox-beta-updates` auto-update manifest.
+- Automatic background metadata enrichment queue (`yph_metadata_bg_queue`) with MV3 alarm resume, polite batching/backoff, and live Playlist Editor cache refresh whenever videos or playlists are captured, added, or imported.
+- Multi-format playlist export and import (**JSON**, **CSV**, and **M3U / #EXTM3U**) in Manage Playlists and Settings → Database Backup & Portable Restore, with RFC-4180 CSV escaping, formula neutralization, and smart single-playlist filenames (issue #135).
+- Playlist Editor video rows now display live watched status and percentage (`✓ Watched` or `Watched N%`) on the metadata line below each title along with a subtle thumbnail progress bar, driven by `local_yt_history` and updated live as you watch.
+- Web Portal theme switcher (System / Light / Dark with SSR zero-flash cookie) and 6-language i18n selector (`en`, `es`, `fr`, `de`, `ar` RTL, `ja`), custom production domain (`https://iypm.mawqiei.net`), automatic Beta channel hiding once Stable catches up, and server-cached GitHub star counts in `/api/releases`.
+- Automated light & dark theme color consistency gates (`verify-theme-tokens.js` in `npm run check` and `verify-theme-contrast.js` in `npm run test:extension` across all 36 route × theme checks).
+- Direct YouTube `/watch` HTML metadata extraction fallback with structured unavailability diagnostics, single-pass HTML entity decoding, passive watch-time metadata healing, and a dedicated **YouTube Watch Page Scraper** toggle (`enableWatchPageScraping`, default on) in Settings.
+- Animated product demo GIF (`docs/demo.gif`) embedded in the repository README.
+- Playlist Editor quick actions (`Manage` opens `#/manage?select=<id>` with the playlist pre-selected, paginated into view, and highlighted) plus automatic numbering for default local playlist names (`New local playlist 2`, `New local playlist 3`, ...) while preserving custom duplicate names.
+- Release guard in `npm run check`: a PR into `next` fails if it adds a dated `## [X.Y.Z] - date` section to `CHANGELOG.md`; only the release PR into `main` may.
+- GitHub issue forms for bug reports (browser, versions, steps) and feature requests; blank issues are turned off.
+- `docs/RELEASING.md`: store publishing automation guide (environment, secrets, usage). `docs/EDGE_STORE_SUBMISSION.md`, `RELEASE_1.2.0.md`, `RELEASE_NOTES.md` updated: Edge is published.
+- `publish-stores` release job plus `publish:edge` / `publish:chrome` scripts (approval-gated via the `store-release` environment; dry-run supported).
+- `docs/TODO_RELEASE_AUTOMATION.md`: checklist for automating store publishing.
+
+### Changed
+
+- Normalized `LICENSE` to standard MIT format for GitHub license detection and moved upstream attribution to `NOTICE` (#197).
+- Removed the direct `Delete` quick-action button from the Playlist Editor header so destructive playlist deletion stays inside Manage Playlists with multi-step confirmation.
+- Store publishing automation is ready: all nine store credentials (including `CWS_EXTENSION_ID`, verified 2026-12-25) are configured as GitHub remote repository secrets, `publish-chrome.js` / `publish-edge.js` now surface HTTP errors fast on failed store API calls, `sync-version.mjs` keeps portal `FALLBACK_STABLE_TAG` synced on stable versions, and `verify-release-artifacts.js` validates `docs/firefox-release-metadata.json` and portal fallback tag parity.
+- Thumbnail archive settings polish (issue #11): replaced raw checkbox/button with shared `ToggleSwitch` and `SimpleButton`, added compact 16:9 `120x68` JPEG downscaling when archiving thumbnails, and surfaced local thumbnail and metadata cache storage counters in Settings and System Info.
+- Web Portal hero layout and Beta UX: Chrome, Firefox, and Edge install buttons now stay on a single row on desktop; simplified channel toggle to Stable/Beta with a shared release-notes link and expandable per-browser Beta install guide; updated GitHub CTA to "Star on GitHub" and removed em dashes from portal copy and user docs.
+- Beta prereleases are cut on demand (Actions → Beta Release (next) → Run workflow) instead of on every push to `next`, which sent several release e-mails a day. Only the newest 3 betas are kept; official releases are unaffected.
+- Dependabot skips TypeScript majors for the web portal (`typescript-eslint` supports TypeScript < 6.1). Docs now name Next.js 16, the version the portal runs.
+- **Microsoft Edge is now live** on the Edge Add-ons store. README badge/table/links and the web portal "Add to Edge" button (now defaulting to the store URL) updated; Edge no longer "coming soon".
+- `docs/USER_GUIDE.md` now opens with store install links for Chrome, Edge and Firefox; the README status block and support docs describe the current release state.
+- CI runs on Node 24 / npm 11, the same toolchain used for local development, so lockfiles written locally (and by Dependabot) install cleanly in CI. The root `package.json` records `packageManager` and `engines`, and `.nvmrc` pins Node 24.
+- Dependabot no longer opens PRs for Tailwind 4, TypeScript 7, `@types/node` newer than the Node runtime, or Playwright (which must move in every tree at once); these are bumped by hand.
+- Svelte files reformatted for `prettier-plugin-svelte` 4.2, which puts inline tag text on its own lines (Svelte 5 trims that whitespace, so rendering is unchanged). The size caps for `PlaylistVideo.svelte` and `History.svelte` rise by the 6 and 2 lines the reformat added.
+
+### Fixed
+
+- Full database backup export/import now preserves canonical `local_yt_history` fields (`timestamp`, `duration`, `lastWatchedAt`, `isCompleted`) while remaining backward-compatible with legacy `{ t, dur, lastUpdated }` backups, and restores clean canonical records on import/merge.
+- Background stale metadata cache pruning (`pruneStaleMetadataCache`) now targets the active `yph_metadata_db_v2` / `metadata` IndexedDB store, avoids initializing an empty DB on fresh profiles, and closes DB handles cleanly after pruning.
+- Cloud Sync now ignores transient local keys (`yph_context_menu_ids`, `yph_capture_jobs`, `yt_auth_token_cache`) in addition to `yph_metadata_bg_queue` / `yph_metadata_bg_updated_at`, and coalesces timestamp-only playback ticks into a 25-second MV3-safe throttle window while completions, deletions, playlists, and settings still sync within 3 seconds.
+- Watch tracking now guards async SPA navigations against stale listeners/timers (`navGeneration` + tracked `resumeTimeout`), honors the **Track During Playback** setting (`ruleTrackDuringPlayback`, default on, aligned across runtime and Settings UI), and preserves completed (`✓ Watched`) status when an already-finished video is reopened briefly.
+- CSV/M3U playlist export and import now emit `#EXTINF:-1` for unknown/zero durations, preserve `duration_iso`, `views`, and `published_at` on CSV round-trips, validate JSON import array items, and merge imported metadata via `cacheScrapedMetadata` without overwriting cached fields.
+- "Play All" and "Play from here" on large local playlists no longer trigger Google's HTTP 400 URL-length error: `/watch_videos?video_ids=...` URLs are capped to 50 valid video IDs per tab with chunk size clamped to 1–50, multi-tab chunking capped at 10 tabs, custom `youtubeServiceURL` and URI-encoded playlist IDs honored on native remote URLs, and `#yph_local_list=` preserved across every chunked local tab.
+- "Save current playlist" in the popup and right-click context menu now works directly on YouTube playlist pages (`/playlist?list=...`, desktop, mobile, and Watch Later/Liked lists) without needing to start playing a video first, with expanded DOM selectors, `ytInitialData` and playlist-page fallback, immediate scraped metadata caching, and a clear inline hint when the active tab is not a playlist.
+- Deleting a pinned playlist (single delete, bulk delete, or clear all) now automatically prunes its ID from `favoritePlaylistIds` and `watchLaterPlaylistId`, refreshes the Sidebar and Pinned view reactively, and self-heals orphaned local pins so deleted playlists never leave broken "Playlist not found" links in the sidebar.
+- Popup and context-menu tab capture reliability: mapped the `"all-this-window-include"` popup scope to `"window"`, resolved unloaded/sleeping tabs via `tab.pendingUrl`, added support for additional YouTube URL variants (`/watch/`, `/v/`, `/watch/<id>`, `youtube-nocookie.com`, consent/attribution links), tolerated benign anchor URL hash/time changes, added inline popup error display, and fixed Firefox Android full-page popup anchor selection.
+- Hardened extension background, context-menu, and OAuth flows: sleeping/pending tabs resolve via `getTabUrl`, `clear-yph-history` / `delete-yph-history-item` require trusted extension UI senders, Android tab OAuth awaits token caching before resolving, Google OAuth revocation uses `POST` form body instead of URL query params, and initial auth check verifies token expiry.
+- Hardened Web Portal security & performance: added standard HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`), scoped Supabase cookie proxy to `/api/tokens` (eliminating placeholder Supabase calls on public routes), removed the leftover mock `/api/convert/spotify` route, enforced a 5 MB payload limit + case-insensitive Bearer parsing + sanitized error messages on `/api/sync`, and aligned OpenGraph/Twitter metadata with localized titles/descriptions.
+- The extension regression check now waits for the Manage view's bulk-selection bar instead of counting it once, which failed on slower CI runners.
+
+### Removed
+
+- The Android phone/TV companion prototype is on hold and no longer lives on `next` or `main`: `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, the web portal `/tv`, `/dashboard` and `/api/pair` routes, and their E2E tests and CI steps. It was never released; the code is preserved on the `feat/android-tv-companion` branch.
+
+### Security
+
+- Dependency audits fail CI again on high/critical findings instead of only reporting them, and `audit:all` covers the root tree again.
+- New `verify-lockfiles.js` gate in `npm run check` fails when any `package.json` and its lockfile disagree, before CI does.
+
 ## [1.3.0] - 2026-11-05
 
 ### Added

@@ -418,4 +418,153 @@ describe("sync engine runtime registration", () => {
     await new Promise((r) => setTimeout(r, 10));
     expect(runOnce).toHaveBeenCalledOnce();
   });
+
+  it("ignores background metadata queue storage writes so enrichment does not trigger sync", async () => {
+    vi.useFakeTimers();
+    try {
+      let onStorageChanged: any = null;
+      const runOnce = vi.fn().mockResolvedValue(status);
+      vi.stubGlobal("browser", {
+        runtime: {
+          onStartup: { addListener: vi.fn() },
+          onMessage: { addListener: vi.fn() },
+        },
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({
+              yph_sync_config: {
+                syncKey: "ABCDEFGHIJKLMNOPQRST",
+                backends: ["relay"],
+                syncIntervalMinutes: 5,
+                autoSyncOnChange: true,
+                autoSyncOnStartup: true,
+                syncConfigVersion: 2,
+                syncProtocolVersion: 2,
+              },
+            }),
+          },
+          onChanged: {
+            addListener: vi.fn((cb) => {
+              onStorageChanged = cb;
+            }),
+          },
+        },
+        alarms: { clear: vi.fn(), create: vi.fn(), onAlarm: { addListener: vi.fn() } },
+      });
+
+      registerSyncEngine({
+        runOnce,
+        scheduleRun: vi.fn(),
+        pause: vi.fn(),
+        resume: vi.fn(),
+        getStatus: () => status,
+        isRunning: () => false,
+      });
+
+      onStorageChanged(
+        {
+          yph_metadata_bg_queue: { newValue: { ids: ["dQw4w9WgXcQ"], updatedAt: 1 } },
+          yph_metadata_bg_updated_at: { newValue: 1 },
+          yph_context_menu_ids: { newValue: ["yph:root"] },
+          yph_capture_jobs: { newValue: { job1: { status: "open" } } },
+          yt_auth_token_cache: { newValue: { token: "tok", expiry: 9999999999999 } },
+        },
+        "local"
+      );
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(runOnce).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("coalesces periodic watch-history playback ticks to 25s while flushing completions and deletions in 3s", async () => {
+    vi.useFakeTimers();
+    try {
+      let onStorageChanged: any = null;
+      const runOnce = vi.fn().mockResolvedValue(status);
+      vi.stubGlobal("browser", {
+        runtime: {
+          onStartup: { addListener: vi.fn() },
+          onMessage: { addListener: vi.fn() },
+        },
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({
+              yph_sync_config: {
+                syncKey: "ABCDEFGHIJKLMNOPQRST",
+                backends: ["relay"],
+                syncIntervalMinutes: 5,
+                autoSyncOnChange: true,
+                autoSyncOnStartup: true,
+                syncConfigVersion: 2,
+                syncProtocolVersion: 2,
+              },
+            }),
+          },
+          onChanged: {
+            addListener: vi.fn((cb) => {
+              onStorageChanged = cb;
+            }),
+          },
+        },
+        alarms: { clear: vi.fn(), create: vi.fn(), onAlarm: { addListener: vi.fn() } },
+      });
+
+      registerSyncEngine({
+        runOnce,
+        scheduleRun: vi.fn(),
+        pause: vi.fn(),
+        resume: vi.fn(),
+        getStatus: () => status,
+        isRunning: () => false,
+      });
+
+      // Continuous 5s playback ticks on an existing video coalesce into a single flush at 25s
+      for (let step = 0; step < 4; step++) {
+        onStorageChanged(
+          {
+            local_yt_history: {
+              oldValue: { vid1: { timestamp: 10 + step * 5, duration: 300, isCompleted: false } },
+              newValue: { vid1: { timestamp: 15 + step * 5, duration: 300, isCompleted: false } },
+            },
+          },
+          "local"
+        );
+        await vi.advanceTimersByTimeAsync(5_000);
+      }
+      expect(runOnce).not.toHaveBeenCalled();
+
+      await vi.advanceTimersByTimeAsync(5_100);
+      expect(runOnce).toHaveBeenCalledTimes(1);
+
+      // Completion transition flushes quickly (3s) instead of waiting 25s
+      onStorageChanged(
+        {
+          local_yt_history: {
+            oldValue: { vid1: { timestamp: 290, duration: 300, isCompleted: false } },
+            newValue: { vid1: { timestamp: 300, duration: 300, isCompleted: true } },
+          },
+        },
+        "local"
+      );
+      await vi.advanceTimersByTimeAsync(3_100);
+      expect(runOnce).toHaveBeenCalledTimes(2);
+
+      // History deletion also flushes quickly (3s)
+      onStorageChanged(
+        {
+          local_yt_history: {
+            oldValue: { vid1: { timestamp: 300, duration: 300, isCompleted: true } },
+            newValue: {},
+          },
+        },
+        "local"
+      );
+      await vi.advanceTimersByTimeAsync(3_100);
+      expect(runOnce).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

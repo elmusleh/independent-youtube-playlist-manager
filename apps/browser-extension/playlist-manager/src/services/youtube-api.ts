@@ -4,6 +4,13 @@ import type { NormalizedVideoMeta, RawVideoMeta } from "../types/model.js";
 import { requireDataConsent } from "../utils/data-consent";
 import { isDataApiPaused, markDataApiFailure, markDataApiSuccess } from "./data-api-health";
 import { hasCompleteMetadata, needsDurationRefresh } from "../utils/metadata-completeness";
+import { classifyPlayability } from "../utils/youtube-playability";
+import {
+  fetchEmbedPageMetadata,
+  fetchOEmbedMetadata,
+  fetchWatchPageMetadata,
+  runWithConcurrency,
+} from "./youtube-metadata-tiers";
 
 // Guard to prevent duplicate declarations on SPA navigation
 if (window._youtubeApiLoaded) {
@@ -1031,7 +1038,25 @@ window.fetchVideoMetadataInnertube = async (
   isBroken?: boolean;
   isLive?: boolean;
   isShort?: boolean;
+  isUnavailable?: boolean;
+  unavailableReason?: string;
+  statusDetail?: string;
 } | null> => {
+  let fallbackDiagnostic: {
+    title: string;
+    channel: string;
+    duration: string;
+    lengthSeconds: number;
+    isPrivate?: boolean;
+    isDeleted?: boolean;
+    isBroken?: boolean;
+    isLive?: boolean;
+    isShort?: boolean;
+    isUnavailable?: boolean;
+    unavailableReason?: string;
+    statusDetail?: string;
+  } | null = null;
+
   for (const clientConfig of INNERTUBE_CLIENTS) {
     try {
       const controller = new AbortController();
@@ -1047,10 +1072,6 @@ window.fetchVideoMetadataInnertube = async (
         credentials: "omit",
         headers: {
           "Content-Type": "text/plain",
-          // YouTube rejects requests whose Origin is chrome-extension:// with a
-          // 403 "Sorry..." page. Present the same origin a normal YouTube page
-          // would use; host permissions still gate the request.
-          Origin: "https://www.youtube.com",
         },
         body: JSON.stringify(requestBody),
         signal: controller.signal,
@@ -1063,55 +1084,108 @@ window.fetchVideoMetadataInnertube = async (
       }
 
       const data: InnertubeResponse = await response.json();
-      if (!data.videoDetails) {
+      const { videoDetails, playabilityStatus, microformat } = data;
+      const errSubreason =
+        (playabilityStatus as any)?.errorScreen?.playerErrorMessageRenderer?.subreason
+          ?.simpleText || "";
+
+      if (!videoDetails) {
+        if (playabilityStatus && playabilityStatus.status !== "OK") {
+          const classified = classifyPlayability(
+            playabilityStatus.status,
+            playabilityStatus.reason,
+            errSubreason,
+            false
+          );
+          if (classified.isTerminal) {
+            return {
+              title: classified.isPrivate ? "Private video" : "Deleted video",
+              channel: classified.isPrivate ? "Private channel" : "Deleted channel",
+              duration: "",
+              lengthSeconds: 0,
+              isPrivate: classified.isPrivate,
+              isDeleted: classified.isDeleted,
+              isBroken: false,
+              isLive: false,
+              isShort: false,
+              unavailableReason: classified.reasonKind,
+              statusDetail: classified.statusDetail,
+            };
+          }
+          if (!fallbackDiagnostic && classified.reasonKind) {
+            fallbackDiagnostic = {
+              title: "",
+              channel: "",
+              duration: "",
+              lengthSeconds: 0,
+              isPrivate: false,
+              isDeleted: false,
+              isBroken: false,
+              isLive: false,
+              isShort: false,
+              unavailableReason: classified.reasonKind,
+              statusDetail: classified.statusDetail,
+            };
+          }
+        }
         continue;
       }
 
-      const { videoDetails, playabilityStatus, microformat } = data;
       const lengthSeconds = parseInt(videoDetails.lengthSeconds || "0", 10);
       const viewCount = videoDetails.viewCount ? parseInt(videoDetails.viewCount, 10) : undefined;
       const publishedAt =
         microformat?.playerMicroformatRenderer?.publishDate ||
         microformat?.playerMicroformatRenderer?.uploadDate;
 
-      let isPrivate = false;
-      let isDeleted = false;
-      let isBroken = false;
+      const isLive = detectLiveStream(data);
+      const isShort = detectShort(data);
       let title = videoDetails.title || "";
       let channel = videoDetails.author || "";
-      const hasUsableDetails = Boolean(title) && lengthSeconds > 0;
+      const hasUsableDetails = Boolean(title) && (lengthSeconds > 0 || isLive);
 
-      if (playabilityStatus) {
-        if (playabilityStatus.status === "LOGIN_REQUIRED") {
-          isPrivate = true;
-          title = title || "Private video";
-          channel = channel || "Private channel";
-        } else if (playabilityStatus.status === "ERROR") {
-          isDeleted = true;
-          title = title || "Deleted video";
-          channel = channel || "Deleted channel";
-        } else if (playabilityStatus.status !== "OK") {
-          isBroken = true;
-          title = title || "Unplayable video";
-          channel = channel || "Unplayable channel";
-        }
-      }
+      const classified = classifyPlayability(
+        playabilityStatus?.status,
+        playabilityStatus?.reason,
+        errSubreason,
+        hasUsableDetails
+      );
 
-      // UNPLAYABLE is often a soft web-client error (reload/unavailable) even
-      // when videoDetails and lengthSeconds are valid. Do not mark that entry
-      // terminal, or the Data Manager stops trying to repair it.
-      if (isBroken && hasUsableDetails) isBroken = false;
+      let isPrivate = classified.isPrivate;
+      let isDeleted = classified.isDeleted;
+      const isBroken = classified.isBroken;
 
       if (title === "Deleted video" || title === "Private video") {
         if (title === "Private video") isPrivate = true;
         else isDeleted = true;
+      } else if (isPrivate) {
+        title = title || "Private video";
+        channel = channel || "Private channel";
+      } else if (isDeleted) {
+        title = title || "Deleted video";
+        channel = channel || "Deleted channel";
       }
 
-      // Only an explicit live signal counts. `lengthSeconds === 0` used to imply
-      // "live", which made ordinary videos look complete and blocked later tiers
-      // from ever recovering their missing duration.
-      const isLive = detectLiveStream(data);
-      const isShort = detectShort(data);
+      // If this client hit a non-terminal restriction (age-gate / bot-check / embed)
+      // without returning a real title, remember the diagnostic and try remaining clients.
+      if (!hasUsableDetails && !title && !classified.isTerminal) {
+        if (!fallbackDiagnostic && classified.reasonKind) {
+          fallbackDiagnostic = {
+            title: "",
+            channel: "",
+            duration: "",
+            lengthSeconds: 0,
+            isPrivate: false,
+            isDeleted: false,
+            isBroken: false,
+            isLive: false,
+            isShort: false,
+            unavailableReason: classified.reasonKind,
+            statusDetail: classified.statusDetail,
+          };
+        }
+        continue;
+      }
+
       // A zero-length, non-live response is *missing* duration — report an empty
       // duration so the completeness check keeps failing and later tiers run.
       const durationStr = isLive ? "LIVE" : lengthSeconds > 0 ? secsToISO(lengthSeconds) : "";
@@ -1128,184 +1202,39 @@ window.fetchVideoMetadataInnertube = async (
         isBroken,
         isLive,
         isShort,
+        unavailableReason: hasUsableDetails ? undefined : classified.reasonKind,
+        statusDetail: hasUsableDetails ? undefined : classified.statusDetail,
       };
     } catch {
       // Continue to next client
     }
   }
 
-  return null;
+  return fallbackDiagnostic;
 };
 
 window.fetchMetadataInnertube = async (videoIds: string[]): Promise<Map<string, any>> => {
   const result = new Map<string, any>();
   if (!videoIds.length) return result;
-
-  const BATCH_SIZE = 25;
-  for (let i = 0; i < videoIds.length; i += BATCH_SIZE) {
-    const batch = videoIds.slice(i, i + BATCH_SIZE);
-
-    const outcomes = await Promise.all(
-      batch.map(async (videoId) => {
-        try {
-          const metadata = await window.fetchVideoMetadataInnertube(videoId);
-          return { videoId, metadata };
-        } catch {
-          return { videoId, metadata: null };
-        }
-      })
-    );
-
-    for (const outcome of outcomes) {
-      if (outcome.metadata) {
-        result.set(outcome.videoId, outcome.metadata);
-      }
+  await runWithConcurrency(videoIds, 5, async (videoId) => {
+    try {
+      const metadata = await window.fetchVideoMetadataInnertube(videoId);
+      if (metadata) result.set(videoId, metadata);
+    } catch {
+      /* ignore individual failure */
     }
-  }
-
+  });
   return result;
 };
 
-/**
- * Tier 3: YouTube Embed Headless Parser (/embed/{id})
- * Extracts ytInitialPlayerResponse JSON from script tags
- */
-window.fetchVideoMetadataEmbedPage = async (
-  videoId: string
-): Promise<{
-  title: string;
-  channel: string;
-  duration: string;
-  lengthSeconds: number;
-  viewCount?: number;
-  publishedAt?: string;
-  isPrivate?: boolean;
-  isDeleted?: boolean;
-  isBroken?: boolean;
-  isLive?: boolean;
-  isShort?: boolean;
-} | null> => {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
-    const res = await fetch(`https://www.youtube.com/embed/${videoId}`, {
-      signal: controller.signal,
-      credentials: "omit",
-      headers: { "Accept-Language": "en-US,en;q=0.9" },
-    });
-    clearTimeout(timeoutId);
-    if (!res.ok || res.status === 401 || res.status === 403 || res.status === 429) return null;
-    const html = await res.text();
+/** Tier 3: YouTube Embed Headless Parser (/embed/{id}) */
+window.fetchVideoMetadataEmbedPage = fetchEmbedPageMetadata;
 
-    const match =
-      html.match(/ytInitialPlayerResponse\s*=\s*({.+?});(?:<\/script>|\s*var)/s) ||
-      html.match(/var\s+ytInitialPlayerResponse\s*=\s*({.+?});/s);
-    if (match && match[1]) {
-      const data = JSON.parse(match[1]);
-      const details = data.videoDetails;
-      if (details && details.title) {
-        const lengthSeconds = parseInt(details.lengthSeconds || "0", 10);
-        // Never infer live from a zero length — see detectLiveStream().
-        const isLive = detectLiveStream(data);
-        const durationStr = isLive ? "LIVE" : lengthSeconds > 0 ? secsToISO(lengthSeconds) : "";
-        return {
-          title: details.title,
-          channel: details.author || "",
-          duration: durationStr,
-          lengthSeconds,
-          viewCount: details.viewCount ? parseInt(details.viewCount, 10) : undefined,
-          publishedAt:
-            data.microformat?.playerMicroformatRenderer?.publishDate ||
-            data.microformat?.playerMicroformatRenderer?.uploadDate,
-          isPrivate: data.playabilityStatus?.status === "LOGIN_REQUIRED",
-          isDeleted: data.playabilityStatus?.status === "ERROR",
-          isBroken:
-            data.playabilityStatus?.status !== "OK" &&
-            data.playabilityStatus?.status !== "LOGIN_REQUIRED" &&
-            data.playabilityStatus?.status !== "ERROR",
-          isLive,
-          isShort: detectShort(data),
-        };
-      }
-    }
-  } catch {
-    // Ignore and fallback
-  }
-  return null;
-};
+/** Tier 3b: Direct YouTube Watch Page HTML Parser (/watch?v={id}) */
+window.fetchVideoMetadataWatchPage = fetchWatchPageMetadata;
 
-/**
- * Tier 4: Direct Official YouTube oEmbed API (/oembed)
- * Official, fast, unauthenticated Google endpoint guaranteeing title & channel
- */
-window.fetchVideoMetadataOEmbed = async (
-  videoId: string
-): Promise<{
-  title: string;
-  channel: string;
-  duration: string;
-  lengthSeconds: number;
-  viewCount?: number;
-  publishedAt?: string;
-  isPrivate?: boolean;
-  isDeleted?: boolean;
-  isBroken?: boolean;
-  isLive?: boolean;
-  /** The video is gone (404/410), not merely blocked or rate-limited. */
-  isUnavailable?: boolean;
-} | null> => {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(
-      `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`,
-      {
-        signal: controller.signal,
-        credentials: "omit",
-      }
-    );
-    clearTimeout(timeoutId);
-
-    // oEmbed is the cheapest authoritative "does this video still exist?"
-    // check. A 400/404/410 is a terminal tombstone (the id was well formed but
-    // the video is gone); 401/403/429 may be transient (private, age-gated, or
-    // rate-limited), so leave those retryable.
-    if (res.status === 400 || res.status === 404 || res.status === 410) {
-      return {
-        title: "",
-        channel: "",
-        duration: "",
-        lengthSeconds: 0,
-        viewCount: undefined,
-        publishedAt: undefined,
-        isPrivate: false,
-        isDeleted: false,
-        isBroken: false,
-        isLive: false,
-        isUnavailable: true,
-      };
-    }
-    if (!res.ok || res.status === 401 || res.status === 403 || res.status === 429) return null;
-    const json = await res.json();
-    if (json && json.title) {
-      return {
-        title: json.title,
-        channel: json.author_name || "",
-        duration: "",
-        lengthSeconds: 0,
-        viewCount: undefined,
-        publishedAt: undefined,
-        isPrivate: false,
-        isDeleted: false,
-        isBroken: false,
-        isLive: false,
-      };
-    }
-  } catch {
-    // Ignore
-  }
-  return null;
-};
+/** Tier 4: Direct Official YouTube oEmbed API (/oembed) */
+window.fetchVideoMetadataOEmbed = fetchOEmbedMetadata;
 
 function parseCustomInstances(customStr?: string): string[] {
   if (!customStr) return [];
@@ -1501,6 +1430,7 @@ window.ytFetchVideoDurations = async (
 
   const strategy = settings?.metadataExecutionStrategy || "free_first";
   const enableInnertube = settings?.enableInnertubeScraping !== false;
+  const enableWatchPage = settings?.enableWatchPageScraping !== false;
   const enableEmbed = settings?.enableEmbedScraping !== false;
   const enableOEmbed = settings?.enableOEmbedScraping !== false;
   const enableInvidious = settings?.enableInvidiousPiped !== false;
@@ -1587,6 +1517,21 @@ window.ytFetchVideoDurations = async (
         }
       } catch (e) {
         console.warn("[YPH] Embed scraping failed:", e);
+      }
+    };
+
+    // Helper: Step Watch Page HTML Scraper (handles embed-disabled & restricted videos)
+    const runWatchPage = async () => {
+      if (!enableWatchPage) return;
+      const missing = unresolved();
+      if (!missing.length) return;
+      try {
+        await runWithConcurrency(missing, 4, async (id) => {
+          const meta = await window.fetchVideoMetadataWatchPage(id);
+          if (meta) remember(id, meta);
+        });
+      } catch (e) {
+        console.warn("[YPH] Watch page scraping failed:", e);
       }
     };
 
@@ -1697,16 +1642,18 @@ window.ytFetchVideoDurations = async (
     if (strategy === "api_first") {
       await runDataAPI();
       await runInnertube();
+      await runWatchPage();
       await runEmbed();
       await runOEmbed();
       await runInvidious();
     } else {
       // Default: free sources first. Innertube is zero-quota; the Data API uses
       // a tiny amount of the free daily quota (1 unit per 50 videos) and is the
-      // reliable duration fallback, so try it before the legacy embed/oEmbed
-      // tiers. Both helpers return immediately when unavailable.
+      // reliable duration fallback; Watch Page handles embed-disabled and
+      // age-restricted videos; Embed/oEmbed/Invidious catch any remaining gaps.
       await runInnertube();
       await runDataAPI();
+      await runWatchPage();
       await runEmbed();
       await runOEmbed();
       await runInvidious();

@@ -203,6 +203,9 @@ html.ui-page .page-input {
 .primary-action-btn:active {
   transform: translateY(1px);
 }
+[data-theme="dark"] .primary-action-btn {
+  color: #0f0f0f;
+}
 
 /* --- Quick Add ----------------------------------------------------------- */
 
@@ -370,6 +373,12 @@ html.ui-page .page-input {
 }
 .menu-item:active {
   background: var(--hover);
+}
+.menu-item-muted {
+  opacity: 0.68;
+}
+.menu-item-muted:hover {
+  opacity: 0.9;
 }
 
 .menu-item-icon {

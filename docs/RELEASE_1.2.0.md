@@ -37,7 +37,7 @@ The parts users will not see but will feel:
 
 - Chrome Web Store: 1.1.1 in review (auto-publish on approval); 1.2.0 package ready.
 - Firefox AMO: 1.1.1 listed; 1.2.0 package ready.
-- Edge Add-ons: 1.2.0 package ready; Partner Center listing pending.
+- Edge Add-ons: Live (listing approved and published 2026-11-11).
 
 See [release readiness](RELEASE_READINESS.md) for store validation history and
 [the release process](RELEASING.md) for how this version was cut.

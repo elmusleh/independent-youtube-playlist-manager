@@ -115,11 +115,11 @@
         onchange={onToggleSelectAll}
       />
     </label>
-    <span
-      ><span class="selection-count">{selectedCount}</span><span class="selection-word">
-        selected</span
-      ></span
-    >
+    <span>
+      <span class="selection-count">{selectedCount}</span><span class="selection-word">
+        selected
+      </span>
+    </span>
   </div>
 
   <div class="selection-actions">

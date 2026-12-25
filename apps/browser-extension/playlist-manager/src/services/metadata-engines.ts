@@ -7,7 +7,15 @@ import type { Settings } from "../types/model.js";
  * source does not require editing the view or duplicating its cost/caveat copy.
  */
 export interface MetadataEngineDescriptor {
-  id: "page-cache" | "innertube" | "data-api" | "embed" | "oembed" | "invidious" | "apify";
+  id:
+    | "page-cache"
+    | "innertube"
+    | "data-api"
+    | "watch-page"
+    | "embed"
+    | "oembed"
+    | "invidious"
+    | "apify";
   label: string;
   settingKey?: keyof Settings;
   providesDuration: boolean;
@@ -67,6 +75,21 @@ export const METADATA_ENGINES: readonly MetadataEngineDescriptor[] = [
     duration: "Yes",
     bestFor: "Reliable bulk repair and duration fallback",
     caveat: "Requires an API key or Google sign-in; the daily quota applies.",
+  },
+  {
+    id: "watch-page",
+    label: "YouTube Watch page",
+    settingKey: "enableWatchPageScraping",
+    providesDuration: true,
+    badge: "BETA",
+    badgeKind: "beta",
+    description:
+      "Parses YouTube's /watch HTML and microdata directly, with a browser-session retry for age-restricted videos.",
+    cost: "Free",
+    requests: "1 per unresolved video",
+    duration: "Yes",
+    bestFor: "Embed-disabled, age-restricted, and bot-challenged videos",
+    caveat: "Heavier HTML response; runs only when Innertube and Data API cannot resolve a video.",
   },
   {
     id: "embed",

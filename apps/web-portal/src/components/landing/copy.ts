@@ -1,6 +1,6 @@
 export const headline = "Independent YouTube Playlist Manager";
 export const subheadline =
-  "Take full control of your YouTube experience with a privacy-first, client-side playlist manager that syncs across devices — no servers, no quotas, no compromises.";
+  "Take full control of your YouTube experience with a privacy-first, client-side playlist manager that syncs across devices: no servers, no quotas, no compromises.";
 
 export const features = [
   {
@@ -39,7 +39,7 @@ export const howItWorks = [
   },
   {
     step: 2,
-    description: "Navigate to any YouTube page — the manager overlay appears automatically.",
+    description: "Navigate to any YouTube page, and the manager overlay appears automatically.",
   },
   {
     step: 3,
@@ -57,7 +57,7 @@ export const faq = [
   {
     question: "How does it work without YouTube API quota?",
     answer:
-      "We use a combination of client-side techniques — including embedded page scraping, innertube requests, and oEmbed — to fetch video metadata without touching the official YouTube API quota.",
+      "We use a combination of client-side techniques (including embedded page scraping, innertube requests, and oEmbed) to fetch video metadata without touching the official YouTube API quota.",
   },
   {
     question: "Is my data safe when syncing across devices?",
@@ -81,7 +81,7 @@ export const faq = [
 ];
 
 export const privacyTrust = [
-  "All video metadata processing occurs client-side — no external servers involved unless you opt-in to sync.",
+  "All video metadata processing occurs client-side, with no external servers involved unless you opt in to sync.",
   "No telemetry, no analytics, no tracking scripts of any kind.",
   "Open source code available for auditing on GitHub.",
   "Optional sync is end-to-end encrypted; we never see your data.",

@@ -7,39 +7,49 @@
 **IYPM** is an open-source, local-first **browser extension** for saving and organizing YouTube playlists without signing in. Metadata lookups contact external services; optional Google sign-in and configured cloud sync support account features and cross-device use.
 
 <a href="https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome-141e24.svg?&style=for-the-badge&logo=google-chrome&logoColor=white" /></a>
+<a href="https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno"><img alt="Microsoft Edge Add-ons" src="https://img.shields.io/badge/Edge-141e24.svg?&style=for-the-badge&logo=microsoft-edge&logoColor=white" /></a>
 <a href="https://addons.mozilla.org/en-US/firefox/addon/iypm/"><img alt="Firefox Add-ons" src="https://img.shields.io/badge/Firefox-141e24.svg?&style=for-the-badge&logo=firefox-browser&logoColor=white" /></a>
 <a href="https://github.com/elmusleh/independent-youtube-playlist-manager/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/elmusleh/independent-youtube-playlist-manager?style=for-the-badge&color=141e24&labelColor=141e24" /></a>
 <a href="https://github.com/elmusleh/independent-youtube-playlist-manager/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/elmusleh/independent-youtube-playlist-manager?style=for-the-badge&color=141e24&labelColor=141e24" /></a>
 
 </div>
 
+> ⭐ **If IYPM saves you time, please star this repo.** It helps others discover it and keeps the project growing.
+> Found a bug or have an idea? Open an issue; PRs are welcome.
+
+<div align="center">
+  <img src="docs/demo.gif" alt="Independent YouTube Playlist Manager demo: playlist library, editor with watched progress, quick video import, multi-format export, and popup quick-add" width="840" />
+</div>
+
 ## 🌐 Supported browsers
 
 Install IYPM on any browser that supports WebExtensions. Chromium-based browsers all run the same build.
 
-| Browser                           | Status                        | Install                                                                                       |
-| --------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| Google Chrome                     | ✅ Live                       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid) |
-| Mozilla Firefox (desktop)         | ✅ Live                       | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                       |
-| Mozilla Firefox (Android / Fenix) | ✅ Live (unlisted test build) | [AMO unlisted](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                          |
-| Microsoft Edge                    | 🚧 Coming soon                | Link will be added once the Partner Center review finishes                                    |
-| Opera / Brave / Vivaldi / Arc     | ✅ Use the Chrome build       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid) |
-| Apple Safari (macOS / iOS)        | 🔜 Planned                    | Tracking in the roadmap; not yet available                                                    |
+| Browser                           | Status                        | Install                                                                                                                      |
+| --------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Google Chrome                     | ✅ Live                       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
+| Mozilla Firefox (desktop)         | ✅ Live                       | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                                                      |
+| Mozilla Firefox (Android / Fenix) | ✅ Live (unlisted test build) | [AMO unlisted](https://addons.mozilla.org/en-US/firefox/addon/iypm/)                                                         |
+| Microsoft Edge                    | ✅ Live                       | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) |
+| Opera / Brave / Vivaldi / Arc     | ✅ Use the Chrome build       | [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)                                |
+| Apple Safari (macOS / iOS)        | 🔜 Planned                    | Tracking in the roadmap; not yet available                                                                                   |
 
-> **Coming soon** rows are placeholders: when a platform goes live, only the status emoji and the install link need to change — no README restructuring required.
+> **Coming soon** rows are placeholders: when a platform goes live, only the status emoji and the install link need to change, with no README restructuring required.
 
 ---
 
-## 📱 Platform Roadmap (Coming Soon)
+## 📱 Platform Roadmap (On hold)
 
+> ⏸ **On hold (2026-11-29):** the companion apps are paused and not part of the 1.4.0 release. The prototype code (Capacitor Android/TV app, portal `/tv` and `/dashboard`, pairing API, shared crypto package) is preserved on the [`feat/android-tv-companion`](https://github.com/elmusleh/independent-youtube-playlist-manager/tree/feat/android-tv-companion) branch.
+>
 > **Client-only platforms:** These are companion apps that **consume your synced playlists** but **cannot capture from YouTube pages** (no right-click menus, no auto-fetch, no history tracking). You create/manage playlists on desktop, then watch them on these platforms.
 
-| Platform                      | Target                                                        | Sync            | Playback                   | Status                  |
-| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ----------------------- |
-| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | **Design complete**     |
-| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | **Architecture ready**  |
-| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | Free with Android build |
-| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority            |
+| Platform                      | Target                                                        | Sync            | Playback                   | Status       |
+| ----------------------------- | ------------------------------------------------------------- | --------------- | -------------------------- | ------------ |
+| **Web Portal (TV & Tablet)**  | Smart TV browsers, tablets, any browser                       | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **Native Android App**        | Android phones, tablets, **Android TV / Google TV / Fire TV** | Supabase        | Deep-link → YouTube app    | ⏸ On hold    |
+| **iOS / iPadOS App**          | iPhone, iPad                                                  | Supabase        | `youtube://` → YouTube app | ⏸ On hold    |
+| **Desktop Companion (Tauri)** | Windows, macOS, Linux (native app)                            | Supabase / File | System browser             | Low priority |
 
 **How pairing works (no typing on TV remote!):**
 
@@ -47,7 +57,7 @@ Install IYPM on any browser that supports WebExtensions. Chromium-based browsers
 2. On TV/Tablet/Phone → Open Web Portal or Native App → "Pair Device"
 3. Scan QR with phone camera OR enter 6-digit code on phone
 4. Phone sends encrypted sync key to TV/app via secure channel
-5. Done — playlists appear automatically
+5. Done! Playlists appear automatically.
 
 See [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) for full architecture and [`docs/SYNC_COMPATIBILITY.md`](docs/SYNC_COMPATIBILITY.md) for the user-facing compatibility table.
 
@@ -55,7 +65,7 @@ See [`docs/PLATFORM_SUPPORT.md`](docs/PLATFORM_SUPPORT.md) for full architecture
 
 ## ⚖️ IYPM vs Native YouTube Playlists
 
-A comprehensive, side-by-side comparison of every capability — the single source of truth for what IYPM offers over YouTube's built-in playlists.
+A comprehensive, side-by-side comparison of every capability and what IYPM offers over YouTube's built-in playlists.
 
 > **Legend:** ✅ Supported · ⚠️ Limited / optional · ❌ Not available
 
@@ -207,7 +217,7 @@ npm run lint:fix
 | ------------------------- | --------------------------------- | ------------------------------------------ |
 | **Extension Shell (MV3)** | Plain JS                          | `apps/browser-extension/`                  |
 | **Extension UI (SPA)**    | Svelte 5 + TypeScript + Rollup    | `apps/browser-extension/playlist-manager/` |
-| **Web Portal**            | Next.js 15 + Tailwind + shadcn/ui | `apps/web-portal/`                         |
+| **Web Portal**            | Next.js 16 + Tailwind + shadcn/ui | `apps/web-portal/`                         |
 | **Build Tools**           | Node.js scripts                   | `packages/build-tools/`                    |
 
 ### Design System
@@ -223,8 +233,8 @@ Every document, and who each one is for: [`docs/INDEX.md`](docs/INDEX.md).
 
 ### Release Workflow
 
-See `docs/RELEASING.md` — the single release runbook: semver decision, version sync,
-changelog, release PR `next` → `main`, tag, store uploads.
+See `docs/RELEASING.md` for the single release runbook: semver decision, version sync,
+changelog, release PR `next` → `main`, tag, automated store submissions.
 
 Day-to-day: `next` is the integration branch, `main` holds releases only. Agents may push
 branches, open PRs and squash-merge into `next`; a release PR into `main` is merged when the
@@ -245,26 +255,24 @@ Use `./iypm.sh` at repository root for quick overview and operations:
 
 ### AI Agent Rules (from AGENTS.md)
 
-1. **Branch from `next`, PR into `next`** — squash-merged, branch deleted on merge. `main` only takes release PRs from `next`; never push to either directly
+1. **Branch from `next`, PR into `next`**: squash-merged, branch deleted on merge. `main` only takes release PRs from `next`; never push to either directly
 2. **ALWAYS `npm run check` before AND after edits**
-3. **ALWAYS `npm run build` after edits** — verifies `dist/`
-4. **No file > 350 lines** — Split using established module pattern
-5. **Preserve `CHANGELOG.md`** — User-authored entries are not overwritten
+3. **ALWAYS `npm run build` after edits**: verifies `dist/`
+4. **No file > 350 lines**: split using the established module pattern
+5. **Preserve `CHANGELOG.md`**: user-authored entries are not overwritten
 
 ---
 
 ## 📊 Current Status
 
 > Live state (branches, SHAs, pending work) is in [`.ai-sync/HANDOFF.md`](.ai-sync/HANDOFF.md).
-> The block below records store submission status as of the 1.2.0 release cycle.
+> Last reviewed 2026-12-25.
 
-- **Version**: 1.2.0 on `main` (tagged `v1.2.0`); 1.2.1 prep on `next`
-- **Chrome**: 1.1.1 in review (auto-publish on approval); 1.2.0 package ready
-- **Microsoft Edge**: 1.2.0 submitted for certification (Product ID `20f9b17d-73e7-45f8-8692-796867b7ec80`); listing will appear at `https://microsoftedge.microsoft.com/addons/detail/<slug>/20f9b17d-73e7-45f8-8692-796867b7ec80` after approval. **Install button on the web portal auto-appears once `NEXT_PUBLIC_EDGE_STORE_URL` is set in Vercel.**
-- **Firefox Listed**: 1.1.1 (ID 6620554) in review; 1.2.0 package ready
-- **Firefox Unlisted Test**: v1.2.0.1 (ID 6620940)
-- **All checks pass**: 658 tests, zero Svelte errors, clean builds, E2E route checks
-- **Enforced on `main`**: quality, extension diagnostics and E2E must pass before merge
+- **Latest release**: [v1.4.0](https://github.com/elmusleh/independent-youtube-playlist-manager/releases/tag/v1.4.0) on `main` (2026-12-25)
+- **In development**: `next` tracks post-1.4.0 changes; beta prereleases publish on demand via `Beta Release (next)` on GitHub Releases
+- **Stores**: live on the [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno) and [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/); v1.4.0 submits automatically via the `store-release` workflow gate
+- **Android / TV companion apps**: on hold (prototype kept on the `feat/android-tv-companion` branch)
+- **Enforced on `next` and `main`**: quality, extension diagnostics, theme contrast, and E2E must pass before merge
 - **Cutting a release**: see [docs/RELEASING.md](docs/RELEASING.md)
 
 ---
@@ -277,14 +285,15 @@ Use `./iypm.sh` at repository root for quick overview and operations:
   swipe through a reel.
 - **Real-device confirmation still needed.** Automated coverage runs on desktop browsers
   and a Firefox Android user-agent only; recording/resuming history on a physical
-  Firefox for Android (Fenix) device remains a manual check — see
-  [`docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md`](docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md).
+  Firefox for Android (Fenix) device remains a manual check (see
+  [`docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md`](docs/testing/HERMES_CONTEXT_MENU_VERIFICATION.md)).
 
 ## 🔗 Links
 
 - [Chrome Web Store](https://chromewebstore.google.com/detail/dapjjdcnolpmfcnobilphjfpkmmokgid)
 - [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/iypm/)
-- [Web Portal](https://iypm.vercel.app/)
+- [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno)
+- [Web Portal](https://iypm.mawqiei.net/)
 - [GitHub Repository](https://github.com/elmusleh/independent-youtube-playlist-manager)
 
 ### Desktop right-click capture (under development)

@@ -62,10 +62,7 @@
         <span>Local Folder Access Revoked (Click Connect to re-authorize)</span>
       </div>
     {:else}
-      <div
-        class="status-warning"
-        style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.2); color: #d97706;"
-      >
+      <div class="status-warning">
         <Fa icon={faHdd} />
         <span>Browser Storage (Local disconnected)</span>
       </div>
@@ -116,9 +113,9 @@
   {#if expanded}
     <div class="backend-detail">
       <p>
-        <strong>Local Storage</strong> changes where the extension keeps its live database (<code
-          >extension_data.json</code
-        >) instead of browser storage. It is <strong>not</strong> cross-device sync by itself.
+        <strong>Local Storage</strong> changes where the extension keeps its live database (<code>
+          extension_data.json
+        </code>) instead of browser storage. It is <strong>not</strong> cross-device sync by itself.
       </p>
       <p>
         <strong>File sync (Syncthing)</strong> is a separate sync backend that writes an encrypted snapshot

@@ -1,10 +1,14 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
   import Fa from "svelte-fa";
   import { faInfoCircle, faPlayCircle } from "@fortawesome/free-solid-svg-icons";
   import ToggleSwitch from "./ToggleSwitch.svelte";
   import SimpleButton from "./SimpleButton.svelte";
   import Modal from "./Modal.svelte";
   import type { Settings } from "../types/model.js";
+  import { clampWatchVideosChunkSize } from "../utils/play-all-urls";
+  import { formatByteSize, getThumbnailArchiveStats } from "../services/thumbnail-archive";
+  import { getMetadataCacheStorageStats } from "../utils/storage-stats";
 
   const browser = (window as any).browser || (window as any).chrome;
 
@@ -17,6 +21,20 @@
     save: (key: string, value: unknown, onDone?: () => void) => Promise<void>;
     showPlayAllInfo: boolean;
   } = $props();
+
+  let thumbStats = $state({ count: 0, bytes: 0 });
+  let metaStats = $state({ count: 0, bytes: 0 });
+
+  async function loadStorageStats() {
+    [thumbStats, metaStats] = await Promise.all([
+      getThumbnailArchiveStats(),
+      getMetadataCacheStorageStats(),
+    ]);
+  }
+
+  loadStorageStats();
+  window.addEventListener("thumbnails-changed", loadStorageStats);
+  onDestroy(() => window.removeEventListener("thumbnails-changed", loadStorageStats));
 </script>
 
 <!-- System Info -->
@@ -33,6 +51,14 @@
     <div class="info-row">
       <span>Environment</span>
       <strong>Manifest V3</strong>
+    </div>
+    <div class="info-row">
+      <span>Saved thumbnails</span>
+      <strong>{thumbStats.count} ({formatByteSize(thumbStats.bytes)})</strong>
+    </div>
+    <div class="info-row">
+      <span>Metadata cache</span>
+      <strong>{metaStats.count} videos ({formatByteSize(metaStats.bytes)})</strong>
     </div>
   </div>
 </section>
@@ -88,13 +114,17 @@
           id="playAllChunkSize"
           type="number"
           min="1"
-          max="500"
+          max="50"
           step="1"
           bind:value={settings!.playAllChunkSize}
-          onblur={() => save("playAllChunkSize", settings.playAllChunkSize)}
+          onblur={() => {
+            settings!.playAllChunkSize = clampWatchVideosChunkSize(settings!.playAllChunkSize);
+            save("playAllChunkSize", settings!.playAllChunkSize);
+          }}
           onkeydown={(e) => {
             if (e.key === "Enter") {
-              save("playAllChunkSize", settings.playAllChunkSize);
+              settings!.playAllChunkSize = clampWatchVideosChunkSize(settings!.playAllChunkSize);
+              save("playAllChunkSize", settings!.playAllChunkSize);
             }
           }}
         />

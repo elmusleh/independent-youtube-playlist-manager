@@ -83,7 +83,7 @@ export async function exportFullDatabaseBackup(): Promise<CompleteBackupFile> {
   const totalMetadataEntries = Object.keys(videoMetadata).length;
   const totalHistoryEntries = Object.keys(history).length;
 
-  const manifestVersion = browser?.runtime?.getManifest?.()?.version || "2.12.10";
+  const manifestVersion = browser?.runtime?.getManifest?.()?.version || "1.4.0";
 
   const backup: CompleteBackupFile = {
     format: BACKUP_FORMAT,
@@ -245,35 +245,39 @@ export async function importFullDatabaseBackup(
       });
     }
 
-    // -------------------------------------------------------------------------
     // 3. Process Watch History (browser.storage.local)
-    // -------------------------------------------------------------------------
     const rawHistory = backupJson.data?.history || {};
     let finalHistory: Record<string, any> = {};
-
     if (typeof browser !== "undefined") {
+      const toStored = (r: ReturnType<typeof normalizeHistoryRecord>) => ({
+        title: r.title || "Unknown Title",
+        channel: r.channel || "Unknown Channel",
+        timestamp: r.timestamp,
+        duration: r.duration,
+        isCompleted: r.isCompleted,
+        lastWatchedAt: r.lastWatchedAt,
+      });
       if (mode === "merge") {
-        const stored = await browser.storage.local.get(HISTORY_KEY);
-        finalHistory = stored[HISTORY_KEY] || {};
+        finalHistory = (await browser.storage.local.get(HISTORY_KEY))[HISTORY_KEY] || {};
         for (const [id, incoming] of Object.entries(rawHistory)) {
-          const normalizedIncoming = normalizeHistoryRecord(incoming, id);
-          const existing = finalHistory[id];
+          const inc = normalizeHistoryRecord(incoming, id);
+          const cur = finalHistory[id] ? normalizeHistoryRecord(finalHistory[id], id) : null;
           if (
-            !existing ||
-            normalizedIncoming.t > (existing.t || 0) ||
-            normalizedIncoming.lastUpdated > (existing.lastUpdated || 0)
+            !cur ||
+            inc.timestamp > cur.timestamp ||
+            inc.lastWatchedAt > cur.lastWatchedAt ||
+            (inc.isCompleted && !cur.isCompleted)
           ) {
-            finalHistory[id] = normalizedIncoming;
+            finalHistory[id] = toStored(inc);
             importedHistoryCount++;
           }
         }
       } else {
         for (const [id, incoming] of Object.entries(rawHistory)) {
-          finalHistory[id] = normalizeHistoryRecord(incoming, id);
+          finalHistory[id] = toStored(normalizeHistoryRecord(incoming, id));
           importedHistoryCount++;
         }
       }
-
       if (!Array.isArray(backupJson))
         await browser.storage.local.set({ [HISTORY_KEY]: finalHistory });
     }

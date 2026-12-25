@@ -266,13 +266,13 @@
   }
 
   .badge.local {
-    background: var(--secondary-color, #6c757d) 20;
-    color: var(--secondary-color, #6c757d);
+    background: color-mix(in srgb, var(--secondary-color) 15%, transparent);
+    color: var(--secondary-color);
   }
 
   .badge.synced {
-    background: var(--success-color, #28a745) 20;
-    color: var(--success-color, #28a745);
+    background: color-mix(in srgb, var(--success-color) 15%, transparent);
+    color: var(--success-color);
   }
 
   .empty-state {

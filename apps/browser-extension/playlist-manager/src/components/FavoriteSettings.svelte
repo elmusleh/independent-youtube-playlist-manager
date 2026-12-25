@@ -247,9 +247,9 @@
       </div>
       <div class="actions">
         <SimpleButton secondary onclick={() => (showNamePrompt = false)}>Cancel</SimpleButton>
-        <SimpleButton primary onclick={confirmCreatePlaylist} disabled={!newPlaylistName.trim()}
-          >Confirm</SimpleButton
-        >
+        <SimpleButton primary onclick={confirmCreatePlaylist} disabled={!newPlaylistName.trim()}>
+          Confirm
+        </SimpleButton>
       </div>
     </div>
   </div>
@@ -282,8 +282,10 @@
           onclick={() => {
             showYtNativeInfo = false;
             selectedFavoriteId = settings?.watchLaterPlaylistId ?? null;
-          }}>Cancel</SimpleButton
+          }}
         >
+          Cancel
+        </SimpleButton>
         <SimpleButton
           primary
           onclick={async () => {
@@ -310,8 +312,10 @@
                 if (window.error) window.error("Sign-in failed. Please try again.");
               }
             }
-          }}>Sign In</SimpleButton
+          }}
         >
+          Sign In
+        </SimpleButton>
       </div>
     </div>
   </div>

@@ -380,7 +380,7 @@ cmd_status() {
   echo -e "  • Target Gecko ID:           ${C_BLUE}independent-yt-playlist-manager@elmusleh.github.io${C_RESET}"
   echo -e "  • Chrome Extension ID:       ${C_BLUE}dapjjdcnolpmfcnobilphjfpkmmokgid${C_RESET}"
   echo -e "  • Edge Add-ons:              ${C_YELLOW}v1.1.1 package ready; submission pending${C_RESET}"
-  echo -e "  • Official Web Portal:       ${C_CYAN}https://iypm.vercel.app/${C_RESET}"
+  echo -e "  • Official Web Portal:       ${C_CYAN}https://iypm.mawqiei.net/${C_RESET}"
   echo ""
 
   echo -e "${C_BOLD}🏪 Store Status:${C_RESET}"

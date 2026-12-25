@@ -115,7 +115,7 @@
   }
 
   .btn.secondary:hover {
-    background-color: var(--active-bg-color-secondary, #e5e5e5);
+    background-color: var(--color-bg-active);
   }
 
   :global([data-theme="dark"]) .btn.secondary {

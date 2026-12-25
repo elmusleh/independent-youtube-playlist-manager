@@ -1,3 +1,36 @@
+## 1.4.0 — released on `main` (2026-12-25)
+
+1.4.0 shipped via PR #196 (`release/v1.4.0 → main`) and tag `v1.4.0`.
+
+- [x] Normalized MIT `LICENSE` and moved upstream attribution to `NOTICE` (#197)
+- [x] Security & Dependabot cleanup (#165, #166) — 0 open Dependabot/CodeQL alerts, 0 vulnerabilities across all 3 trees
+- [x] Popup & context-menu tab capture reliability fixes (#167)
+- [x] Fix Google HTTP 400 URL overflow on "Play All" for large local playlists (#168, #194)
+- [x] Auto-prune deleted playlists from pinned sidebar favorites & reactive sidebar reload (#169)
+- [x] Playlist Editor quick Manage (`#/manage?select=<id>`) action & auto-incremented default names (#170, #189)
+- [x] Live watched status, playtime summaries & playlist-level progress bars across Editor/Saved/History (#171, #192)
+- [x] Multi-format playlist export & import (JSON, CSV, M3U) in Manage and Settings (#172, #194, closes #135)
+- [x] Durable background metadata enrichment queue, Watch-page fallback + diagnostics & Settings toggle (#173, #190, #194)
+- [x] Web Portal Stable/Beta channel toggle with auto-hide, custom domain `iypm.mawqiei.net`, theme/i18n, security headers, server-cached stars & Firefox Beta `.xpi` pipeline (#174, #176, #180, #186, #187, #195)
+- [x] Full `/playlist?list=...` support in Save Current Playlist without playing a video first (#177)
+- [x] Theme & color consistency gates (`verify-theme-tokens.js` + `verify-theme-contrast.js`, #188)
+- [x] Sync v2 playback-tick coalescing, transient key filtering, unified `local_yt_history` backup schema, watch-tracker/OAuth/cache-prune hardening (#191, #194)
+- [x] Store publishing automation, hardened publish scripts, verified 9/9 repository secrets (including `CWS_EXTENSION_ID`), updated Firefox/Edge metadata & Privacy Policy (#185, #195)
+- [x] Closed superseded web-portal-only PR #178 (changes ship with full v1.4.0 release)
+- [x] Microsoft Edge live; README, web portal, user guide and support docs link the Edge store
+- [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
+- [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
+- [ ] Future: commission or craft a higher-quality bespoke `IYPM` logo redesign (initial AI-generated candidates rejected as too generic/cheap; keep current `icon-master.png` until a better design is ready), then regenerate portal (`npm run assets:portal`) and browser extension/store icons
+- [ ] Owner: squash-merge `release/v1.4.0 → main`, push tag `v1.4.0`, merge `origin/main` into `next`, and approve `store-release` in GitHub Actions
+
+## Android phone / TV companion — ON HOLD
+
+Parked on `feat/android-tv-companion` (from `next` @ `89dc96f`). The earlier checklist
+claimed all six phases done in one day; it was never verified and is retired to
+`HISTORY.md`. Re-plan from scratch when the work resumes (Play Store prep 1.7 was open).
+
+---
+
 ## v1.3.0 Release Preparation, single-line mobile header alignment & feature branch consolidation — verified 2026-11-05
 
 - [x] Configure single-line mobile layout in `ViewHeader.svelte` (`flex-direction: row; flex-wrap: wrap; justify-content: space-between`) with title left and iconized action buttons right.
@@ -569,3 +602,39 @@ Suggested next steps (new, not scheduled):
 - [ ] Phase 4: Sync Center UI split (Sync.svelte -> components/sync/*)
 - [ ] Phase 5: extras (QR, Realtime nudge, key rotation)
 - [ ] Run relay v2 SQL on hosted Supabase project (qvwitlpnetwthyhrobca)
+
+---
+
+## Smart TV Companion — Task Checklist (2026-11-05)
+
+### Phase 1: Backend & Portal Support
+
+- [ ] Create `device_codes` Supabase table
+- [ ] Create `paired_devices` Supabase table
+- [ ] Portal: "Pair Device" screen
+- [ ] Portal: TV-optimized playlist API
+- [ ] Sync: ensure thumbnails are HD
+
+### Phase 2: TV App MVP (Android TV)
+
+- [ ] Init React Native for TV project
+- [ ] Pairing screen
+- [ ] Home screen
+- [ ] Playlist detail screen
+- [ ] Play button
+- [ ] Settings screen
+- [ ] Offline cache
+
+### Phase 3: Platform Adapters
+
+- [ ] tvOS build target
+- [ ] Tizen web app package
+- [ ] webOS web app package
+- [ ] Platform launcher adapters
+
+### Phase 4: Polish & Store Submission
+
+- [ ] 10-foot UI review
+- [ ] Performance audit
+- [ ] Store assets
+- [ ] Beta testing

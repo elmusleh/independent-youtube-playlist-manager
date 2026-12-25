@@ -34,20 +34,25 @@ merge time.
 **The repo is the truth, not these files.** If a document disagrees with code, tests or
 `git log`, the document is stale: fix it in the same PR rather than working around it.
 
-**On stop, update `.ai-sync/HANDOFF.md`** — state, not narrative — and tick off
-`PROGRESS.md`. Append to `HISTORY.md` only when retiring detail from `HANDOFF.md`.
-Update these shared files **once, at stop, under the editing lock** — they are
-single-writer. Mid-session detail belongs in `.ai-sync/sessions/<date>-<slug>.md`; two
-sessions editing `HANDOFF`/`PROGRESS` concurrently is what produces their merge conflicts.
+**On stop, record session state cleanly:**
+
+- For **parallel / feature PRs**, prefer writing a dedicated per-PR note in
+  `.ai-sync/sessions/<date>-<slug>.md` rather than editing `HANDOFF.md` / `PROGRESS.md`
+  in every PR, so concurrent PRs do not conflict on shared summary files.
+- Roll session notes into `.ai-sync/HANDOFF.md` (state, not narrative) and tick off
+  `PROGRESS.md` periodically or on single-writer integration passes under the editing lock.
+  Append to `HISTORY.md` only when retiring detail from `HANDOFF.md`.
 
 **Every session MUST end with a commit — never leave implementation work uncommitted.**
 After implementing: (1) run `npm run check` and `npm run build` (evidence, not
-assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); (3) update
-`AGENTS.md` + `.ai-sync/HANDOFF.md`/`PLAN.md`/`PROGRESS.md` to record what changed and
-the commit SHA; and (4) explicitly warn the owner of any branch change you observed
-(e.g. a concurrent session moved the checkout) and of the current PR status. Leaving
-edits in the working tree across sessions risks losing them to — or clobbering — a
-parallel agent.
+assertion); (2) commit on a feature branch off `next` (see _Git Workflow_); and (3) record
+what changed and the commit SHA (in `.ai-sync/sessions/<date>-<slug>.md` or
+`HANDOFF.md`/`PROGRESS.md`). Do not append a boilerplate `Concurrent-Session Notice`
+section to replies; only mention a concurrent checkout/branch change if there is an actual
+conflict or blocker requiring the owner's action.
+
+Leaving edits in the working tree across sessions risks losing them to — or clobbering —
+a parallel agent.
 
 `AGENTS.md` is owner-approval-gated: writing it may require explicit consent. If a merge
 conflict involves `AGENTS.md`, resolve it **before** the merge and flag it to the owner —
@@ -177,16 +182,16 @@ npm run web            # Web portal dev server (localhost:3000).
 
 ### File Map
 
-| Path                                           | Contains                         | Notes                                                                                                                                                                                               |
-| ---------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/browser-extension/background/`           | Service worker entry point       | `index.js` → imports modules: `background.js` (~300 lines), `utils.js`, `context-menus.js`, `history.js`, `sync.js`, `init.js`                                                                      |
-| `apps/browser-extension/content-scripts/`      | Page-injected scripts            | `watch-tracker.js`, `injectors/` (5 small files)                                                                                                                                                    |
-| `apps/browser-extension/popup/`                | Quick-add popup toolbar          | ES modules: `popup.js` (~346 lines entry), `utils.js`, `tabs.js`, `state.js`, `target.js`, `channel.js`, `quick-add.js`                                                                             |
-| `apps/browser-extension/playlist-manager/src/` | Svelte SPA (TypeScript)          | `App.svelte`, `components/` (~38 files), `services/` (17 files), `views/`, `stores/`, `types/`                                                                                                      |
-| `apps/web-portal/`                             | Next.js 15 marketing + dashboard | App Router, Tailwind, shadcn/ui, Playwright e2e                                                                                                                                                     |
-| `packages/build-tools/`                        | Build/CI scripts (Node.js)       | Build + package scripts, and the guards wired into `npm run check`: `verify-file-size.js`, `verify-css-bundle.js`, `verify-vercel-config.js`, `verify-tooling-versions.js`, `gen-release-notes.mjs` |
-| `docs/`                                        | Documentation + screenshots      | Start at `docs/INDEX.md` — it maps every document. `RELEASING.md` is the release runbook.                                                                                                           |
-| Root                                           | Lint, format, test config        | `eslint.config.mjs`, `.prettierrc`, `vitest.config.mjs`, `jsconfig.json`. **No root `vercel.json`** — see `docs/DEPLOYMENT.md`.                                                                     |
+| Path                                           | Contains                    | Notes                                                                                                                                                                                               |
+| ---------------------------------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/browser-extension/background/`           | Service worker entry point  | `index.js` → imports modules: `background.js` (~300 lines), `utils.js`, `context-menus.js`, `history.js`, `sync.js`, `init.js`                                                                      |
+| `apps/browser-extension/content-scripts/`      | Page-injected scripts       | `watch-tracker.js`, `injectors/` (5 small files)                                                                                                                                                    |
+| `apps/browser-extension/popup/`                | Quick-add popup toolbar     | ES modules: `popup.js` (~346 lines entry), `utils.js`, `tabs.js`, `state.js`, `target.js`, `channel.js`, `quick-add.js`                                                                             |
+| `apps/browser-extension/playlist-manager/src/` | Svelte SPA (TypeScript)     | `App.svelte`, `components/` (~38 files), `services/` (17 files), `views/`, `stores/`, `types/`                                                                                                      |
+| `apps/web-portal/`                             | Next.js 16 marketing site   | App Router, Tailwind, shadcn/ui, Playwright e2e                                                                                                                                                     |
+| `packages/build-tools/`                        | Build/CI scripts (Node.js)  | Build + package scripts, and the guards wired into `npm run check`: `verify-file-size.js`, `verify-css-bundle.js`, `verify-vercel-config.js`, `verify-tooling-versions.js`, `gen-release-notes.mjs` |
+| `docs/`                                        | Documentation + screenshots | Start at `docs/INDEX.md` — it maps every document. `RELEASING.md` is the release runbook.                                                                                                           |
+| Root                                           | Lint, format, test config   | `eslint.config.mjs`, `.prettierrc`, `vitest.config.mjs`, `jsconfig.json`. **No root `vercel.json`** — see `docs/DEPLOYMENT.md`.                                                                     |
 
 ---
 
@@ -256,6 +261,14 @@ Rollup uses `rollup-plugin-css-only` to bundle all CSS into `editor/bundle.css`.
    - Both `npm run check` and `npm run build` run `packages/build-tools/verify-css-bundle.js`.
    - Any component containing `@import` or any build resulting in stray `@import` in `bundle.css` will trigger a **hard build failure**.
 
+4. **Theme & Color Consistency (Light & Dark Modes — Mandatory Per-Implementation & Pre-Release Rule):**
+   - **Never reference undefined CSS variables** (`var(--card-bg, #fafafa)`, `var(--input-bg, #fff)`, etc.) or hardcode light surface backgrounds (`#fff`, `#fafafa`, `white`, opaque white `rgba(...)`) in components or views. Always use canonical semantic tokens from `apps/browser-extension/playlist-manager/src/css/design-tokens.css` (e.g. `--color-bg-primary`, `--color-bg-secondary`, `--text-color`, `--text-muted`, `--active-text-color`, `--border-color`, `--danger-bg`, `--danger-color`) that define values for **both** `:root` (light) and `[data-theme="dark"]`.
+   - If a surface is intentionally theme-invariant (e.g. a QR code quiet zone that camera scanners require to stay white, or a toggle knob), annotate the CSS line with `/* theme-invariant: <reason> */`.
+   - **Per-implementation & pre-release gates (automated):**
+     - `packages/build-tools/verify-theme-tokens.js` runs in `npm run check` and `npm run build` — fails on any undefined `var(--*)` or unannotated hardcoded light background.
+     - `packages/build-tools/verify-theme-contrast.js` (`npm run test:theme`) runs in `npm run test:extension` (CI, beta releases, and official releases) — loads the built extension in Chromium and verifies **every SPA route and the popup** in both **light** and **dark** themes for dark-mode bright-surface regressions and readable text contrast (`>= 3.0:1`).
+   - **Before every release (and after any UI change):** run `npm run check && npm run build && npm run test:theme` (or `npm run test:extension`) and verify visual snapshots (`npm run test:visual`) in both light and dark modes before cutting or publishing a release.
+
 ---
 
 ## 📦 Packaging & Store Submission (traps)
@@ -279,7 +292,7 @@ The codebase is split into three layers:
    - Location of all UI views (`App.svelte`, `PlaylistEditor.svelte`, `Saved.svelte`, `Settings.svelte`, `History.svelte`, `Search.svelte`) and data services (`video-service.ts`, `youtube-api.ts`, `storage-service.ts`, `playlist-actions.ts`).
 
 2. **`apps/web-portal/` (Official SaaS Portal & Interactive Dashboard)**
-   - Built with **Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Lucide icons**.
+   - Built with **Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Lucide icons**.
    - High-converting marketing landing page, interactive extension simulator, and authenticated Supabase-ready cross-device dashboard.
    - Run `npm run web` (dev server on `localhost:3000`) or `npm run web:build` (production bundle).
 
@@ -557,7 +570,12 @@ holds work that was never merged — investigate it, do not force.
 ### Agents MUST NOT
 
 - push directly to `next` (except the post-release sync merge) or to `main`, ever
-- merge a release PR (`next` → `main`) unless the owner has asked for that release
+- open, merge or tag a release (`next` → `main`, `sync-version --set`, `vX.Y.Z` tags, a
+  dated `CHANGELOG.md` section) unless the owner asked for **that specific release** in
+  the current conversation. "Keep improving", queued work or a passing CI is never a
+  release instruction. (On 2026-11-05 an agent released 1.4.0 from a "keep improving"
+  queue; it had to be rolled back.) `main` requires an approving review, so any merge
+  there needs an admin override — which the rule below already forbids.
 - delete branches, rewrite reviewed history, or amend pushed commits that carry review
   comments
 - use an admin override to bypass a failing check — fix the branch instead
@@ -606,18 +624,23 @@ resolve the thread.
 
 All project releases follow [docs/RELEASING.md](docs/RELEASING.md). A release is a PR from `next` to `main`, squash-merged, then tagged `vX.Y.Z` from `main`, after which `main` is merged back into `next` to keep the merge-base current.
 
-### Current Release & Testing State:
+### Current Release & Testing State (reviewed 2026-11-29):
 
-- **Chrome Web Store**: Version 1.1.1 pending review.
-- **Microsoft Edge Add-ons**: 1.2.1 package builds and validates locally. A Partner Center draft exists (Store ID `0RDCKFZCVDRK`, Product ID `20f9b17d-73e7-45f8-8692-796867b7ec80`) holding the older 1.1.1 package; it was never submitted for certification. Upload the 1.2.1 ZIP and submit — see `docs/EDGE_STORE_SUBMISSION.md`.
-- **Firefox AMO (Listed)**: Version 1.1.1 (ID 6620554) pending review.
-- **Firefox Unlisted Test Release**:
-  - Version `1.2.0.1` (AMO ID `6620940`) signed under unlisted channel for external tester distribution.
-  - Local artifact: `dist/firefox/web-ext-artifacts/independent_youtube_playlist_manager-1.2.0.1.xpi`.
-  - Testing via link or `about:debugging#/runtime/this-firefox`.
+- **Released:** `v1.3.0` on `main` (2026-11-05), the GitHub "Latest" release.
+- **In development:** 1.4.0 on `next` (package and manifest versions already read
+  `1.4.0`; beta builds are published on demand as `1.4.0-beta.N` pre-releases). Its `CHANGELOG.md` entries
+  stay under `[Unreleased]` until the owner asks for the release.
+- **Stores:** Chrome Web Store, Microsoft Edge Add-ons and Firefox AMO listings are live
+  (links in `README.md`). Edge store URL:
+  `https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno`.
+  Check each dashboard for the version it serves; do not record store versions here
+  from memory.
+- **On hold:** the Android phone/TV companion (Capacitor app, `apps/smart-tv`,
+  `packages/sync-crypto`, portal `/tv` + `/dashboard` + `/api/pair`) lives only on the
+  `feat/android-tv-companion` branch. Do not re-add it to `next` without the owner.
 - **Publication Policy**:
   - The AI agent will maintain and prepare all local packages, builds, and metadata.
-  - **Do NOT publish to any public channel (including `https://iypm.vercel.app/`) until explicit user confirmation is given.** Opening the release PR is always allowed; merging it into `main` happens only when the owner asks for that release.
+  - **Do NOT publish to any public channel (including `https://iypm.mawqiei.net/`) until explicit user confirmation is given.** Release PRs are opened and merged only when the owner asks for that release.
 
 ## Releases
 
@@ -631,3 +654,15 @@ the GitHub Release with the changelog section as its body.
 ## Post-Implementation Suggestions
 
 After each implementation, give the user up to 9 NEW potential improvements or next-step suggestions for this project, each with a priority percentage (how critical it is) and a plain-English what/why/how so a non-expert can judge them. Must not repeat already-done/suggested items; mention each for reference. See `~/dev/AGENTS.md` § Post-Implementation Suggestions.
+
+## On Start
+
+1. Read `GUIDELINES.md` and `PREFERENCES.md` (when present in the project) to align on standards, coding conventions, and preferences.
+
+## Guidelines & Preferences
+
+- Maintain `GUIDELINES.md` and `PREFERENCES.md`: Keep them updated whenever new standards, guidelines, conventions, or user preferences are introduced or modified in the project.
+
+## Agent Documentation Rules
+
+When creating, finding, or updating Markdown docs for this project, follow `~/AGENTS.md` § Agent Documentation Rules: keep this file short, put topic detail in its own file with a `read_when` trigger, keep one owner per fact, search before creating a new file, and fix or delete stale docs.

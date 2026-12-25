@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support & FAQ
+    url: https://github.com/elmusleh/independent-youtube-playlist-manager/blob/main/docs/SUPPORT.md
+    about: Common questions and platform support before opening an issue.
