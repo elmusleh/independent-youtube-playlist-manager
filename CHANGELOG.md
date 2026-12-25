@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Playlist watch progress & playtime summaries: video rows in Playlist Editor now include compact watched playtime (`Watched N% · m:ss`) and full `watched / duration` tooltips; Playlist Editor displays a live playlist-level completion/percentage/playtime summary bar; Saved local playlist cards show a live progress strip and completion badge; Watch History rows display matching `✓ Watched` / `Watched N%` badges alongside playtime and clarify Cloud Sync deletion behavior.
 - Web Portal Stable vs. Beta/Nightly release channel toggle (`ReleaseChannelInstall`) backed by `/api/releases`, plus an unlisted AMO-signed Firefox Beta `.xpi` build & signing pipeline (`build-firefox-beta.js`, `sign-firefox-beta.js`) with a side-by-side Gecko ID and self-hosted `/api/firefox-beta-updates` auto-update manifest.
 - Automatic background metadata enrichment queue (`yph_metadata_bg_queue`) with MV3 alarm resume, polite batching/backoff, and live Playlist Editor cache refresh whenever videos or playlists are captured, added, or imported.
 - Multi-format playlist export and import (**JSON**, **CSV**, and **M3U / #EXTM3U**) in Manage Playlists and Settings → Database Backup & Portable Restore, with RFC-4180 CSV escaping, formula neutralization, and smart single-playlist filenames (issue #135).

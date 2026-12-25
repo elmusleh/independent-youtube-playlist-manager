@@ -47,6 +47,7 @@
   import PlaylistModals from "./editor/PlaylistModals.svelte";
   import MultiSortModal from "./editor/MultiSortModal.svelte";
   import PlaylistQuickActions from "./editor/PlaylistQuickActions.svelte";
+  import PlaylistProgressSummary from "./editor/PlaylistProgressSummary.svelte";
   import RangeSelectModal from "./RangeSelectModal.svelte";
   import SimpleButton from "../components/SimpleButton.svelte";
   import UndoToast from "./UndoToast.svelte";
@@ -58,6 +59,7 @@
   import { clampPage } from "../utils/pagination";
   import { reorderItems } from "../utils/reorder";
   import {
+    computePlaylistWatchProgress,
     computeWatchProgress,
     loadWatchHistoryMap,
     subscribeWatchHistory,
@@ -150,6 +152,20 @@
   };
   const getWatchProgress = (v: Video) =>
     computeWatchProgress(watchHistory[v.videoId], v.durationSeconds, completionThreshold);
+  let playlistWatchProgress = $derived.by(() => {
+    if (videos.length === 0) return null;
+    const durationByVideoId: Record<string, number> = {};
+    for (const v of videos) {
+      if (v.durationSeconds && v.durationSeconds > 0)
+        durationByVideoId[v.videoId] = v.durationSeconds;
+    }
+    return computePlaylistWatchProgress(
+      videos.map((v) => v.videoId),
+      watchHistory,
+      durationByVideoId,
+      completionThreshold
+    );
+  });
   // Load editor settings + live watch history
   window
     .getSettings()
@@ -1524,6 +1540,7 @@
         </div>
       {/if}
       {#if playlist && (dataLoaded || !isLoading) && !authRequired && !error}
+        <PlaylistProgressSummary progress={playlistWatchProgress} />
         {#if isSelectMode}
           <BulkActionsBar
             selectedCount={selectedVideoIds.size}

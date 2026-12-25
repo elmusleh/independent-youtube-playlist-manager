@@ -28,6 +28,12 @@
     syncPlaylist,
   } from "../services/playlist-actions";
   import { toggleFavorite, persistFavoriteIds } from "../services/favorites";
+  import {
+    computePlaylistWatchProgress,
+    loadWatchHistoryMap,
+    subscribeWatchHistory,
+    type WatchHistoryEntry,
+  } from "../utils/watch-progress";
 
   let signedIn = $state(false);
   let loading = $state(true);
@@ -39,8 +45,12 @@
   let adoptingId = $state("");
   let syncingId = $state("");
   let settings: Settings | null = $state(null);
+  let watchHistory = $state<Record<string, WatchHistoryEntry>>({});
   let activeChip = $state("All");
   let activeSort = $state("Recently added");
+
+  loadWatchHistoryMap().then((h) => (watchHistory = h));
+  const unsubWatchHistory = subscribeWatchHistory((h) => (watchHistory = h));
 
   window
     .getSettings()
@@ -66,7 +76,10 @@
   };
 
   const removeStorageListener = createStorageListener(callbacks);
-  onDestroy(removeStorageListener);
+  onDestroy(() => {
+    removeStorageListener();
+    unsubWatchHistory();
+  });
 
   let allPlaylists = $derived.by(() => {
     const seen = new Set<string>();
@@ -79,6 +92,7 @@
       isLocal: boolean;
       category: string;
       timestamp?: number;
+      videos?: string[];
     }> = [];
 
     const addUnique = (p: (typeof result)[0]) => {
@@ -98,6 +112,7 @@
         isLocal: true,
         thumbnailUrl: window.videoService.getVideoThumbnailUrl(p.videos[0]) || undefined,
         category: "local",
+        videos: p.videos,
       });
     });
 
@@ -287,6 +302,14 @@
           onOpen={() => openInEditor(p)}
           actions={getCardActions(p)}
           category={p.category}
+          watchProgress={p.isLocal && p.videos?.length
+            ? computePlaylistWatchProgress(
+                p.videos,
+                watchHistory,
+                undefined,
+                settings?.ruleCompletionThreshold || 99
+              )
+            : null}
           onCategoryClick={(cat) => {
             if (cat === "local") activeChip = "Local";
             else if (cat === "youtube" || cat === "account") activeChip = "YouTube";

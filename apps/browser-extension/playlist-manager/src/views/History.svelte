@@ -13,6 +13,7 @@
   } from "@fortawesome/free-solid-svg-icons";
   import SimpleButton from "../components/SimpleButton.svelte";
   import ArchivedThumbnail from "../components/ArchivedThumbnail.svelte";
+  import WatchProgressBadge from "../components/editor/WatchProgressBadge.svelte";
   import SaveStatus from "../components/SaveStatus.svelte";
   import ViewHeader from "../components/ViewHeader.svelte";
   import StickyHeader from "../components/StickyHeader.svelte";
@@ -25,6 +26,7 @@
   import { historySearch } from "../stores/playlists-filters";
   import { requestConfirm } from "../stores/confirmation";
   import { logger } from "../services/logger";
+  import { computeWatchProgress, formatWatchTime } from "../utils/watch-progress";
 
   const browser = window.browser || window.chrome;
   const HISTORY_KEY = "local_yt_history";
@@ -33,9 +35,11 @@
     videoId: string;
     title: string;
     channel?: string;
-    timestamp: number;
-    duration: number;
-    isCompleted: boolean;
+    timestamp?: number;
+    t?: number;
+    duration?: number;
+    dur?: number;
+    isCompleted?: boolean;
     lastWatchedAt: number;
   }
 
@@ -75,7 +79,7 @@
     requestConfirm({
       title: "Remove from History?",
       message:
-        "This video will be removed from your local watch history. YouTube history will not be affected.",
+        "This video will be removed from your watch history (and synced devices if Cloud Sync is enabled). YouTube history will not be affected.",
       color: "danger",
       onConfirm: async () => {
         try {
@@ -98,6 +102,7 @@
 
   let currentPage = $state(1);
   let pageSize = $state(100);
+  let completionThreshold = $state(99);
 
   // 1. Initialization: Fetch initial data directly at top level
   const loadInitialData = async () => {
@@ -109,6 +114,7 @@
 
       const settings = await window.getSettings();
       pageSize = settings.defaultPageSize;
+      completionThreshold = settings.ruleCompletionThreshold || 99;
 
       await loadTrackingState();
 
@@ -159,20 +165,8 @@
     browser.storage.onChanged.removeListener(handleStorageChange);
   });
 
-  function formatTime(seconds: number): string {
-    if (!seconds || isNaN(seconds)) return "0:00";
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    if (h > 0) {
-      return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-    }
-    return `${m}:${s.toString().padStart(2, "0")}`;
-  }
-
-  function getProgressWidth(item: HistoryItem): string {
-    if (!item.duration || item.duration === 0) return "0%";
-    return `${Math.min(100, (item.timestamp / item.duration) * 100)}%`;
+  function getItemProgress(item: HistoryItem) {
+    return computeWatchProgress(item, item.duration ?? item.dur, completionThreshold);
   }
 
   function getDateLabel(timestamp: number): string {
@@ -339,7 +333,7 @@
                   requestConfirm({
                     title: "Clear History?",
                     message:
-                      "This will permanently remove all watch history from your local storage. YouTube history will not be affected.",
+                      "This will permanently remove all watch history from this device (and synced devices if Cloud Sync is enabled). YouTube history will not be affected.",
                     color: "danger",
                     onConfirm: async () => {
                       await browser.storage.local.remove(HISTORY_KEY);
@@ -396,6 +390,7 @@
               <h3 class="group-header">{groupLabel}</h3>
               <div class="history-list">
                 {#each groupedHistory[groupLabel] as item (item.videoId)}
+                  {@const itemProgress = getItemProgress(item)}
                   <div class="history-item">
                     <a
                       href="https://www.youtube.com/watch?v={item.videoId}"
@@ -410,12 +405,10 @@
                           videoId={item.videoId}
                         />
                         <div class="duration-overlay">
-                          {formatTime(item.duration)}
+                          {formatWatchTime(item.duration ?? item.dur ?? 0)}
                         </div>
                         <div class="play-overlay"><Fa icon={faPlay} /></div>
-                        <div class="progress-bar-container">
-                          <div class="progress-fill" style="width: {getProgressWidth(item)}"></div>
-                        </div>
+                        <WatchProgressBadge progress={itemProgress} mode="bar" />
                       </div>
                     </a>
 
@@ -437,7 +430,12 @@
                         </span>
                       </div>
                       <div class="resume-info">
-                        Watched {formatTime(item.timestamp)}
+                        <WatchProgressBadge
+                          progress={itemProgress}
+                          mode="badge"
+                          showPlaytime={false}
+                        />
+                        <span>Watched {formatWatchTime(item.timestamp ?? item.t ?? 0)}</span>
                       </div>
                     </div>
                     <div class="delete-cell">
@@ -549,7 +547,7 @@
     width: 200px;
     aspect-ratio: 16 / 9;
     border-radius: 8px;
-    overflow: visible;
+    overflow: hidden;
     background: #000;
   }
 
@@ -587,20 +585,6 @@
 
   .thumbnail-container:hover .play-overlay {
     opacity: 1;
-  }
-
-  .progress-bar-container {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .progress-fill {
-    height: 100%;
-    background: #ff0000;
   }
 
   .details {
@@ -648,6 +632,10 @@
 
   .resume-info {
     margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
     font-size: 12px;
     color: var(--text-muted);
     font-weight: 500;

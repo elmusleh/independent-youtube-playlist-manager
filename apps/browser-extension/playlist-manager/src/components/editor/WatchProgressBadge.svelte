@@ -1,15 +1,24 @@
 <script lang="ts">
   import Fa from "svelte-fa";
   import { faCheck } from "@fortawesome/free-solid-svg-icons";
-  import type { WatchProgressInfo } from "../../utils/watch-progress";
+  import type { PlaylistWatchProgressInfo, WatchProgressInfo } from "../../utils/watch-progress";
 
   let {
     progress = null,
     mode = "badge",
+    showPlaytime = true,
+    labelOverride = undefined,
   }: {
-    progress?: WatchProgressInfo | null;
+    progress?: WatchProgressInfo | PlaylistWatchProgressInfo | null;
     mode?: "badge" | "bar";
+    showPlaytime?: boolean;
+    labelOverride?: string;
   } = $props();
+
+  const compactPlaytime = $derived(
+    progress && "compactPlaytime" in progress ? progress.compactPlaytime : ""
+  );
+  const badgeText = $derived(labelOverride ?? progress?.label ?? "");
 </script>
 
 {#if progress}
@@ -21,12 +30,13 @@
       ></span>
     </span>
   {:else if mode === "badge"}
-    <span
-      class={["watch-pill", progress.isCompleted && "completed"]}
-      title={progress.isCompleted ? "Watched completely" : `${progress.label}`}
-    >
+    <span class={["watch-pill", progress.isCompleted && "completed"]} title={progress.tooltip}>
       {#if progress.isCompleted}<Fa icon={faCheck} fw />{/if}
-      <span>{progress.label}</span>
+      <span>
+        {badgeText}{#if showPlaytime && !progress.isCompleted && compactPlaytime}
+          · {compactPlaytime}
+        {/if}
+      </span>
     </span>
   {/if}
 {/if}
@@ -61,6 +71,7 @@
     right: 0;
     bottom: 0;
     height: 3px;
+    z-index: 2;
     background: rgba(0, 0, 0, 0.38);
     pointer-events: none;
   }
