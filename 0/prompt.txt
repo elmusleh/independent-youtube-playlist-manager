@@ -1,0 +1,12 @@
+<bash-input>git -C ~/dev/independent-youtube-playlist-manager push -u origin ci/beta-on-demand docs/readme-demo-placeholder</bash-input><bash-stdout>Enumerating objects: 23, done.
+Counting objects: 100% (23/23), done.
+Delta compression using up to 20 threads
+Compressing objects: 100% (14/14), done.
+Writing objects: 100% (14/14), 2.94 KiB | 1.47 MiB/s, done.
+Total 14 (delta 12), reused 0 (delta 0), pack-reused 0
+remote: Resolving deltas: 100% (12/12), completed with 9 local objects.
+To https://github.com/elmusleh/independent-youtube-playlist-manager.git
+ * [new branch]      ci/beta-on-demand -&gt; ci/beta-on-demand
+ * [new branch]      docs/readme-demo-placeholder -&gt; docs/readme-demo-placeholder
+branch 'ci/beta-on-demand' set up to track 'origin/ci/beta-on-demand'.
+branch 'docs/readme-demo-placeholder' set up to track 'origin/docs/readme-demo-placeholder'.</bash-stdout><bash-stderr></bash-stderr>
