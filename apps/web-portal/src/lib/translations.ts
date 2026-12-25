@@ -136,7 +136,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "Load unpacked",
     },
     github: {
-      starButton: "Star on GitHub",
+      starButton: "View on GitHub",
       caption:
         "Free and open source. If this project saves you time, a GitHub star helps keep it growing.",
     },
@@ -219,7 +219,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "Cargar descomprimida",
     },
     github: {
-      starButton: "Estrella en GitHub",
+      starButton: "Ver en GitHub",
       caption:
         "Gratuito y de código abierto. Si este proyecto te ahorra tiempo, una estrella en GitHub ayuda a que siga creciendo.",
     },
@@ -302,7 +302,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "Charger l'extension non empaquetée",
     },
     github: {
-      starButton: "Étoile sur GitHub",
+      starButton: "Voir sur GitHub",
       caption:
         "Gratuit et open source. Si ce projet vous fait gagner du temps, une étoile sur GitHub l'aide à grandir.",
     },
@@ -386,7 +386,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "Entpackte Erweiterung laden",
     },
     github: {
-      starButton: "Stern auf GitHub",
+      starButton: "Auf GitHub ansehen",
       caption:
         "Kostenlos und Open Source. Wenn dir dieses Projekt Zeit spart, hilft ein Stern auf GitHub beim Weiterwachsen.",
     },
@@ -469,7 +469,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "تحميل إضافة غير مضغوطة",
     },
     github: {
-      starButton: "أضف نجمة على GitHub",
+      starButton: "عرض على GitHub",
       caption:
         "مجاني ومفتوح المصدر. إذا كان هذا المشروع يوفّر وقتك، فإن نجمة على GitHub تساعده على الاستمرار والنمو.",
     },
@@ -552,7 +552,7 @@ export const PORTAL_MESSAGES: Record<LocaleCode, PortalMessages> = {
       chromeEdgeAction: "パッケージ化されていない拡張機能を読み込む",
     },
     github: {
-      starButton: "GitHub でスターを付ける",
+      starButton: "GitHub で見る",
       caption:
         "無料のオープンソースです。このプロジェクトが役に立ったら、GitHub でのスターが開発の励みになります。",
     },

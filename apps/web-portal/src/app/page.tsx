@@ -69,7 +69,7 @@ export default function Home() {
           <div className="w-full max-w-xl mx-auto px-4 flex flex-col items-center gap-2 mt-responsive">
             <button
               type="button"
-              className="inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border-none bg-zinc-900/90 dark:bg-zinc-100 backdrop-blur-lg shadow-xl rounded-xl w-full sm:w-auto btn-responsive-lg font-semibold text-white dark:text-zinc-950 touch-target-44 whitespace-nowrap gap-3 hover:bg-zinc-900 dark:hover:bg-white hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-zinc-900/25 dark:hover:shadow-black/40 active:translate-y-0 active:scale-[0.98]"
+              className="inline-flex items-center justify-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-zinc-800/80 dark:border-zinc-700/80 bg-zinc-900/90 dark:bg-zinc-800/90 backdrop-blur-lg shadow-xl rounded-xl w-full sm:w-auto btn-responsive-lg font-semibold text-white dark:text-zinc-100 touch-target-44 whitespace-nowrap gap-3 hover:bg-zinc-900 dark:hover:bg-zinc-700/90 dark:hover:border-zinc-600 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-zinc-900/25 dark:hover:shadow-black/50 active:translate-y-0 active:scale-[0.98]"
               onClick={() =>
                 window.open(
                   "https://github.com/elmusleh/independent-youtube-playlist-manager",
@@ -82,9 +82,9 @@ export default function Home() {
                 <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
               </svg>
               <span>{messages.github.starButton}</span>
-              <span className="text-zinc-400 dark:text-zinc-500 select-none">|</span>
+              <span className="text-zinc-500 dark:text-zinc-600 select-none">|</span>
               <Star className="h-4 w-4 fill-amber-400 text-amber-500 flex-shrink-0" />
-              <span className="ms-1 px-2 py-0.5 rounded bg-zinc-800/60 dark:bg-zinc-200 border border-zinc-700/50 dark:border-zinc-300 text-xs text-zinc-200 dark:text-zinc-900 font-mono font-bold">
+              <span className="ms-1 px-2 py-0.5 rounded bg-zinc-800/60 dark:bg-zinc-900/80 border border-zinc-700/50 dark:border-zinc-700 text-xs text-zinc-200 dark:text-zinc-200 font-mono font-bold">
                 {stars ?? 0}
               </span>
             </button>

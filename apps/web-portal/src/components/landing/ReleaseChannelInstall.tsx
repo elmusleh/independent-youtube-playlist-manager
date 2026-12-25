@@ -74,7 +74,7 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
           }}
           className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
             !isBeta
-              ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-sm"
+              ? "bg-zinc-900 text-white dark:bg-zinc-800 dark:text-zinc-100 dark:ring-1 dark:ring-zinc-600/80 shadow-sm"
               : "text-muted-ink hover:text-fg"
           }`}
         >
@@ -83,7 +83,7 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
           <span
             dir="ltr"
             className={`font-mono text-[10px] sm:text-[11px] ${
-              !isBeta ? "text-zinc-300 dark:text-zinc-600" : "text-muted-ink/80"
+              !isBeta ? "text-zinc-300 dark:text-zinc-400" : "text-muted-ink/80"
             }`}
           >
             {stableTag}
@@ -96,14 +96,18 @@ export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallPro
           data-testid="channel-beta-tab"
           onClick={() => setChannel("beta")}
           className={`inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer ${
-            isBeta ? "bg-red-600 text-white shadow-sm" : "text-muted-ink hover:text-fg"
+            isBeta
+              ? "bg-red-600 text-white dark:bg-red-500/20 dark:text-red-300 dark:ring-1 dark:ring-red-400/40 shadow-sm"
+              : "text-muted-ink hover:text-fg"
           }`}
         >
           <FlaskConical className="h-3.5 w-3.5 shrink-0" />
           <span>{messages.channels.beta}</span>
           <span
             dir="ltr"
-            className={`font-mono text-[10px] sm:text-[11px] ${isBeta ? "text-red-100" : "text-muted-ink/80"}`}
+            className={`font-mono text-[10px] sm:text-[11px] ${
+              isBeta ? "text-red-100 dark:text-red-300/80" : "text-muted-ink/80"
+            }`}
           >
             {betaTag}
           </span>
