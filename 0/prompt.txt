@@ -1,0 +1,18 @@
+what to do? 
+also what is this ```
+
+<pasted_content id="f35f">
+g checks
+failing checks
+
+* [CI / Verification / Web & Extension E2E Integration (Typecheck, Build, E2E) (pull_request)](https://github.com/elmusleh/independent-youtube-playlist-manager/actions/runs/46258439848/job/141332349922?pr=124)
+Failing after 1m
+Required
+* [CodeQL / Analyze (java-kotlin) (dynamic)](https://github.com/elmusleh/independent-youtube-playlist-manager/actions/runs/46258437189/job/141332345105?pr=124)
+Failing after 31s
+</pasted_content id="f35f">
+
+```
+
+
+I did this `rm -rf apps/mobile-app packages/sync-crypto/node_modules` .
