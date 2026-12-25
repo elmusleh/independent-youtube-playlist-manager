@@ -124,6 +124,13 @@ describe("summarizeReleaseChannels", () => {
 
     expect(summary.hasActiveBeta).toBe(false);
     expect(summary.stable.tag).toBe(FALLBACK_STABLE_TAG);
+    expect(FALLBACK_STABLE_TAG).toBe("v1.4.0");
+    expect(summary.stars).toBeNull();
     expect(summary.beta.tag).toBeNull();
+  });
+
+  it("propagates cached repository star counts when provided", () => {
+    const summary = summarizeReleaseChannels([], 128);
+    expect(summary.stars).toBe(128);
   });
 });

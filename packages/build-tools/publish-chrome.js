@@ -22,26 +22,38 @@ async function main() {
       grant_type: "refresh_token",
     }),
   });
-  const { access_token: token } = await tokenRes.json();
-  if (!token) throw new Error("Could not obtain a Google access token.");
+  const tokenText = await tokenRes.text();
+  let tokenJson = {};
+  try {
+    tokenJson = JSON.parse(tokenText);
+  } catch {
+    /* non-JSON error body handled below */
+  }
+  if (!tokenRes.ok || !tokenJson.access_token) {
+    const detail = tokenJson.error_description || tokenJson.error || tokenText;
+    throw new Error(`Could not obtain a Google access token (${tokenRes.status}): ${detail}`);
+  }
+  const token = tokenJson.access_token;
   const headers = { Authorization: `Bearer ${token}`, "x-goog-api-version": "2" };
-  const up = await (
-    await fetch(
-      `https://www.googleapis.com/upload/chromewebstore/v1.1/items/${e.CWS_EXTENSION_ID}`,
-      {
-        method: "PUT",
-        headers,
-        body: fs.readFileSync(zipPath),
-      }
-    )
-  ).json();
+  const upRes = await fetch(
+    `https://www.googleapis.com/upload/chromewebstore/v1.1/items/${e.CWS_EXTENSION_ID}`,
+    {
+      method: "PUT",
+      headers,
+      body: fs.readFileSync(zipPath),
+    }
+  );
+  const upText = await upRes.text();
+  if (!upRes.ok) throw new Error(`Chrome upload HTTP ${upRes.status}: ${upText}`);
+  const up = JSON.parse(upText);
   if (up.uploadState !== "SUCCESS") throw new Error(`Chrome upload failed: ${JSON.stringify(up)}`);
-  const pub = await (
-    await fetch(
-      `https://www.googleapis.com/chromewebstore/v1.1/items/${e.CWS_EXTENSION_ID}/publish`,
-      { method: "POST", headers }
-    )
-  ).json();
+  const pubRes = await fetch(
+    `https://www.googleapis.com/chromewebstore/v1.1/items/${e.CWS_EXTENSION_ID}/publish`,
+    { method: "POST", headers }
+  );
+  const pubText = await pubRes.text();
+  if (!pubRes.ok) throw new Error(`Chrome publish HTTP ${pubRes.status}: ${pubText}`);
+  const pub = JSON.parse(pubText);
   if (!(pub.status || []).includes("OK") && !(pub.status || []).includes("ITEM_PENDING_REVIEW"))
     throw new Error(`Chrome publish failed: ${JSON.stringify(pub)}`);
   console.log("Chrome submission accepted; awaiting Google review.");

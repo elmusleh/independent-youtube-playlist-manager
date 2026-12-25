@@ -1,8 +1,8 @@
 # Privacy Policy
 
-**Last Updated:** October 25, 2026
+**Last Updated:** December 25, 2026
 
-Independent YouTube Playlist Manager ("YPH", "the extension") is a client-side, local-first browser extension. No data is collected, monitored, sold, or transmitted to servers operated by us — we operate no servers, analytics engines, or telemetry pipelines. This policy explains exactly what data the extension stores, which browser permissions it uses and why, and which external services it may contact on your behalf.
+Independent YouTube Playlist Manager ("YPH", "the extension") is a client-side, local-first browser extension. No data is sold, and the extension contains no analytics engines, tracking pixels, or telemetry pipelines. The only server operated by us is the optional zero-knowledge encrypted sync relay ("IYPM hosted", described in section 3), which stores only client-side ciphertext and cannot read your data. This policy explains exactly what data the extension stores, which browser permissions it uses and why, and which external services it may contact on your behalf.
 
 ---
 
@@ -40,14 +40,16 @@ A content script runs on YouTube watch pages (`*.youtube.com/watch*` and bare `y
 
 The extension is fully functional offline for editing and managing playlists. When fetching video metadata (titles, durations, thumbnails) or playing videos, it may contact the following services **directly from your browser** — your IP address is visible to those services, as with any web request:
 
-- **YouTube / Google** (`youtube.com`): Innertube player endpoint, embed pages, and the public oEmbed API for zero-quota metadata lookups; the YouTube Data API v3 when you sign in or provide your own API key; and normal video playback links.
+- **YouTube / Google** (`youtube.com`): Innertube player endpoint, direct `/watch` HTML fallback, embed pages, and the public oEmbed API for zero-quota metadata lookups; the YouTube Data API v3 when you sign in or provide your own API key; and normal video playback links.
 - **Piped / Invidious instances** (optional fallback tier): Public privacy-frontend instances (e.g., `pipedapi.kavin.rocks`, `invidious.privacydev.net`) or custom instances you configure, used only as a metadata fallback. This tier can be disabled entirely in Settings.
-- **Supabase (optional cloud sync):** When you configure a project and sign in, account credentials and tokens are exchanged with that project. Cloud sync transmits playlist names, video IDs, ordering and video metadata. The shared video catalog can expose public video metadata to other users of that configured project. Local watch-progress logs are not uploaded by this sync service.
-- **Encrypted cross-device sync (v2, optional):** When you enable encrypted sync with a sync key, your playlists, settings, watch history, and device presence (device name + platform) are encrypted on-device with AES-256-GCM before upload. The relay (Supabase) stores only opaque encrypted records keyed by a derived storage address; it cannot read your data. Device names and platforms are part of the encrypted payload. No plaintext data leaves your device.
+- **Encrypted cross-device sync (v2, optional):** When you enable encrypted sync with a sync key, your playlists, settings, watch history, and device presence (device name + platform) are encrypted on-device with AES-256-GCM before upload. You may choose either the optional **IYPM hosted relay** (`pfydngsbcmuhsqqjbcte.supabase.co`) or **your own self-hosted Supabase project**. The relay stores only opaque encrypted records keyed by a derived storage address and cannot read your playlists, titles, history, or device names. No plaintext user data leaves your device.
+  - **What the hosted relay keeps:** For each anonymous storage address, the opaque encrypted records plus creation and last-active timestamps. It keeps no name, email address, or account profile.
+  - **Abuse protection & server logs:** Request IP addresses are processed for rate limiting (`sync_rate_limit`) to prevent relay abuse, and our hosting provider (Supabase) retains standard infrastructure request logs under its own retention policy.
+  - **Deletion:** You can erase your entire remote sync space at any time from **Sync → Advanced Space Management** without affecting your local library.
 
 The extension does not contact GitHub or any other service to fetch repository metadata (such as star counts); the GitHub link in the UI opens the repository page directly.
 
-Each metadata engine (Innertube, embed scraping, oEmbed, Piped/Invidious) can be individually toggled off in Settings.
+Each metadata engine (Innertube, Watch Page scraper, embed scraping, oEmbed, Piped/Invidious) can be individually toggled off in Settings.
 
 Firefox declares browsing activity and website content for video links and metadata requests during installation/update. Optional account features request authentication and identifying-information consent when you sign in; YouTube Search separately requests search-term consent. Denying those optional requests leaves local playlist management available. You can revoke optional consent in Firefox's extension settings. Chrome's and Microsoft Edge's store disclosures also cover data handled locally, including account information, web history, local activity and website content.
 

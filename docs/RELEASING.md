@@ -49,19 +49,22 @@ silently.
 - `README.md` — the **Current Status** block (version, store review state, test counts).
 - `HANDOFF.md` — what shipped and what is next.
 
-## 5. Land the release prep on `next`
+## 5. Prepare the release branch off `next`
 
-The version bump and changelog land on `next` like any other change — they do not carry
-code, so they get their own small PR rather than a long-lived release branch.
+`verify-release-guard.js` (run inside `npm run check`) intentionally blocks any PR into `next` from adding a dated `## [X.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md`. Only a release PR targeting `main` may date a release section.
+
+Once all features and fixes are merged and green on `next`, create a dedicated release branch off `origin/next`:
 
 ```bash
-git switch next && git pull origin next
-git switch -c chore/release-1.3.0
-npm run check && npm run build && npm run test:theme
-git commit -am "chore(release): 1.3.0 version and changelog"
-git push -u origin chore/release-1.3.0
-gh pr create --base next --head chore/release-1.3.0 --title "chore(release): 1.3.0"
-gh pr merge --squash --delete-branch
+git fetch --prune --all
+git switch -c release/v1.4.0 origin/next
+node packages/build-tools/sync-version.mjs --set 1.4.0
+# Rename ## [Unreleased] -> ## [1.4.0] - YYYY-MM-DD in CHANGELOG.md and add a fresh ## [Unreleased] above it
+npm run release-notes
+# Write docs/RELEASE_1.4.0.md and update README.md Current Status + .ai-sync/HANDOFF.md
+RELEASE_GUARD_BASE=main npm run check && npm run pack && npm run test:extension && npm run test:visual
+git commit -am "chore(release): prepare v1.4.0 release"
+git push -u origin release/v1.4.0
 ```
 
 > **Theme & color gate (required before every release):** `npm run check` runs
@@ -70,25 +73,25 @@ gh pr merge --squash --delete-branch
 > `verify-theme-contrast.js` across every route and the popup in both **light** and **dark**
 > modes. Do not cut or publish a release if either check fails.
 
-Requirements on both `next` and `main`: the three checks (Quality & Security, Extension
-CI, Web & Extension E2E) plus every review thread resolved. `strict` is off, so no rebase.
+Requirements on both `next` and `main`: the three CI checks (Quality & Security, Extension
+CI, Web & Extension E2E), Vercel, plus every review thread resolved. `strict` is off, so no rebase.
 
-## 6. Release PR: `next` → `main`
+## 6. Release PR: `release/vX.Y.Z` → `main`
 
-This is the moment `main` moves. Open it, let the checks run, then **squash** it — `main`
-takes exactly one commit per release.
+This is the moment `main` moves. Open the release PR targeting `main`, let every check go green, then **squash-merge** it — `main` takes exactly one commit per release.
 
 ```bash
-gh pr create --base main --head next --title "release: v1.3.0" --body-file release-notes.md
-gh pr merge --squash
+node packages/build-tools/gen-release-notes.mjs --release-body v1.4.0 --out /tmp/release-notes-1.4.0.md
+gh pr create --base main --head release/v1.4.0 --title "release: v1.4.0" --body-file /tmp/release-notes-1.4.0.md
+gh pr merge --squash --delete-branch
 ```
 
-Then tag that commit and push the tag:
+Then tag that squash commit on `main` and push the tag:
 
 ```bash
 git switch main && git pull --ff-only
-git tag -a v1.3.0 -m "Release 1.3.0"
-git push origin v1.3.0
+git tag -a v1.4.0 -m "Release 1.4.0"
+git push origin v1.4.0
 ```
 
 The tag is pushed, never created on the `next` head — the workflow builds whatever the
@@ -246,9 +249,8 @@ listing reflects the new version.
 [ ] docs/RELEASE_X.Y.Z.md written
 [ ] README Current Status updated
 [ ] HANDOFF updated
-[ ] npm run check && npm run build green
-[ ] release prep PR squash-merged into next
-[ ] release PR next -> main squash-merged with all checks passing
+[ ] RELEASE_GUARD_BASE=main npm run check && npm run pack && npm run test:extension && npm run test:visual green
+[ ] release PR release/vX.Y.Z -> main squash-merged with all checks passing
 [ ] annotated tag vX.Y.Z pushed from main
 [ ] release workflow green, 4 assets, body from changelog
 [ ] main merged back into next (merge-base refreshed)

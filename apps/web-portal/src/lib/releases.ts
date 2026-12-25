@@ -15,6 +15,8 @@ export interface GitHubReleaseItem {
 export interface ReleaseChannelsSummary {
   /** True only when a published prerelease is strictly newer than the latest stable release. */
   hasActiveBeta: boolean;
+  /** Cached GitHub repository star count, or null if unavailable. */
+  stars: number | null;
   stable: {
     tag: string;
     publishedAt: string | null;
@@ -32,11 +34,12 @@ export interface ReleaseChannelsSummary {
   };
 }
 
-export const FALLBACK_STABLE_TAG = "v1.3.0";
+export const FALLBACK_STABLE_TAG = "v1.4.0";
 export const REPO_RELEASES_URL =
   "https://github.com/elmusleh/independent-youtube-playlist-manager/releases";
-export const GITHUB_RELEASES_API =
-  "https://api.github.com/repos/elmusleh/independent-youtube-playlist-manager/releases?per_page=15";
+export const GITHUB_REPO_API =
+  "https://api.github.com/repos/elmusleh/independent-youtube-playlist-manager";
+export const GITHUB_RELEASES_API = `${GITHUB_REPO_API}/releases?per_page=15`;
 export const RELEASES_REVALIDATE_SECONDS = 300;
 export const FIREFOX_BETA_GECKO_ID = "independent-yt-playlist-manager-beta@elmusleh.github.io";
 
@@ -82,8 +85,7 @@ export function isBetaNewerThanStable(
   return beta.prerelease > stable.prerelease;
 }
 
-/** Fetch recent GitHub releases with optional GITHUB_TOKEN auth to avoid unauthenticated rate limits. */
-export async function fetchGitHubReleases(): Promise<GitHubReleaseItem[] | null> {
+function githubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "IYPM-Web-Portal",
@@ -91,13 +93,32 @@ export async function fetchGitHubReleases(): Promise<GitHubReleaseItem[] | null>
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
+  return headers;
+}
 
+/** Fetch recent GitHub releases with optional GITHUB_TOKEN auth to avoid unauthenticated rate limits. */
+export async function fetchGitHubReleases(): Promise<GitHubReleaseItem[] | null> {
   const res = await fetch(GITHUB_RELEASES_API, {
-    headers,
+    headers: githubHeaders(),
     next: { revalidate: RELEASES_REVALIDATE_SECONDS },
   });
   if (!res.ok) return null;
   return (await res.json()) as GitHubReleaseItem[];
+}
+
+/** Fetch cached GitHub repository star count server-side to avoid client-side API rate limits. */
+export async function fetchGitHubStars(): Promise<number | null> {
+  try {
+    const res = await fetch(GITHUB_REPO_API, {
+      headers: githubHeaders(),
+      next: { revalidate: RELEASES_REVALIDATE_SECONDS },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { stargazers_count?: unknown };
+    return typeof data?.stargazers_count === "number" ? data.stargazers_count : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Convert a beta tag like `1.4.0-beta.17` into the numeric Gecko manifest version `1.4.0.17`. */
@@ -115,7 +136,10 @@ function pickAsset(assets: GitHubReleaseAsset[] | undefined, matcher: RegExp): s
 }
 
 /** Summarize GitHub releases into the latest official Stable release and latest Beta prerelease. */
-export function summarizeReleaseChannels(releases: GitHubReleaseItem[]): ReleaseChannelsSummary {
+export function summarizeReleaseChannels(
+  releases: GitHubReleaseItem[],
+  stars: number | null = null
+): ReleaseChannelsSummary {
   const published = (releases || []).filter((r) => !r.draft && typeof r.tag_name === "string");
   const stableRel = published.find((r) => !r.prerelease);
   const betaRel = published.find((r) => r.prerelease);
@@ -127,6 +151,7 @@ export function summarizeReleaseChannels(releases: GitHubReleaseItem[]): Release
   const betaAssets = betaRel?.assets;
   return {
     hasActiveBeta,
+    stars,
     stable: {
       tag: stableTag,
       publishedAt: stableRel?.published_at || null,

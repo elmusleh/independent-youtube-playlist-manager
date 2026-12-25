@@ -23,7 +23,7 @@ Store them as GitHub repo secrets (Settings → Secrets and variables → Action
 | Firefox | `AMO_API_KEY`, `AMO_API_SECRET` (same names as `publish:firefox`)                                                  | addons.mozilla.org → Developer Hub → API keys (may already exist for `publish:firefox`).        |
 
 - [x] Edge credentials created and added (repository secrets, 2026-12-24)
-- [x] Chrome credentials created and added, including the generated `CWS_REFRESH_TOKEN` (repository secrets, 2026-12-24)
+- [x] Chrome credentials created and added, including `CWS_EXTENSION_ID` (verified present via `gh secret list` on 2026-12-25) and `CWS_REFRESH_TOKEN` (repository secrets)
 - [x] Firefox keys confirmed/added (repository secrets)
 - [x] Create GitHub environment `store-release` with required reviewer (done; see `docs/RELEASING.md` → Store publishing automation for secret steps)
 

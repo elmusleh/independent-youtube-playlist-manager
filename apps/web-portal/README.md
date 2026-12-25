@@ -1,4 +1,4 @@
-# Web Portal (`web/`)
+# Web Portal (`apps/web-portal/`)
 
 Next.js 16 (App Router) + TypeScript + Tailwind CSS + shadcn/ui marketing site for Independent YouTube Playlist Manager.
 
@@ -12,14 +12,14 @@ npm run web:test     # Playwright end-to-end tests
 
 ## Structure
 
-- `src/app/` — App Router pages, layout, API routes (`/api/sync`, `/api/tokens`, `/api/convert/spotify`)
+- `src/app/` — App Router pages, layout, API routes (`/api/releases`, `/api/firefox-beta-updates`, `/api/sync`, `/api/tokens`)
 - `src/components/landing/` — Marketing landing page sections (Navbar, Footer, etc.)
 - `src/components/ui/` — shadcn/ui primitives
 - `supabase/schema.sql` — PostgreSQL schema with Row-Level Security
 
 ## Environment
 
-Optional Supabase integration reads from `web/.env.local`:
+Optional Supabase integration reads from `apps/web-portal/.env.local`:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=...

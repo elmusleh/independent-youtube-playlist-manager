@@ -101,8 +101,27 @@ console.log(`  apps/web-portal/package.json -> ${canonicalVersion} (was ${wpPkgP
 const edgeMeta = readJson(edgeMetadataPath);
 const edgeMetaPrev = edgeMeta.version;
 edgeMeta.version = canonicalVersion;
+if (/^\d+\.\d+\.\d+$/.test(canonicalVersion)) {
+  edgeMeta.packageVersion = canonicalVersion;
+}
 await writeJson(edgeMetadataPath, edgeMeta);
 console.log(`  docs/edge-release-metadata.json -> ${canonicalVersion} (was ${edgeMetaPrev})`);
+
+// Update web-portal FALLBACK_STABLE_TAG on strict 3-part stable versions (never on 4-part betas).
+if (/^\d+\.\d+\.\d+$/.test(canonicalVersion)) {
+  const portalReleasesPath = resolve(root, "apps/web-portal/src/lib/releases.ts");
+  const releasesSrc = readFileSync(portalReleasesPath, "utf-8");
+  const updatedReleasesSrc = releasesSrc.replace(
+    /export const FALLBACK_STABLE_TAG = "v[^"]+";/,
+    `export const FALLBACK_STABLE_TAG = "v${canonicalVersion}";`
+  );
+  if (updatedReleasesSrc !== releasesSrc) {
+    writeFileSync(portalReleasesPath, updatedReleasesSrc, "utf-8");
+    console.log(
+      `  apps/web-portal/src/lib/releases.ts -> FALLBACK_STABLE_TAG = v${canonicalVersion}`
+    );
+  }
+}
 
 // Keep npm ci metadata aligned with the manifest and package versions.
 for (const directory of [".", "apps/browser-extension/playlist-manager", "apps/web-portal"]) {

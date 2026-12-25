@@ -15,26 +15,20 @@ declined, `[accepted]` if queued.
    EditorToolbar isn't snapshotted, so a toolbar regression has no pixel guard. (Testing)
 3. Assert the `.is-stuck` elevation in the sticky test — the "floating nav"
    shadow isn't asserted, only the pin geometry is. (Testing)
-4. Add a 60-second demo GIF/video at the top of README showing right-click → save
-   to playlist; README hero currently has no visual. Priority 85% (High value)
-   [Professionalism]. What: embed a short screen recording in the README hero.
-   Why: visitors decide to star in ~3 seconds; text alone under-converts.
-   How: record with asciinema/ffmpeg, host in repo or asciinema.org, add
-   `![demo](...)` above the badges.
-5. Submit the existing Chrome build to Opera/Brave/Vivaldi stores (zero code
+4. Submit the existing Chrome build to Opera/Brave/Vivaldi stores (zero code
    change, store listings only). Priority 70% (High value) [Best practices].
    What: publish the already-built Chrome ZIP to additional Chromium stores.
    Why: multiplies discoverability at near-zero engineering cost.
    How: create dev accounts, upload dist/chrome ZIP, reuse Chrome listing copy.
-6. Add GitHub topics/tags (`youtube`, `playlist-manager`, `browser-extension`,
+5. Add GitHub topics/tags (`youtube`, `playlist-manager`, `browser-extension`,
    `webextension`, `svelte`, `firefox-android`) and a Discussions tab. Priority
    60% (Nice to have) [Professionalism].
-7. Add partial i18n (de, ar, es) to multiply addressable audience. Priority
+6. Add partial i18n (de, ar, es) to multiply addressable audience. Priority
    55% (Nice to have) [Best practices].
-8. Enable GitHub Discussions for feature requests; keep Issues for bugs. Priority
+7. Enable GitHub Discussions for feature requests; keep Issues for bugs. Priority
    50% (Nice to have) [Professionalism].
 
-9. Implement the interactive Manual Conflict Review Queue modal on `#/sync`.
+8. Implement the interactive Manual Conflict Review Queue modal on `#/sync`.
    Priority 78% (High value) [Professionalism]. What: turn the "Manual review queue
    (Coming soon)" option in `SyncConflictCard.svelte` into an interactive diff
    drawer where users can pick local, remote, or merged values when both devices
@@ -43,15 +37,15 @@ declined, `[accepted]` if queued.
    unresolved `{ collection, id, local, remote, base }` records in
    `yph_sync_conflict_queue`, show a badge count on `SyncConflictCard.svelte`, and
    apply the chosen winner via existing adapter write helpers.
-10. Add per-device "Revoke / Remove stale device" tombstones in `SyncDevicesCard`.
-    Priority 64% (Nice to have) [Professionalism]. What: allow removing old or
-    reinstalled browser profiles from the Synced Devices list on `#/sync` without
-    wiping the entire cloud space. Why: reinstalling or testing unpacked profiles
-    accumulates orphaned device entries that inflate the synced-device count. How:
-    write a `deleted: true` tombstone record in `adapters/devices.ts`, filter
-    tombstoned devices out of `yph_sync_devices`, and prompt active revoked devices
-    to re-pair or rotate the sync key.
-11. Add a dedicated `[SYNC]` filter pill in System Logs (`#/logs`). Priority 52%
+9. Add per-device "Revoke / Remove stale device" tombstones in `SyncDevicesCard`.
+   Priority 64% (Nice to have) [Professionalism]. What: allow removing old or
+   reinstalled browser profiles from the Synced Devices list on `#/sync` without
+   wiping the entire cloud space. Why: reinstalling or testing unpacked profiles
+   accumulates orphaned device entries that inflate the synced-device count. How:
+   write a `deleted: true` tombstone record in `adapters/devices.ts`, filter
+   tombstoned devices out of `yph_sync_devices`, and prompt active revoked devices
+   to re-pair or rotate the sync key.
+10. Add a dedicated `[SYNC]` filter pill in System Logs (`#/logs`). Priority 52%
     (Nice to have) [Professionalism]. What: add a one-click "Sync only" filter chip
     on `#/logs` that filters `yph_system_logs` to `[SYNC]` entries and offers "Copy
     redacted sync diagnostics". Why: makes troubleshooting cross-device sync fast
@@ -59,7 +53,7 @@ declined, `[accepted]` if queued.
     logs. How: add a category chip in the Logs view header that filters
     `entry.message.startsWith("[SYNC]")` and strips any hex IDs before copying to
     clipboard.
-12. Add a pre-sync "Dry-run preview" option before first sync on a second device.
+11. Add a pre-sync "Dry-run preview" option before first sync on a second device.
     Priority 72% (High value) [Security]. What: add a read-only "Preview incoming
     changes" button that decrypts remote record headers in memory and shows how many
     playlists, videos, and settings will be added or merged before writing anything
@@ -67,7 +61,7 @@ declined, `[accepted]` if queued.
     with an existing library for the first time. How: reuse `pullAll` +
     `decryptRecord` in a read-only helper without calling adapter `save*` methods,
     and render the diff summary inside `SyncReportModal.svelte`.
-13. Split `Sync.svelte` orchestration state into `sync-controller.svelte.ts` to drop
+12. Split `Sync.svelte` orchestration state into `sync-controller.svelte.ts` to drop
     `Sync.svelte` under 350 lines. Priority 66% (Nice to have) [Best practices].
     What: move the reactive sync state, permission helpers, and polling timers out
     of the 490-line `Sync.svelte` view into a dedicated Svelte 5 rune controller
@@ -77,14 +71,14 @@ declined, `[accepted]` if queued.
     another allowlisted legacy file. How: extract state + action methods into a
     factory class/function under `src/services/sync/`, keep both files ≤ 300 lines,
     and delete `Sync.svelte` from `legacyAllowlist`.
-14. Add a one-click "Copy Sync Report" button inside `SyncReportModal.svelte`.
+13. Add a one-click "Copy Sync Report" button inside `SyncReportModal.svelte`.
     Priority 48% (Nice to have) [Professionalism]. What: add a "Copy summary" action
     in the Sync Status Report dialog footer that copies the plain-text category
     table, duration, and status (with zero keys or sensitive IDs) to the clipboard.
     Why: makes sharing bug reports or verifying multi-device test runs effortless.
     How: format `report.rows` + `report.summary` into a short markdown/text block
     and pass it to `navigator.clipboard.writeText` with a confirmation toast.
-15. Add optional passphrase-encrypted JSON export for local safety snapshots.
+14. Add optional passphrase-encrypted JSON export for local safety snapshots.
     Priority 76% (High value) [Security]. What: offer an optional password prompt
     when downloading a safety snapshot JSON so the exported file on disk is
     encrypted with PBKDF2 + AES-256-GCM. Why: protects exported playlist and watch
@@ -92,7 +86,7 @@ declined, `[accepted]` if queued.
     cloud drive. How: derive an AES-GCM key via WebCrypto `PBKDF2` (600,000
     iterations) over a random 16-byte salt and wrap `serializeSafetyBackupJson` in
     an encrypted envelope.
-16. Add a schema version health check RPC (`sync_info`) to `sync-relay-v2.sql`.
+15. Add a schema version health check RPC (`sync_info`) to `sync-relay-v2.sql`.
     Priority 63% (Nice to have) [Best practices]. What: add a lightweight read-only
     `public.sync_info()` SQL function returning `{ schema_version: 2, migrations:
 [2, 3] }` so `Test connection` on a self-hosted Supabase project can verify not
@@ -108,7 +102,7 @@ declined, `[accepted]` if queued.
     watch-history entries. How: pipe `serializeSafetyBackupJson` through
     `new CompressionStream("gzip")` and store the `Uint8Array` in an IndexedDB
     object store with automatic fallback to `storage.local` in unit tests.
-17. Show a live "Background sync worker: Ready" health indicator in `#/sync` diagnostics.
+16. Show a live "Background sync worker: Ready" health indicator in `#/sync` diagnostics.
     Priority 65% (Nice to have) [Professionalism]. What: ping `{ cmd: "sync-status" }`
     when opening `#/sync` and display whether the background sync worker answered
     directly or whether `#/sync` is using the in-page fallback. Why: makes background
@@ -116,7 +110,7 @@ declined, `[accepted]` if queued.
     developers without opening `about:debugging`. How: record whether
     `runtime.sendMessage({ cmd: "sync-status" })` returned a non-undefined status in
     `Sync.svelte` and render a compact status badge in the Sync activity card header.
-18. Format connected device names ("Firefox · Linux", "Chrome · Linux") in `SyncCounters.svelte`.
+17. Format connected device names ("Firefox · Linux", "Chrome · Linux") in `SyncCounters.svelte`.
     Priority 46% (Nice to have) [Professionalism]. What: turn the already-synced
     `DeviceRecord.userAgent` and `platform` metadata into readable browser/OS labels
     in a tooltip or inline list next to `"2 devices connected"`. Why: lets users
@@ -124,7 +118,7 @@ declined, `[accepted]` if queued.
     space instead of seeing only a raw count. How: add a pure `formatDeviceLabel`
     helper in `src/services/sync/` and pass the formatted labels from `Sync.svelte`
     into `SyncCounters.svelte`.
-19. Add configurable debounce delay (`3s`, `15s`, `60s`) for "Sync automatically after local edits".
+18. Add configurable debounce delay (`3s`, `15s`, `60s`) for "Sync automatically after local edits".
     Priority 69% (Nice to have) [Professionalism]. What: let power users who reorder
     or curate playlists heavily choose a `15s` or `60s` batching window instead of
     the fixed `3s` post-edit delay. Why: coalesces rapid multi-video drag-and-drop
@@ -132,7 +126,7 @@ declined, `[accepted]` if queued.
     tokens. How: add `autoSyncDebounceSeconds?: number` (`3 | 15 | 60`, default `3`)
     to `SyncConfig` and read it when scheduling `debounceTimer` in
     `sync-engine-registration.ts`.
-20. Add a temporary "Snooze automatic sync for 1 hour" quick action in the header `SyncStatusIndicator`.
+19. Add a temporary "Snooze automatic sync for 1 hour" quick action in the header `SyncStatusIndicator`.
     Priority 62% (Nice to have) [Professionalism]. What: let users temporarily pause
     background sync for 1 hour during bulk playlist imports or cleanup without
     losing their saved `Sync Frequency` schedule. Why: avoids partial mid-cleanup
@@ -140,19 +134,19 @@ declined, `[accepted]` if queued.
     their schedule back on later. How: store `snoozeUntil?: number` in `SyncConfig`,
     skip automatic runs while `Date.now() < snoozeUntil`, and arm a one-shot
     `browser.alarms` wakeup at `snoozeUntil`.
-21. Add Haptic Feedback on Successful QR Code Scan — Priority 76% (High value) [Professionalism]
+20. Add Haptic Feedback on Successful QR Code Scan — Priority 76% (High value) [Professionalism]
     What: Trigger a gentle device vibration (`navigator.vibrate?.([40, 60, 40])`) the instant a valid sync key QR code is recognized.
     Why: Gives immediate physical confirmation on mobile devices so users know their scan succeeded without looking away from their target screen.
     How: Call `navigator.vibrate?.([40, 60, 40])` inside `handleKeyScanned` in `SyncQrModal.svelte` guarded by feature-detection.
-22. Add Auto-Hyphenation and Space-Stripping Paste Filter in `SyncKeyOnboarding.svelte` — Priority 73% (High value) [Best practices]
+21. Add Auto-Hyphenation and Space-Stripping Paste Filter in `SyncKeyOnboarding.svelte` — Priority 73% (High value) [Best practices]
     What: Automatically strip whitespace, newlines, and trailing characters, and auto-insert hyphens every 4 Crockford characters if the user pastes an unformatted key.
     Why: Eliminates invalid key format errors caused by accidental spaces or mobile copy-paste artifacts.
     How: Sanitize paste inputs with regex `replace(/[^a-zA-Z0-9]/g, '')` and reformat with chunking in the paste handler before validation.
-23. High-Contrast Inverted Mode for Dark-Theme QR Display — Priority 68% (Nice to have) [Accessibility]
+22. High-Contrast Inverted Mode for Dark-Theme QR Display — Priority 68% (Nice to have) [Accessibility]
     What: Ensure the QR code modal provides an explicit white quiet-zone padding margin and option for inverted dark preview so older phone camera sensors focus cleanly in dark rooms.
     Why: Some low-light mobile cameras struggle to focus on pure black-on-white SVG squares against dark browser backgrounds.
     How: Add 16px solid white background padding (`border-radius: 8px`) around the SVG container in `SyncQrModal.svelte`.
-24. Add Rear vs Front Camera Selector Dropdown for Devices with Multiple Sensors — Priority 64% (Nice to have) [Best practices]
+23. Add Rear vs Front Camera Selector Dropdown for Devices with Multiple Sensors — Priority 64% (Nice to have) [Best practices]
     What: Allow users on multi-camera devices (like tablets or phones with ultra-wide vs main rear lenses) to pick their preferred sensor if `facingMode: { ideal: "environment" }` selects an undesirable lens.
     Why: Avoids blurry focus when devices default to macro or ultra-wide lenses instead of the standard autofocus rear camera.
     How: Query `navigator.mediaDevices.enumerateDevices()`, filter for `videoinput`, and display a camera select dropdown if more than 1 camera exists.
@@ -191,11 +185,6 @@ _Added 2026-11-29 after the `chore/realign-next-1.4` cleanup. All: Status ⏳ Un
     Why: #130 passed every check even though `typescript-eslint` does not support TypeScript 7; a broken toolchain looked green.
     How: run `npm ci --strict-peer-deps` for `apps/web-portal` in CI (or grep the install log for `ERESOLVE overriding`), then fix any existing conflicts it exposes.
     Status: ⏳ Unimplemented. Reason deferred: may expose existing peer conflicts that need their own fixes.
-56. Realign the local `next` branch with GitHub — Priority 40% (Nice to have) [Professionalism]
-    What: the local `next` still holds 7 commits that reached `origin/next` under new hashes, so `git pull` refuses to fast-forward.
-    Why: the next agent who runs `git switch next && git pull` hits a "diverging branches" error and may merge duplicates.
-    How: confirm `git log origin/next..next` lists only those 7 docs/release commits, then `git switch next && git reset --hard origin/next`.
-    Status: ⏳ Unimplemented. Reason deferred: rewrites a local branch; needs owner OK.
 
 _Added 2026-12-25 after finalizing the store publishing automation docs. All: Status ⏳ Unimplemented._
 
