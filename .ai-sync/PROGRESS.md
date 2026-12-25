@@ -1,30 +1,27 @@
-## 1.4.0 — in development on `next` (updated 2026-12-24)
+## 1.4.0 — released on `main` (2026-12-25)
 
-1.4.0 is the upcoming release. It ships only when the owner asks; the owner merges the
-release PR to `main`.
+1.4.0 shipped via PR #196 (`release/v1.4.0 → main`) and tag `v1.4.0`.
 
-- [x] Security & Dependabot cleanup (#165, #166) — 0 open Dependabot/CodeQL alerts, 0 open PRs
+- [x] Normalized MIT `LICENSE` and moved upstream attribution to `NOTICE` (#197)
+- [x] Security & Dependabot cleanup (#165, #166) — 0 open Dependabot/CodeQL alerts, 0 vulnerabilities across all 3 trees
 - [x] Popup & context-menu tab capture reliability fixes (#167)
-- [x] Fix Google HTTP 400 URL overflow on "Play All" for large local playlists (#168)
+- [x] Fix Google HTTP 400 URL overflow on "Play All" for large local playlists (#168, #194)
 - [x] Auto-prune deleted playlists from pinned sidebar favorites & reactive sidebar reload (#169)
-- [x] Playlist Editor quick Manage (`#/manage?select=<id>`) & Delete actions + auto-incremented default names (#170)
-- [x] Live watched status & percentage badge + thumbnail progress bar on Playlist Editor rows (#171)
-- [x] Multi-format playlist export & import (JSON, CSV, M3U) in Manage and Settings (#172, closes #135)
-- [x] Durable background metadata enrichment queue with MV3 alarm resume & live editor refresh (#173)
-- [x] Web Portal Stable/Beta channel toggle (`/api/releases`) + unlisted Firefox Beta `.xpi` pipeline & `/api/firefox-beta-updates` (#174)
-- [x] First signed unlisted Firefox Beta `.xpi` published (`1.4.0-beta.34` via `AMO_API_KEY`/`AMO_API_SECRET` secrets)
-- [x] Web Portal single-row browser buttons, cleaner Stable/Beta disclosure UX, Star CTA, and em-dash removal across portal & user docs (#176)
+- [x] Playlist Editor quick Manage (`#/manage?select=<id>`) action & auto-incremented default names (#170, #189)
+- [x] Live watched status, playtime summaries & playlist-level progress bars across Editor/Saved/History (#171, #192)
+- [x] Multi-format playlist export & import (JSON, CSV, M3U) in Manage and Settings (#172, #194, closes #135)
+- [x] Durable background metadata enrichment queue, Watch-page fallback + diagnostics & Settings toggle (#173, #190, #194)
+- [x] Web Portal Stable/Beta channel toggle with auto-hide, custom domain `iypm.mawqiei.net`, theme/i18n, security headers, server-cached stars & Firefox Beta `.xpi` pipeline (#174, #176, #180, #186, #187, #195)
 - [x] Full `/playlist?list=...` support in Save Current Playlist without playing a video first (#177)
-- [x] Full integrated `next` verification (`npm run check` 99 files / 845 tests, `npm run build`, `npm run test:extension` 102 checks, `npm run test:visual` 24/24, cross-device 320px–1440px responsive check)
+- [x] Theme & color consistency gates (`verify-theme-tokens.js` + `verify-theme-contrast.js`, #188)
+- [x] Sync v2 playback-tick coalescing, transient key filtering, unified `local_yt_history` backup schema, watch-tracker/OAuth/cache-prune hardening (#191, #194)
+- [x] Store publishing automation, hardened publish scripts, verified 9/9 repository secrets (including `CWS_EXTENSION_ID`), updated Firefox/Edge metadata & Privacy Policy (#185, #195)
+- [x] Closed superseded web-portal-only PR #178 (changes ship with full v1.4.0 release)
 - [x] Microsoft Edge live; README, web portal, user guide and support docs link the Edge store
-- [x] Approval-gated store publishing job (`publish-stores`) and `publish:*` scripts
 - [x] Android/TV companion parked on `feat/android-tv-companion` and removed from `next`
 - [x] CI on Node 24 / npm 11; lockfile gate; audit gates restored; Dependabot config trimmed
-- [x] Web Portal footer Theme switcher (System / Light / Dark, SSR zero-flash via `iypm_theme`) + Language selector & 6-language translations (`en`, `es`, `fr`, `de`, `ar` RTL, `ja`, SSR via `iypm_locale`) on `feat/portal-theme-i18n`
 - [ ] Future: commission or craft a higher-quality bespoke `IYPM` logo redesign (initial AI-generated candidates rejected as too generic/cheap; keep current `icon-master.png` until a better design is ready), then regenerate portal (`npm run assets:portal`) and browser extension/store icons
-- [ ] Owner: review/merge web-portal-only PR #178 into `main` to publish the Stable/Beta UI and `/api/firefox-beta-updates` to `https://iypm.vercel.app`
-- [ ] Store secrets for `publish-stores` (see `docs/TODO_RELEASE_AUTOMATION.md`)
-- [ ] Owner: test Beta prerelease and trigger v1.4.0 release PR to `main` when ready
+- [ ] Owner: squash-merge `release/v1.4.0 → main`, push tag `v1.4.0`, merge `origin/main` into `next`, and approve `store-release` in GitHub Actions
 
 ## Android phone / TV companion — ON HOLD
 

@@ -3,6 +3,33 @@
 > State, not narrative. Older entries (2026-11-01 … 2026-11-06) were retired to
 > `HISTORY.md` on 2026-11-29. Trust this file until the repo disagrees.
 
+## Snapshot (2026-12-25)
+
+| Item                        | State                                                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`                      | **v1.4.0** (released 2026-12-25 via PR #196, tag `v1.4.0`)                                                                               |
+| `next`                      | `71e67c9` (synced with `main` after v1.4.0 release) — all v1.4.0 features, audit fixes, MIT `LICENSE`/`NOTICE`, and docs landed          |
+| Open PRs / Alerts           | 0 open PRs, 0 Dependabot alerts, 0 CodeQL alerts, 0 npm vulnerabilities across all 3 trees                                               |
+| Store Secrets (`gh`)        | **9/9 configured** as repository secrets (`CWS_EXTENSION_ID` verified 2026-12-25); `store-release` approval gate active                  |
+| `feat/android-tv-companion` | **parked** Android phone/TV prototype, from `next` @ `89dc96f`. On hold by owner; do not merge to next                                   |
+| `feat/sync-usage-stats`     | Local unpushed branch (`e673fe6`, 6 commits, includes `AGENTS.md` + unapplied SQL migrations `0005–0007`) — preserved for future release |
+| Stores                      | Chrome, Edge, Firefox listings live; v1.4.0 submits automatically after `v1.4.0` tag + `store-release` approval                          |
+
+## 2026-12-25 — v1.4.0 Release Shipped
+
+- **Merged PRs into `next` (`71e67c9`):**
+  - **#185–#190**: release automation docs, portal auto-hide Beta channel, custom domain `iypm.mawqiei.net`, theme/color consistency gates (`verify-theme-tokens.js` + `verify-theme-contrast.js`), removed PlaylistEditor direct Delete button, and Watch-page metadata extraction + CodeQL single-pass HTML entity decoder.
+  - **#191–#193**: Sync v2 playback-tick coalescing & `ruleTrackDuringPlayback` fix; playlist watch-progress playtime & playlist-level progress summaries; cleaned `AGENTS.md` session-notice rule.
+  - **#194** (`340df11`): unified `local_yt_history` backup export/import schema, ignored transient sync keys, fixed `pruneStaleMetadataCache()` for `yph_metadata_db_v2`, guarded `watch-tracker.js` async SPA navigations & `resumeTimeout`, aligned `HistorySettings.svelte` default, fixed M3U `-1` duration / CSV metadata round-trips / JSON validation / `cacheScrapedMetadata` merge, fixed `play-all-urls.ts` custom host / encoding / chunked `#yph_local_list=`, hardened `background.js` / `context-menus.js` / `youtube-auth.ts`, and added `enableWatchPageScraping` Settings toggle + updated 4 Settings visual baselines.
+  - **#195** (`433fa68`): added Web Portal HTTP security headers, scoped `src/proxy.ts` to `/api/tokens`, removed mock `/api/convert/spotify`, hardened `/api/sync`, moved GitHub stars fetch server-side into `/api/releases`, aligned OG/Twitter metadata, hardened `publish-chrome.js` / `publish-edge.js` / `sync-version.mjs` / `verify-release-artifacts.js`, and updated `docs/firefox-release-metadata.json`, `docs/edge-release-metadata.json`, `docs/PRIVACY_POLICY.md`, `docs/RELEASING.md`, `docs/RELEASE_NOTES.md`, `CHANGELOG.md`, and `SUGGESTIONS.md`.
+  - **#197** (`543b0f0`): normalized `LICENSE` to standard MIT format for GitHub detection and moved upstream attribution to `NOTICE`.
+- **Closed/cleaned:** closed superseded PR #178 (`feat/portal-beta-live-main → main`), deleted stale remote/local branches (`chore/fix-dependabot-vulns`, `feat/v1.4-android-tv-support`, `revert/v1.4.0-release`) and merged worktrees; preserved future feature branches (`feat/android-tv-companion`, `feat/sync-usage-stats`).
+- **Release PR (`release/v1.4.0 → main`, PR #196):** dated `CHANGELOG.md` `[1.4.0] - 2026-12-25`, regenerated `src/generated/release-notes.ts`, created `docs/RELEASE_1.4.0.md`, updated `README.md`, `docs/INDEX.md`, `.ai-sync/HANDOFF.md`, and `.ai-sync/PROGRESS.md`.
+
+**Remaining post-tag owner step:**
+
+- Approve the **`store-release`** environment prompt in GitHub Actions (`release.yml` for tag `v1.4.0`) to submit automatically to Edge, Chrome, and Firefox, then inspect each store step log.
+
 ## Snapshot (2026-12-24)
 
 | Item                        | State                                                                                                                       |

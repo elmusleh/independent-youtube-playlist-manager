@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-25
+
 ### Added
 
 - Playlist watch progress & playtime summaries: video rows in Playlist Editor now include compact watched playtime (`Watched N% · m:ss`) and full `watched / duration` tooltips; Playlist Editor displays a live playlist-level completion/percentage/playtime summary bar; Saved local playlist cards show a live progress strip and completion badge; Watch History rows display matching `✓ Watched` / `Watched N%` badges alongside playtime and clarify Cloud Sync deletion behavior.
@@ -27,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Normalized `LICENSE` to standard MIT format for GitHub license detection and moved upstream attribution to `NOTICE` (#197).
 - Removed the direct `Delete` quick-action button from the Playlist Editor header so destructive playlist deletion stays inside Manage Playlists with multi-step confirmation.
 - Store publishing automation is ready: all nine store credentials (including `CWS_EXTENSION_ID`, verified 2026-12-25) are configured as GitHub remote repository secrets, `publish-chrome.js` / `publish-edge.js` now surface HTTP errors fast on failed store API calls, `sync-version.mjs` keeps portal `FALLBACK_STABLE_TAG` synced on stable versions, and `verify-release-artifacts.js` validates `docs/firefox-release-metadata.json` and portal fallback tag parity.
 - Thumbnail archive settings polish (issue #11): replaced raw checkbox/button with shared `ToggleSwitch` and `SimpleButton`, added compact 16:9 `120x68` JPEG downscaling when archiving thumbnails, and surfaced local thumbnail and metadata cache storage counters in Settings and System Info.
@@ -56,7 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The Android phone/TV companion prototype is on hold and no longer lives on `next`: `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, the web portal `/tv`, `/dashboard` and `/api/pair` routes, and their E2E tests and CI steps. It was never released; the code is preserved on the `feat/android-tv-companion` branch. 1.4.0 is in development and not yet released.
+- The Android phone/TV companion prototype is on hold and no longer lives on `next` or `main`: `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, the web portal `/tv`, `/dashboard` and `/api/pair` routes, and their E2E tests and CI steps. It was never released; the code is preserved on the `feat/android-tv-companion` branch.
 
 ### Security
 
