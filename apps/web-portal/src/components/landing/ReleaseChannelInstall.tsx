@@ -19,22 +19,29 @@ const FIREFOX_AMO_URL = "https://addons.mozilla.org/en-US/firefox/addon/iypm/";
 
 interface ReleaseChannelInstallProps {
   edgeStoreUrl: string;
+  /** Optional pre-fetched summary from parent so the page makes a single /api/releases request. */
+  releases?: ReleaseChannelsSummary | null;
 }
 
-export function ReleaseChannelInstall({ edgeStoreUrl }: ReleaseChannelInstallProps) {
+export function ReleaseChannelInstall({
+  edgeStoreUrl,
+  releases: providedReleases,
+}: ReleaseChannelInstallProps) {
   const { messages } = usePreferences();
   const [channel, setChannel] = useState<Channel>("stable");
   const [showBetaHelp, setShowBetaHelp] = useState(false);
-  const [releases, setReleases] = useState<ReleaseChannelsSummary | null>(null);
+  const [fetchedReleases, setFetchedReleases] = useState<ReleaseChannelsSummary | null>(null);
+  const releases = providedReleases !== undefined ? providedReleases : fetchedReleases;
 
   useEffect(() => {
+    if (providedReleases !== undefined) return;
     fetch("/api/releases")
       .then((res) => (res.ok ? res.json() : null))
       .then((data: ReleaseChannelsSummary | null) => {
-        if (data?.stable) setReleases(data);
+        if (data?.stable) setFetchedReleases(data);
       })
       .catch(() => {});
-  }, []);
+  }, [providedReleases]);
 
   const hasActiveBeta = Boolean(releases?.hasActiveBeta);
   const isBeta = hasActiveBeta && channel === "beta";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   betaTagToNumericVersion,
+  FALLBACK_STABLE_TAG,
   summarizeReleaseChannels,
 } from "../../apps/web-portal/src/lib/releases";
 
@@ -52,7 +53,7 @@ describe("web portal release channels", () => {
 
   it("falls back safely when GitHub releases list is empty", () => {
     const summary = summarizeReleaseChannels([]);
-    expect(summary.stable.tag).toBe("v1.3.0");
+    expect(summary.stable.tag).toBe(FALLBACK_STABLE_TAG);
     expect(summary.beta.tag).toBeNull();
     expect(summary.beta.firefoxXpiUrl).toBeNull();
   });

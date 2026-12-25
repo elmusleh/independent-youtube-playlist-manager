@@ -21,10 +21,9 @@ async function main() {
   });
   if (upload.status !== 202)
     throw new Error(`Edge upload failed: ${upload.status} ${await upload.text()}`);
-  await poll(
-    `${base}/${id}/submissions/draft/package/operations/${upload.headers.get("location")}`,
-    headers
-  );
+  const uploadOp = upload.headers.get("location");
+  if (!uploadOp) throw new Error("Edge upload succeeded without a Location operation ID header.");
+  await poll(`${base}/${id}/submissions/draft/package/operations/${uploadOp}`, headers);
   const submit = await fetch(`${base}/${id}/submissions`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
@@ -32,14 +31,23 @@ async function main() {
   });
   if (submit.status !== 202)
     throw new Error(`Edge submit failed: ${submit.status} ${await submit.text()}`);
-  await poll(`${base}/${id}/submissions/operations/${submit.headers.get("location")}`, headers);
+  const submitOp = submit.headers.get("location");
+  if (!submitOp) throw new Error("Edge submit succeeded without a Location operation ID header.");
+  await poll(`${base}/${id}/submissions/operations/${submitOp}`, headers);
   console.log("Edge submission accepted; awaiting Microsoft review.");
 }
 
 async function poll(url, headers) {
   for (let i = 0; i < 60; i++) {
     const res = await fetch(url, { headers });
-    const body = await res.json().catch(() => ({}));
+    const text = await res.text();
+    if (!res.ok) throw new Error(`Edge operation poll failed (${res.status}): ${text}`);
+    let body = {};
+    try {
+      body = JSON.parse(text);
+    } catch {
+      /* treat non-JSON 2xx as in-progress until status resolves */
+    }
     if (body.status === "Succeeded") return;
     if (body.status === "Failed") throw new Error(`Edge operation failed: ${JSON.stringify(body)}`);
     await new Promise((r) => setTimeout(r, 5000));

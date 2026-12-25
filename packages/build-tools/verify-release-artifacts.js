@@ -98,4 +98,34 @@ for (const relPath of edgeMeta.assets.screenshots) {
   }
 }
 
+// 5. Firefox AMO release metadata sanity check
+const firefoxMetaPath = path.join(root, "docs/firefox-release-metadata.json");
+if (!fs.existsSync(firefoxMetaPath)) {
+  fail("Missing docs/firefox-release-metadata.json");
+}
+const firefoxMeta = JSON.parse(fs.readFileSync(firefoxMetaPath, "utf8"));
+const ffReleaseNotes = firefoxMeta?.version?.release_notes?.["en-US"] || "";
+const ffApprovalNotes = firefoxMeta?.version?.approval_notes || "";
+if (!ffReleaseNotes.trim()) {
+  fail('docs/firefox-release-metadata.json is missing version.release_notes["en-US"]');
+}
+for (const stalePattern of [/candidate 1\.1\.0/i, /\b120 unit tests\b/i, /\bNode\.js 22\b/i]) {
+  if (stalePattern.test(ffApprovalNotes)) {
+    fail(
+      `docs/firefox-release-metadata.json approval_notes contains stale reference matching ${stalePattern}`
+    );
+  }
+}
+
+// 6. Web portal FALLBACK_STABLE_TAG matches base X.Y.Z version
+const portalReleasesPath = path.join(root, "apps/web-portal/src/lib/releases.ts");
+const portalReleasesSrc = fs.readFileSync(portalReleasesPath, "utf8");
+const baseSemver = pkg.version.split(".").slice(0, 3).join(".");
+const fallbackMatch = portalReleasesSrc.match(/export const FALLBACK_STABLE_TAG = "(v[^"]+)";/);
+if (!fallbackMatch || fallbackMatch[1] !== `v${baseSemver}`) {
+  fail(
+    `apps/web-portal/src/lib/releases.ts FALLBACK_STABLE_TAG (${fallbackMatch?.[1] || "missing"}) does not match v${baseSemver}`
+  );
+}
+
 console.log(`PASS: Release artifacts verified cleanly for version ${pkg.version}.`);

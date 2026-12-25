@@ -3,6 +3,8 @@ import { verifyExtensionToken, getSupabaseAdminClient, isSupabaseConfigured } fr
 
 export const dynamic = "force-dynamic";
 
+const MAX_SYNC_PAYLOAD_BYTES = 5 * 1024 * 1024; // 5 MiB ceiling per snapshot
+
 // GET /api/sync: Pull latest snapshot
 export async function GET(req: NextRequest) {
   if (!isSupabaseConfigured)
@@ -29,13 +31,14 @@ export async function GET(req: NextRequest) {
       .maybeSingle();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("[/api/sync] GET failed:", error.message);
+      return NextResponse.json({ error: "Failed to load cloud snapshot." }, { status: 500 });
     }
 
     return NextResponse.json({ status: "success", snapshot });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Sync error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[/api/sync] GET exception:", err);
+    return NextResponse.json({ error: "Sync request failed." }, { status: 500 });
   }
 }
 
@@ -44,7 +47,7 @@ export async function POST(req: NextRequest) {
   if (!isSupabaseConfigured)
     return NextResponse.json({ error: "Cloud sync is not configured." }, { status: 503 });
   const authHeader = req.headers.get("authorization") || "";
-  const token = authHeader.replace("Bearer ", "").trim();
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
 
   const { userId, valid } = await verifyExtensionToken(token);
   if (!valid) {
@@ -68,6 +71,12 @@ export async function POST(req: NextRequest) {
         ? Object.keys(payload.metadataCache).length
         : 0;
     const sizeBytes = Buffer.byteLength(JSON.stringify(payload), "utf8");
+    if (sizeBytes > MAX_SYNC_PAYLOAD_BYTES) {
+      return NextResponse.json(
+        { error: "Payload exceeds the 5 MB snapshot limit." },
+        { status: 413 }
+      );
+    }
 
     const supabase = getSupabaseAdminClient();
 
@@ -86,7 +95,8 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (snapshotError) {
-      return NextResponse.json({ error: snapshotError.message }, { status: 500 });
+      console.error("[/api/sync] POST failed:", snapshotError.message);
+      return NextResponse.json({ error: "Failed to save cloud snapshot." }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -98,7 +108,7 @@ export async function POST(req: NextRequest) {
       sizeBytes,
     });
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : "Internal error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[/api/sync] POST exception:", err);
+    return NextResponse.json({ error: "Sync request failed." }, { status: 500 });
   }
 }
