@@ -74,11 +74,11 @@
   .camera-diagnostic-card {
     width: 100%;
     max-width: 360px;
-    background: var(--danger-bg, #fee2e2);
-    border: 1px solid var(--danger-border, #fca5a5);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
     border-radius: 10px;
     padding: 12px 14px;
-    color: var(--danger-color, #991b1b);
+    color: var(--danger-color);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -102,7 +102,7 @@
   .header-text strong {
     display: block;
     font-size: 0.92rem;
-    color: var(--danger-color, #991b1b);
+    color: var(--danger-color);
     margin-bottom: 2px;
   }
   .error-msg {
@@ -112,12 +112,13 @@
     word-break: break-word;
   }
   .permission-guide {
-    background: rgba(255, 255, 255, 0.65);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--danger-border);
     border-radius: 6px;
     padding: 8px 10px;
     font-size: 0.8rem;
     line-height: 1.35;
-    color: #450a0a;
+    color: var(--text-color);
   }
   .guide-title {
     margin: 0 0 4px;

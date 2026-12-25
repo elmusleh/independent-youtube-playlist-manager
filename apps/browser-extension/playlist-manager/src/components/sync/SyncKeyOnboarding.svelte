@@ -76,13 +76,14 @@
     display: flex;
     flex-direction: column;
     padding: 1rem;
-    border: 1px solid var(--border-color, #e5e7eb);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--card-bg, #fafafa);
+    background: var(--color-bg-secondary);
+    color: var(--text-color);
     gap: 0.75rem;
   }
   .choice-card.highlight {
-    border-color: var(--primary-color, #3b82f6);
+    border-color: var(--active-text-color);
   }
   .choice-header {
     display: flex;
@@ -93,6 +94,7 @@
     margin: 0;
     font-size: 1rem;
     font-weight: 600;
+    color: var(--text-color);
   }
   .choice-num {
     font-size: 0.75rem;
@@ -100,13 +102,13 @@
     text-transform: uppercase;
     padding: 2px 6px;
     border-radius: 4px;
-    background: var(--active-bg-color, #e0e7ff);
-    color: var(--primary-color, #3b82f6);
+    background: var(--active-bg-color);
+    color: var(--active-text-color);
   }
   .choice-desc {
     margin: 0;
     font-size: 0.85rem;
-    color: var(--text-muted, #6b7280);
+    color: var(--text-muted);
     line-height: 1.4;
     flex-grow: 1;
   }
@@ -126,13 +128,13 @@
     padding: 0.45rem 0.65rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.82rem;
-    border: 1px solid var(--border-color, #d1d5db);
+    border: 1px solid var(--border-color);
     border-radius: 6px;
-    background: var(--input-bg, #fff);
-    color: var(--text-color, #111);
+    background: var(--color-bg-primary);
+    color: var(--text-color);
   }
   .error-text {
-    color: var(--danger, #ef4444);
+    color: var(--danger-color);
     font-size: 0.82rem;
     margin: 0;
   }
