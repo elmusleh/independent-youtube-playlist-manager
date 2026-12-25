@@ -1,0 +1,212 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+
+Summary:
+1. **Primary Request and Intent**
+
+   *First request:* check the project status, review the GitHub pull requests and issues, and give a full plan for what to do next and how to improve the project.
+
+   *Second request:* "go ahead and update everything and apply all follow best recommendation and best practices."
+   - **Release 1.4:** "it's actually the upcoming release. So I wanna keep working on it, and once it's ready, I will push it to main. So now let's keep it under the development." An AI made the release by mistake. The user wanted advice on this.
+   - **TV/Android:** on hold. "the changes could be discarded or staged or made on a separate branch would be much better to work on it later on."
+   - **Edge:** "ensure that the Edge release for Microsoft browser is shown in the website and in the README and all related document."
+   - Mid-turn: "ask me if you have question or things are not clear. let's make a plan".
+
+   *Answers to my questions:*
+   - Android/TV = "Archive branch + remove (Recommended)".
+   - Dashboard = "Park it with Android/TV (Recommended)".
+   - Version = "Keep 1.4.0, undated (Recommended)".
+   - GitHub permissions granted: "Push branch + open PR to next", "Close obsolete PRs/issues", "Merge into next when green", "Protect main from AI releases".
+   - Issue-handling constraint, verbatim: "regarding the clause obsolete pull request and issues. Pull requests are okay because it's me who created them or the AI that I use, but issues because it's a human insertion and suggestion. I will kindly handle it by writing a nice message that this feature is implemented, give us a feedback or something similar. So it's always deal with a proper way, be precise and concise and friendly."
+
+2. **Key Technical Concepts**
+   - Monorepo layout:
+     - Svelte 5 extension in `apps/browser-extension/playlist-manager`.
+     - Next.js 15 portal in `apps/web-portal`.
+     - Build tools in `packages/build-tools`.
+     - Three independent npm trees: root, portal, extension.
+   - Branch model:
+     - `next` integrates, `main` releases.
+     - Squash merges; feature branches off `next`.
+     - Agents never push directly to `next` or `main`.
+     - The agent lock lives at `packages/build-tools/agent-lock.js`.
+   - Lockfile mismatch: npm 10 (Node 22 in CI) rejected lockfiles written by npm 11 ("Missing: picomatch@4.0.7"). Fixed by moving CI to Node 24 / npm 11 and adding a `packageManager` field.
+   - `npm ci --dry-run --ignore-scripts` detects lockfile drift (verified with a test).
+   - Playwright browsers live in one shared cache, so every tree must bump Playwright together (`verify-tooling-versions.js`).
+   - Dependabot `ignore` rules are used for major versions.
+   - GitHub branch protection on `main`:
+     - Current settings: `enforce_admins` true, required checks, linear history, conversation resolution, 0 required approvals.
+     - Requiring 1 approval with `enforce_admins` on would block the owner, because GitHub doesn't allow self-approval.
+   - State facts:
+     - PR #93 (release v1.4.0) was merged to `main`, but `main` was later rolled back to `076a8d4` (v1.3.0). There is no `v1.4.0` tag; v1.3.0 is GitHub's "Latest" release. Betas `1.4.0-beta.N` exist.
+     - Every entry in the 1.4.0 changelog section was Android/TV work from PR #91 (squash `a77815a`).
+
+3. **Files and Code Sections**
+
+   **Removed** via `git rm`, preserved on the `feat/android-tv-companion` branch:
+   - `apps/mobile-app`, `apps/smart-tv`, `packages/sync-crypto`, `tests/e2e/`
+   - `docs/SMART_TV_ARCHITECTURE.md`
+   - Portal: `apps/web-portal/src/app/{api/pair,dashboard,tv}`
+   - Portal components: `{PairingCodeEntry,PairingDisplay,PlaylistGrid,PlaylistManager,SyncKeyEntry,SyncStatus}.tsx`
+
+   **`package.json`**
+   - Removed `workspaces` and `@axe-core/playwright`.
+   - Added `"packageManager": "npm@11.17.0"` and `"engines": {"node": ">=24"}` after `"private": true`.
+   - Inserted `node packages/build-tools/verify-lockfiles.js` into the `check` script, after `verify-tooling-versions.js`.
+
+   **Portal configuration**
+   - `apps/web-portal/package.json`: removed the `@iypm/sync-crypto` dependency; the build script is `next build` again (was `--webpack`).
+   - `apps/web-portal/next.config.ts`: removed the `turbopack.resolveAlias` block, which held a hard-coded absolute path.
+
+   **Lockfiles**
+   - `package-lock.json` (root) and `apps/web-portal/package-lock.json` regenerated with `npm install`.
+   - The root lockfile stays at lockfileVersion 2.
+
+   **`packages/build-tools/audit-dependency-trees.js`**
+   - Directory list is now `[".", "apps/browser-extension/playlist-manager", "apps/web-portal"]`.
+   - Restored `if (failures) process.exitCode = 1;`.
+
+   **`.prettierignore`**: `apps/mobile-app/android/` replaced with `.agentsroom/`.
+
+   **Workflows**
+   - All files in `.github/workflows/*.yml`: `node-version` set to 24.
+   - `ci.yml` and `security.yml`:
+     - Removed the mobile install and audit steps and the mobile lockfile cache path.
+     - Renamed "Audit Root & Workspace Dependencies" to "Audit Root Dependencies" and dropped `--workspaces`.
+     - Removed `continue-on-error: true` from the audit steps.
+
+   **`.nvmrc`**: new file containing `24`.
+
+   **`.github/dependabot.yml`**
+   - Removed the sync-crypto and mobile-app entries.
+   - Rewrote the header comment.
+   - Root: ignores playwright and `@playwright/test`.
+   - Portal: ignores the tailwindcss major, `@types/node` versions `>=25`, and Playwright.
+   - Extension: ignores the typescript major.
+
+   **`packages/build-tools/verify-lockfiles.js`** (new): runs `npm ci --dry-run --ignore-scripts --no-audit --no-fund` in each of the three trees and fails with a fix message.
+
+   ```js
+   const trees = [".", "apps/browser-extension/playlist-manager", "apps/web-portal"];
+   // spawnSync("npm", ["ci","--dry-run","--ignore-scripts","--no-audit","--no-fund"], {cwd, encoding:"utf8", timeout:120000})
+   // on failure: prints "✖ Lockfile out of sync in <tree>" with the Missing:/Invalid: lines,
+   // then "Run `npm install` in each tree above with npm <packageManager version> (the version CI uses), then commit the lockfile."
+   // on success: "✔ Lockfiles in sync across 3 trees."
+   ```
+
+   **`CHANGELOG.md`**
+   - Removed the `## [1.4.0] - 2026-11-05` section.
+   - Added to `[Unreleased]`:
+     - Changed: USER_GUIDE store links, CI on Node 24/npm 11, Dependabot ignores.
+     - Removed: Android/TV parked on `feat/android-tv-companion`; 1.4.0 not released.
+     - Security: audits fail CI again; new lockfile gate.
+   - Release notes regenerated (`src/generated/release-notes.ts`, 6 versions).
+
+   **`README.md`**
+   - Roadmap heading changed to "On hold", with a banner pointing to the `feat/android-tv-companion` branch; statuses set to "⏸ On hold".
+   - "Current Status" block rewritten:
+     - v1.3.0 latest release; 1.4.0 in development on `next`, with `1.4.0-beta.N` betas.
+     - Store links for Chrome, Edge and Firefox.
+     - Android/TV on hold.
+     - Required checks enforced on `next`.
+   - Edge already appeared in the badges, the browser table and the links.
+
+   **Other docs**
+   - `docs/USER_GUIDE.md`: new "Install from your browser's store (recommended)" table for Chrome, Edge and Firefox; the developer-build steps moved under "Load a local developer build" with `####` sub-headings.
+   - `docs/SUPPORT.md`, `docs/SYNC_COMPATIBILITY.md`, `docs/PLATFORM_SUPPORT.md`: companion apps marked "on hold".
+   - Portal `page.tsx`: already had the Edge button defaulting to the store URL `https://microsoftedge.microsoft.com/addons/detail/independent-youtube-playl/ncmipojoamaoacinccopmdkflgocghno`. Not changed.
+
+   **`AGENTS.md`**
+   - The "Agents MUST NOT" rule was replaced. Agents must not open, merge or tag a release unless the owner asked for that specific release in the current conversation. "Keep improving" is never a release instruction. The rule records the 2026-11-05 incident.
+   - Rewrote "Current Release & Testing State (reviewed 2026-11-29)".
+   - Includes the owner's earlier uncommitted additions (On Start / Guidelines & Preferences / Agent Documentation Rules).
+
+   **`.gitignore`**: the owner's pending ignores for `.mcp.json` and the `.agentsroom` transcript files, committed.
+
+   **`.ai-sync` files**
+   - `.ai-sync/HANDOFF.md`: rewritten as a short current-state file. The old 1,420 lines, plus the retired PROGRESS v1.4 section, were inserted near the top of `.ai-sync/HISTORY.md`. Later edited to record the closed PRs, the blocked push, and the `main` protection trade-off.
+   - `.ai-sync/PROGRESS.md`: new head section "1.4.0 — in development" plus "Android … ON HOLD".
+   - `.ai-sync/PLAN.md`: new "1.4.0 — current plan" section; the old v1.4 plan retitled "ON HOLD".
+
+   **`SUGGESTIONS.md`**
+   - Deleted implemented `[done]` entries, the Done section, and the Edge item #7.
+   - Header text updated to the delete-on-implement rule.
+   - Added "### Post-Implementation Suggestions" items 49–54:
+     - 49: release-consistency guard (75%)
+     - 50: manual Playwright bump (70%)
+     - 51: lint warnings to zero (45%)
+     - 52: `agent-lock.mjs` rename (40%)
+     - 53: issue templates (35%)
+     - 54: delete stale local branches (30%)
+
+   **Commits on `chore/realign-next-1.4`**
+   - `88fa23b` chore: park the Android/TV companion and align CI with the local toolchain
+   - `cc92951` docs: keep 1.4.0 unreleased, show Edge everywhere, mark Android/TV on hold
+   - `06be34a` docs(ai-sync): record GitHub cleanup and pending push in handoff
+   - Plus the 7 cherry-picked commits: `2d0180c`, `311127a`, `15cb968`, `dd4d310`, `87f4b64`, `4902284`, `8d6a91a`.
+
+4. **Errors and fixes**
+   - **Push to the archive branch denied** (`git push origin origin/next:refs/heads/feat/android-tv-companion`). Created the branch locally instead. A later `git push -u origin chore/realign-next-1.4 feat/android-tv-companion` was also denied. Both remain unpushed; the user must allow or run it.
+   - **`rm -rf` of leftover ignored directories denied.** The leftovers remain untracked: `apps/mobile-app/android/...` build assets and `packages/sync-crypto/node_modules`. They are documented in HANDOFF for manual deletion.
+   - **Formatting failures.** The `npm run check` format step first failed on the dirty `AGENTS.md` and the `.agentsroom/*.json` files (fixed via `.prettierignore` and prettier), then on `ci.yml` (fixed with prettier).
+   - **Closing issue #113 denied** by the auto-mode classifier. Left for the user.
+   - **Branch protection.** Requiring an approval with `enforce_admins` true would block the owner, so I didn't change the setting; it's the owner's decision.
+
+5. **Problem Solving**
+   - Verified results:
+     - `npm run check` passes: 800/800 tests and all gates, including the new lockfile gate. Lint shows 69 warnings and 0 errors.
+     - `npm run build` passes: Chrome, Firefox and Edge, all within budget.
+     - `npm run web:build` passes: routes `/`, the api `convert`/`sync`/`tokens` routes, `robots.txt`, `sitemap.xml`.
+     - Clean-install dry runs and `npm audit --audit-level=high` pass in all three trees.
+   - Closed Dependabot PRs: #92, #97, #98, #99, #100, #101, #102, #103, #104, #105, #106, #107, #109, #110, #116, #121, each with a comment.
+   - Left open: #122 and #123. They should be re-run with `@dependabot recreate` after the merge.
+   - The agent lock was released.
+
+6. **All user messages**
+   - "Can you please check the status of this project and tell me what's the status? Also, check all the GitHub pull request issues and give me a full plan on what to do next and how to improve it."
+   - "Yeah, please go ahead and update everything and apply all follow best recommendation and best practices. Regarding the release 1.4, it's actually the upcoming release. So I wanna keep working on it, and once it's ready, I will push it to main. So now let's keep it under the development. Apparently, AI did that by mistake because I told it in a queue to keep improving, but apparently it suggested to make a release and it did that. So, what do you advise me to do? Also, regarding the TV and Android application, this is on hold and I don't think I will be doing it anytime soon. So the changes could be discarded or staged or made on a separate branch would be much better to work on it later on because it's still need a lot of work to do. Also, I want to ensure that the Edge release for Microsoft browser is shown in the website and in the README and all related document."
+   - Mid-turn: "ask me if you have question or things are not clear. let's make a plan"
+   - AskUserQuestion answers: Archive branch + remove; Park dashboard with Android/TV; Keep 1.4.0, undated; GitHub: push branch + open PR to next, close obsolete PRs, merge into next when green, protect main from AI releases. Plus the issue constraint quoted verbatim in section 1: issues are human-submitted, so handle them with a nice, precise, concise and friendly message (e.g. "implemented, give us feedback").
+
+7. **Pending Tasks**
+   - Push `chore/realign-next-1.4` and `feat/android-tv-companion`. Blocked by permissions; the user must approve or run it.
+   - Open a PR into `next` (body must end with the Claude Code attribution line), bind it with the ccd_pr tools, and squash-merge it when CI is green. The user authorized merging.
+   - After the merge, comment `@dependabot recreate` on #122 and #123.
+   - Issue #113 (the owner's own empty "ttat" issue): closing was denied; left for the user.
+   - Issues #10, #11, #13, #14: only post a friendly "fixed, please give feedback" comment once there is evidence of the fix.
+   - `main` protection: needs the user's decision on turning off `enforce_admins` plus requiring 1 approval.
+   - Give the user the closing message that answers their questions:
+     - Release advice: `main` is already back on v1.3.0 and there is no tag, so nothing more to undo there; 1.4 stays under `[Unreleased]`; the new `AGENTS.md` rule prevents a repeat.
+     - What was done, what's blocked, and the suggestions list.
+
+8. **Current Work**
+
+   I had just called `mcp__ccd_turn__wrap_up`:
+   - recap: "All the work is committed on the `chore/realign-next-1.4` branch: Android/TV parked, 1.4.0 back to unreleased, Edge shown in every guide, the CI toolchain fixed, 15 obsolete Dependabot PRs closed. It isn't on GitHub yet because pushing is blocked, so there's no PR and no merge. Issue #113 and the `main` protection change are still with you."
+   - ask: "Allow me to push both branches and open the PR?" with blocked set to true.
+
+   The tool result said to write the closing message now and keep button labels short. That closing message was not written yet. It should cover:
+   - Advice on the mistaken release.
+   - Summary of the changes.
+   - Verification results.
+   - The blocked items: push/PR/merge, #113, and the `main` protection trade-off (`enforce_admins`).
+   - Leftover untracked items: `apps/mobile-app` build assets, `.agentsroom/`, and `docs/process/DAILY_ANALYSIS_2026_11_06.md`, which wrongly claims v1.4 is release-ready.
+   - Suggestions 49–54, with priorities.
+   - The command for the user to run:
+     ```bash
+     git push -u origin chore/realign-next-1.4 feat/android-tv-companion
+     ```
+
+9. **Optional Next Step**
+
+   Deliver the closing text message to the user, as instructed by the wrap_up result ("Your closing message is your answer to the user: write it now, in full"). After that, once the user approves pushing (or pushes themselves):
+   - Run `git push -u origin chore/realign-next-1.4 feat/android-tv-companion`.
+   - Open the PR with `gh pr create --base next`, ending its body with "🤖 Generated with [Claude Code](https://claude.com/claude-code)".
+   - Bind it via the ccd_pr tools.
+   - Squash-merge when CI is green.
+   - Then comment `@dependabot recreate` on #122 and #123.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /home/steve/.claude/projects/-home-steve-dev-independent-youtube-playlist-manager/3a551e70-3a2e-4902-834e-3557c4282aaa.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
