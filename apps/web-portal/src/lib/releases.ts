@@ -13,6 +13,8 @@ export interface GitHubReleaseItem {
 }
 
 export interface ReleaseChannelsSummary {
+  /** True only when a published prerelease is strictly newer than the latest stable release. */
+  hasActiveBeta: boolean;
   stable: {
     tag: string;
     publishedAt: string | null;
@@ -30,9 +32,73 @@ export interface ReleaseChannelsSummary {
   };
 }
 
+export const FALLBACK_STABLE_TAG = "v1.3.0";
 export const REPO_RELEASES_URL =
   "https://github.com/elmusleh/independent-youtube-playlist-manager/releases";
+export const GITHUB_RELEASES_API =
+  "https://api.github.com/repos/elmusleh/independent-youtube-playlist-manager/releases?per_page=15";
+export const RELEASES_REVALIDATE_SECONDS = 300;
 export const FIREFOX_BETA_GECKO_ID = "independent-yt-playlist-manager-beta@elmusleh.github.io";
+
+interface ParsedSemver {
+  major: number;
+  minor: number;
+  patch: number;
+  prerelease: number | null;
+}
+
+function parseReleaseTag(tag: string | null | undefined): ParsedSemver | null {
+  if (!tag) return null;
+  const clean = tag.trim().replace(/^v/i, "");
+  const m = clean.match(/^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/i);
+  if (!m) return null;
+  return {
+    major: Number(m[1]),
+    minor: Number(m[2]),
+    patch: Number(m[3]),
+    prerelease: m[4] !== undefined ? Number(m[4]) : null,
+  };
+}
+
+/**
+ * Returns true only when `betaTag` is strictly newer than `stableTag` under semver precedence.
+ * For example, `1.4.0-beta.34` is newer than `v1.3.0`, older than `v1.4.0`, and `1.5.0-beta.1` is newer than `v1.4.0`.
+ */
+export function isBetaNewerThanStable(
+  betaTag: string | null | undefined,
+  stableTag: string | null | undefined
+): boolean {
+  const beta = parseReleaseTag(betaTag);
+  if (!beta) return false;
+  const stable = parseReleaseTag(stableTag);
+  if (!stable) return true;
+
+  if (beta.major !== stable.major) return beta.major > stable.major;
+  if (beta.minor !== stable.minor) return beta.minor > stable.minor;
+  if (beta.patch !== stable.patch) return beta.patch > stable.patch;
+
+  if (stable.prerelease === null) return false;
+  if (beta.prerelease === null) return true;
+  return beta.prerelease > stable.prerelease;
+}
+
+/** Fetch recent GitHub releases with optional GITHUB_TOKEN auth to avoid unauthenticated rate limits. */
+export async function fetchGitHubReleases(): Promise<GitHubReleaseItem[] | null> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "IYPM-Web-Portal",
+  };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+
+  const res = await fetch(GITHUB_RELEASES_API, {
+    headers,
+    next: { revalidate: RELEASES_REVALIDATE_SECONDS },
+  });
+  if (!res.ok) return null;
+  return (await res.json()) as GitHubReleaseItem[];
+}
 
 /** Convert a beta tag like `1.4.0-beta.17` into the numeric Gecko manifest version `1.4.0.17`. */
 export function betaTagToNumericVersion(tag: string | null): string | null {
@@ -54,16 +120,21 @@ export function summarizeReleaseChannels(releases: GitHubReleaseItem[]): Release
   const stableRel = published.find((r) => !r.prerelease);
   const betaRel = published.find((r) => r.prerelease);
 
+  const stableTag = stableRel?.tag_name || FALLBACK_STABLE_TAG;
+  const betaTag = betaRel?.tag_name || null;
+  const hasActiveBeta = Boolean(betaRel && isBetaNewerThanStable(betaTag, stableTag));
+
   const betaAssets = betaRel?.assets;
   return {
+    hasActiveBeta,
     stable: {
-      tag: stableRel?.tag_name || "v1.3.0",
+      tag: stableTag,
       publishedAt: stableRel?.published_at || null,
       releaseUrl: stableRel?.html_url || `${REPO_RELEASES_URL}/latest`,
     },
     beta: {
-      tag: betaRel?.tag_name || null,
-      numericVersion: betaTagToNumericVersion(betaRel?.tag_name || null),
+      tag: betaTag,
+      numericVersion: betaTagToNumericVersion(betaTag),
       publishedAt: betaRel?.published_at || null,
       releaseUrl: betaRel?.html_url || REPO_RELEASES_URL,
       firefoxXpiUrl: pickAsset(betaAssets, /\.xpi$/i),
