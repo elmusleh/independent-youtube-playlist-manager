@@ -1,8 +1,22 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_LOCALE, getLocaleMeta, LOCALE_COOKIE, type LocaleCode } from "@/lib/i18n";
-import { DEFAULT_THEME, THEME_COOKIE, type ThemeChoice } from "@/lib/theme";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import {
+  DEFAULT_LOCALE,
+  getLocaleMeta,
+  LOCALE_COOKIE,
+  parseLocale,
+  type LocaleCode,
+} from "@/lib/i18n";
+import { DEFAULT_THEME, parseTheme, THEME_COOKIE, type ThemeChoice } from "@/lib/theme";
 import { getPortalMessages, type PortalMessages } from "@/lib/translations";
 
 interface PreferencesContextValue {
@@ -15,6 +29,36 @@ interface PreferencesContextValue {
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
+const PREFS_CHANGED_EVENT = "iypm:preferences-changed";
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined" || !document.cookie) return null;
+  const parts = document.cookie.split(";");
+  for (const part of parts) {
+    const idx = part.indexOf("=");
+    if (idx > 0 && part.slice(0, idx).trim() === name) {
+      return part.slice(idx + 1).trim();
+    }
+  }
+  return null;
+}
+
+function subscribePreferences(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener(PREFS_CHANGED_EVENT, onChange);
+  return () => {
+    window.removeEventListener(PREFS_CHANGED_EVENT, onChange);
+  };
+}
+
+function getClientLocale(): LocaleCode {
+  return parseLocale(readCookie(LOCALE_COOKIE));
+}
+
+function getClientTheme(): ThemeChoice {
+  return parseTheme(readCookie(THEME_COOKIE));
+}
+
 interface PreferencesProviderProps {
   initialLocale?: LocaleCode;
   initialTheme?: ThemeChoice;
@@ -26,52 +70,61 @@ export function PreferencesProvider({
   initialTheme = DEFAULT_THEME,
   children,
 }: PreferencesProviderProps) {
-  const [locale, setLocale] = useState<LocaleCode>(initialLocale);
-  const [theme, setTheme] = useState<ThemeChoice>(initialTheme);
-  const localeMounted = useRef(false);
-  const themeMounted = useRef(false);
+  const locale = useSyncExternalStore(subscribePreferences, getClientLocale, () => initialLocale);
+  const theme = useSyncExternalStore(subscribePreferences, getClientTheme, () => initialTheme);
+  const themeRafRef = useRef<number | null>(null);
 
   const messages = useMemo(() => getPortalMessages(locale), [locale]);
 
   useEffect(() => {
-    if (!localeMounted.current) {
-      localeMounted.current = true;
-      return;
-    }
     const meta = getLocaleMeta(locale);
-    document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; SameSite=Lax`;
     document.documentElement.lang = locale;
     document.documentElement.dir = meta.dir;
     document.title = getPortalMessages(locale).meta.title;
   }, [locale]);
 
   useEffect(() => {
-    if (!themeMounted.current) {
-      themeMounted.current = true;
-      return;
-    }
+    return () => {
+      if (themeRafRef.current !== null) {
+        window.cancelAnimationFrame(themeRafRef.current);
+      }
+      document.documentElement.classList.remove("theme-switching");
+    };
+  }, []);
+
+  const setLocale = useCallback((next: LocaleCode) => {
+    const meta = getLocaleMeta(next);
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
+    document.documentElement.lang = next;
+    document.documentElement.dir = meta.dir;
+    document.title = getPortalMessages(next).meta.title;
+    window.dispatchEvent(new Event(PREFS_CHANGED_EVENT));
+  }, []);
+
+  const setTheme = useCallback((next: ThemeChoice) => {
     const root = document.documentElement;
+    if (themeRafRef.current !== null) {
+      window.cancelAnimationFrame(themeRafRef.current);
+    }
     root.classList.add("theme-switching");
-    if (theme === "system") {
+    if (next === "system") {
       root.removeAttribute("data-theme");
       document.cookie = `${THEME_COOKIE}=; path=/; max-age=0; SameSite=Lax`;
     } else {
-      root.setAttribute("data-theme", theme);
-      document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+      root.setAttribute("data-theme", next);
+      document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; SameSite=Lax`;
     }
     void root.offsetHeight;
-    const raf = window.requestAnimationFrame(() => {
+    themeRafRef.current = window.requestAnimationFrame(() => {
       root.classList.remove("theme-switching");
+      themeRafRef.current = null;
     });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      root.classList.remove("theme-switching");
-    };
-  }, [theme]);
+    window.dispatchEvent(new Event(PREFS_CHANGED_EVENT));
+  }, []);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({ locale, setLocale, messages, theme, setTheme }),
-    [locale, messages, theme]
+    [locale, setLocale, messages, theme, setTheme]
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;

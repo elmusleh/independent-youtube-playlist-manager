@@ -217,3 +217,37 @@ _Added 2026-12-25 after finalizing the store publishing automation docs. All: St
     What: replace the static "Version 1.2.0" row in the Partner Center identity table with a note that it records the first published listing, plus a link to the live store page.
     Why: the table will drift with every release even though the Store ID, CRX ID and Product ID stay constant.
     How: edit the table in `docs/EDGE_STORE_SUBMISSION.md` to label the version as the first published version and point readers to the store listing or latest release notes. Reason deferred: documentation polish outside the current release-automation scope.
+
+### Post-Implementation Suggestions
+
+_Added 2026-12-26 after hardening portal static caching, CSP, Firewall rate limiting, and cross-platform quota docs. All: Status ⏳ Unimplemented._
+
+63. Unlink `GITHUB_TOKEN` shared env var from `mro-lab-booking` if LabTurns does not call the GitHub API — Priority 55% (Nice to have) [Security]
+    What: remove `mro-lab-booking` from the linked projects of the Team Shared `GITHUB_TOKEN` (`iypm-vercel-releases-readonly`) in Vercel Team Settings if LabTurns never reads `process.env.GITHUB_TOKEN`.
+    Why: follows least-privilege secret scoping so a token created for `iypm` release checks is only exposed to projects that actually need it.
+    How: open Vercel Team → Settings → Environment Variables → Shared → `GITHUB_TOKEN` → Edit → uncheck `mro-lab-booking` and save.
+    Status: ⏳ Unimplemented. Reason deferred: requires confirming LabTurns does not rely on `GITHUB_TOKEN` in any preview/build script.
+
+64. Add a `verify-portal-static`-style prefetch guard in LabTurns CI — Priority 76% (High value) [Best practices]
+    What: add a lightweight unit test or ESLint rule in LabTurns flagging any `<Link` without `prefetch={false}` inside high-fanout components (`SiteFrame`, `SiteNav`, `LabSwitcher`, `ScheduleDayView`, `GroupBlock`).
+    Why: prevents future UI edits from accidentally re-introducing the 31× Function Invocation prefetch storm on Vercel Hobby.
+    How: add a small Vitest test scanning shared layout/schedule components for `<Link` tags missing `prefetch={false}` and run it in `npm run test:unit`.
+    Status: ⏳ Unimplemented. Reason deferred: belongs in the LabTurns repository rather than IYPM.
+
+65. Add a recurring monthly Vercel + Supabase quota ratio audit checklist run — Priority 60% (Nice to have) [Best practices]
+    What: run a 5-minute monthly check comparing Web Analytics page views against Function Invocations, Fluid Active CPU, Data Cache writes, and Supabase DB egress using the new `platform-quota-optimization` skill's audit checklist.
+    Why: catches abnormal ratios (like 31 function calls per page view or 57% cache write churn) weeks before hitting free-tier caps.
+    How: inspect Vercel Usage + Observability and Supabase Reports once a month (or schedule a reminder with `/schedule`) and compare against `references/audit-checklist.md`.
+    Status: ⏳ Unimplemented. Reason deferred: recurring operational cadence for the owner to decide timing.
+
+66. Configure Vercel Log Drains or lightweight error alerting on `/api/releases` 5xx/degraded fallbacks — Priority 48% (Nice to have) [Professionalism]
+    What: track when `/api/releases` or `/api/firefox-beta-updates` serves `no-store` degraded responses (e.g. GitHub API outages or expired PAT).
+    Why: surfaces silent token expiration before users see stale fallback versions or Firefox beta auto-updates stall.
+    How: emit a structured warning log (`console.warn("[portal/releases] degraded fallback", { reason })`) when upstream GitHub fetches fail and monitor it in Vercel Logs.
+    Status: ⏳ Unimplemented. Reason deferred: optional observability polish outside this caching PR.
+
+67. Document portal static-route & CSP invariants in `docs/DEPLOYMENT.md` once `chore/vercel-beta-preview-only` merges — Priority 44% (Nice to have) [Professionalism]
+    What: add a short "Static Landing Page & Security Headers" note to `docs/DEPLOYMENT.md` referencing `verify-portal-static.js` and `src/lib/csp.ts`.
+    Why: gives future contributors quick context without colliding with the open `chore/vercel-beta-preview-only` edits to `docs/DEPLOYMENT.md`.
+    How: after `chore/vercel-beta-preview-only` merges to `next`, add a 6-line section to `docs/DEPLOYMENT.md`.
+    Status: ⏳ Unimplemented. Reason deferred: deferred intentionally to avoid merge conflicts with `chore/vercel-beta-preview-only` (`b6e0ae2`).

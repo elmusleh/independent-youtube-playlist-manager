@@ -14,6 +14,7 @@ import {
   noStoreHeaders,
   pickLatestSignedFirefoxBeta,
   releaseCacheHeaders,
+  RELEASES_REVALIDATE_SECONDS,
   resetReleaseCacheForTests,
   summarizeReleaseChannels,
   type GitHubReleaseItem,
@@ -334,10 +335,11 @@ describe("fetchGitHubReleases & last-known-good fallback", () => {
 
 describe("releaseCacheHeaders & noStoreHeaders", () => {
   it("forces browser revalidation while caching at Vercel and standard CDNs", () => {
+    expect(RELEASES_REVALIDATE_SECONDS).toBe(900);
     expect(releaseCacheHeaders()).toEqual({
       "Cache-Control": "public, max-age=0, must-revalidate",
-      "CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
-      "Vercel-CDN-Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+      "CDN-Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800",
+      "Vercel-CDN-Cache-Control": "public, s-maxage=900, stale-while-revalidate=1800",
     });
   });
 
