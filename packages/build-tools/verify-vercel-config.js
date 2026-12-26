@@ -22,6 +22,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "../..");
 const FORBIDDEN_KEYS = ["rootDirectory"];
+const MAX_COMMAND_LENGTH = 256;
 const SKIP_DIRS = new Set([
   "node_modules",
   ".git",
@@ -43,6 +44,63 @@ function findConfigs(dir, found = []) {
   return found;
 }
 
+function validateVercelConfig(relative, parsed) {
+  const problems = [];
+
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    problems.push(`${relative}: must be a JSON object`);
+    return problems;
+  }
+
+  for (const key of FORBIDDEN_KEYS) {
+    if (key in parsed) {
+      problems.push(
+        `${relative}: "${key}" is a Vercel project setting, not a vercel.json property ` +
+          `(the schema rejects unknown keys). Remove it and set Project → Settings → ` +
+          `Build & Development Settings → Root Directory = apps/web-portal instead.`
+      );
+    }
+  }
+
+  for (const cmdKey of ["buildCommand", "outputDirectory", "installCommand", "ignoreCommand"]) {
+    const value = parsed[cmdKey];
+    if (value !== undefined && value !== null) {
+      if (typeof value !== "string") {
+        problems.push(`${relative}: "${cmdKey}" must be a string or null`);
+      } else if (value.length > MAX_COMMAND_LENGTH) {
+        problems.push(
+          `${relative}: "${cmdKey}" exceeds Vercel's ${MAX_COMMAND_LENGTH}-char limit (${value.length})`
+        );
+      }
+    }
+  }
+
+  if (parsed.git !== undefined) {
+    if (!parsed.git || typeof parsed.git !== "object" || Array.isArray(parsed.git)) {
+      problems.push(`${relative}: "git" must be an object`);
+    } else if (parsed.git.deploymentEnabled !== undefined) {
+      const enabled = parsed.git.deploymentEnabled;
+      const isBool = typeof enabled === "boolean";
+      const isMap =
+        Boolean(enabled) &&
+        typeof enabled === "object" &&
+        !Array.isArray(enabled) &&
+        Object.values(enabled).every((v) => typeof v === "boolean");
+      if (!isBool && !isMap) {
+        problems.push(
+          `${relative}: "git.deploymentEnabled" must be a boolean or an object of branch-pattern -> boolean`
+        );
+      } else if (isMap && enabled["**"] === false && enabled.main !== true) {
+        problems.push(
+          `${relative}: "git.deploymentEnabled" disables "**" without explicitly enabling "main": true (would stop production deploys)`
+        );
+      }
+    }
+  }
+
+  return problems;
+}
+
 function main() {
   const configs = findConfigs(root);
   const problems = [];
@@ -57,15 +115,7 @@ function main() {
       continue;
     }
 
-    for (const key of FORBIDDEN_KEYS) {
-      if (key in parsed) {
-        problems.push(
-          `${relative}: "${key}" is a Vercel project setting, not a vercel.json property ` +
-            `(the schema rejects unknown keys). Remove it and set Project → Settings → ` +
-            `Build & Development Settings → Root Directory = apps/web-portal instead.`
-        );
-      }
-    }
+    problems.push(...validateVercelConfig(relative, parsed));
   }
 
   if (problems.length > 0) {
@@ -78,4 +128,6 @@ function main() {
   console.log(`✔ Vercel config verification passed (${configs.length} config(s) checked).`);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { findConfigs, validateVercelConfig };

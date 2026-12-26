@@ -3,7 +3,9 @@
 # Independent of .github/workflows/release.yml (which builds official releases from
 # `v*` tags pushed off `main`). It runs ON DEMAND only — Actions tab → "Beta Release
 # (next)" → Run workflow, or `gh workflow run beta-release.yml --ref next` — and cuts a
-# public GitHub *prerelease* so the extension can be tested before an official release.
+# public GitHub *prerelease* so the extension can be tested before an official release,
+# then optionally triggers the on-demand Vercel Beta Preview for `next`
+# (https://iypm-git-next-elmuslehs-projects.vercel.app) via `VERCEL_BETA_DEPLOY_HOOK`.
 # It no longer runs on every push: that produced several betas (and release e-mails) a
 # day. PR checks still run on every push via ci.yml. Only the newest 3 betas are kept.
 #
@@ -25,6 +27,12 @@ name: Beta Release (next)
 
 on:
   workflow_dispatch:
+    inputs:
+      deploy_portal:
+        description: "Trigger Vercel Beta Preview deployment for next"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -138,6 +146,8 @@ jobs:
           retention-days: 30
 
       - name: Build the prerelease body
+        env:
+          DEPLOY_PORTAL: ${{ inputs.deploy_portal }}
         run: |
           set -euo pipefail
           SHA="$(git rev-parse HEAD)"
@@ -158,6 +168,9 @@ jobs:
             echo "- Source: [\`${SHORT}\`](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${SHA})"
             echo "- Base version: \`${BASE_VERSION}\` · commits since \`${SINCE_LABEL}\`: ${BETA_N}"
             echo "- Generated: $(date -u '+%Y-%m-%d %H:%M UTC')"
+            if [ "${DEPLOY_PORTAL:-true}" != "false" ]; then
+              echo "- Beta Web Portal Preview: https://iypm-git-next-elmuslehs-projects.vercel.app"
+            fi
             echo ""
             echo "## Install"
             echo ""
@@ -210,3 +223,33 @@ jobs:
             echo "Deleting old beta $tag"
             gh release delete "$tag" --cleanup-tag --yes
           done
+
+      - name: Trigger Vercel Beta Preview (when deploy hook secret is configured)
+        if: ${{ inputs.deploy_portal != false && inputs.deploy_portal != 'false' }}
+        env:
+          VERCEL_BETA_DEPLOY_HOOK: ${{ secrets.VERCEL_BETA_DEPLOY_HOOK }}
+          BETA_PREVIEW_URL: https://iypm-git-next-elmuslehs-projects.vercel.app
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_BETA_DEPLOY_HOOK:-}" ]; then
+            echo "::notice::VERCEL_BETA_DEPLOY_HOOK secret is not configured; skipping Vercel Beta Preview deployment."
+            exit 0
+          fi
+          case "$VERCEL_BETA_DEPLOY_HOOK" in
+            https://api.vercel.com/v1/integrations/deploy/*) ;;
+            *)
+              echo "::error::VERCEL_BETA_DEPLOY_HOOK does not match expected Vercel Deploy Hook URL format."
+              exit 1
+              ;;
+          esac
+          RESPONSE="$(curl -fsS --retry 3 --retry-delay 5 -X POST "$VERCEL_BETA_DEPLOY_HOOK")"
+          JOB_ID="$(node -e "const r = JSON.parse(process.argv[1]); if (!r?.job?.id) process.exit(1); console.log(r.job.id);" "$RESPONSE")"
+          echo "Queued Vercel Beta Preview deployment (job: ${JOB_ID})."
+          echo "Fixed Beta Preview URL: ${BETA_PREVIEW_URL}"
+          {
+            echo "### Vercel Beta Preview"
+            echo ""
+            echo "- **Status:** Queued (job \`${JOB_ID}\`)"
+            echo "- **Branch:** \`next\`"
+            echo "- **Fixed URL:** ${BETA_PREVIEW_URL}"
+          } >> "$GITHUB_STEP_SUMMARY"

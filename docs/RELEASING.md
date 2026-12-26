@@ -73,8 +73,7 @@ git push -u origin release/v1.4.0
 > `verify-theme-contrast.js` across every route and the popup in both **light** and **dark**
 > modes. Do not cut or publish a release if either check fails.
 
-Requirements on both `next` and `main`: the three CI checks (Quality & Security, Extension
-CI, Web & Extension E2E), Vercel, plus every review thread resolved. `strict` is off, so no rebase.
+Requirements on `next`: the three CI checks (Quality & Security, Extension CI, Web & Extension E2E) plus every review thread resolved. Requirements on `main`: those three CI checks **plus** `Vercel` (satisfied automatically by `"release/*": true` in `apps/web-portal/vercel.json`). `strict` is off, so no rebase.
 
 ## 6. Release PR: `release/vX.Y.Z` → `main`
 
@@ -204,6 +203,13 @@ their tags are deleted; official `v*` releases are never touched).
   release flow are untouched.
 - **Assets.** The same `npm run pack` Chrome/Edge/Firefox ZIPs plus a source-code ZIP,
   attached to the prerelease and also kept as workflow artifacts for 30 days.
+- **Beta Web Portal Preview.** Automatic Vercel previews on feature branches and routine
+  `next` pushes are disabled in `apps/web-portal/vercel.json`. When `deploy_portal` is
+  enabled (default `true`) and the `VERCEL_BETA_DEPLOY_HOOK` repository secret is set,
+  `beta-release.yml` queues a Vercel build of `next` right after publishing the GitHub
+  prerelease and updates the fixed Beta URL
+  <https://iypm-git-next-elmuslehs-projects.vercel.app/> (pass `-f deploy_portal=false`
+  if you want to cut an extension-only beta without redeploying the preview portal).
 - **Promotion rule.** A beta manifest build `X.Y.Z.N` is numerically _higher_ than its
   base `X.Y.Z`. When you promote tested betas to an official release, ship the official
   at a strictly higher version (e.g. betas on `1.2.1.N` → release the official at
