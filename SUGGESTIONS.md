@@ -217,3 +217,37 @@ _Added 2026-12-25 after finalizing the store publishing automation docs. All: St
     What: replace the static "Version 1.2.0" row in the Partner Center identity table with a note that it records the first published listing, plus a link to the live store page.
     Why: the table will drift with every release even though the Store ID, CRX ID and Product ID stay constant.
     How: edit the table in `docs/EDGE_STORE_SUBMISSION.md` to label the version as the first published version and point readers to the store listing or latest release notes. Reason deferred: documentation polish outside the current release-automation scope.
+
+_Added 2026-12-26 after Vercel usage audit and static CDN caching optimization. All: Status ⏳ Unimplemented._
+
+### Post-Implementation Suggestions
+
+63. Restore `GITHUB_TOKEN` in Vercel production env vars for `iypm` — Priority 88% (High value) [Best practices]
+    What: add a read-only fine-grained GitHub token as a Secret `GITHUB_TOKEN` on the Vercel `iypm` project (`vercel env ls` currently shows zero env vars configured).
+    Why: without it, `/api/releases` and `/api/firefox-beta-updates` fall back to GitHub's shared-IP 60 req/hr unauthenticated rate limit and can serve degraded fallbacks under traffic bursts.
+    How: create a fine-grained read-only token scoped to this repository and run `vercel env add GITHUB_TOKEN production` in `apps/web-portal`.
+    Status: ⏳ Unimplemented. Reason deferred: requires owner-created GitHub PAT and production Vercel secret entry.
+
+64. Add an automated static-route guard for portal `/` in `npm run check` — Priority 82% (High value) [Best practices]
+    What: add a build-time check verifying `apps/web-portal/src/app/layout.tsx` and `page.tsx` do not import dynamic request APIs (`cookies`, `headers`) that opt `/` out of static CDN prerendering.
+    Why: a single `await cookies()` in `RootLayout` silently reverts `/` from 100% CDN-cached HTML back to 2.5s dynamic serverless invocations on every user and bot hit.
+    How: add a small check in `packages/build-tools/` (or extend `verify-vercel-config.js`) asserting no `next/headers` usage in `layout.tsx`/`page.tsx` and wire it into `npm run check`.
+    Status: ⏳ Unimplemented. Reason deferred: kept out of this PR to keep scope focused on the portal runtime fix.
+
+65. Add a hash-based `Content-Security-Policy` header for `apps/web-portal` — Priority 74% (High value) [Security]
+    What: configure a strict `Content-Security-Policy` header in `apps/web-portal/next.config.ts` using SHA-256 hashes for the static inline init and JSON-LD scripts rather than per-request nonces.
+    Why: strengthens XSS protection on the public site while preserving 100% static CDN caching (per-request nonces require dynamic middleware + SSR).
+    How: compute SHA-256 hashes for the two static inline script payloads, add `Content-Security-Policy` to `next.config.ts` `headers()`, and verify in Playwright that zero CSP violations occur.
+    Status: ⏳ Unimplemented. Reason deferred: requires validating third-party script domains for Vercel Analytics and Speed Insights in production.
+
+66. Add a Playwright reload persistence test for portal theme and RTL locale — Priority 68% (Nice to have) [Best practices]
+    What: extend `packages/build-tools/verify-portal.js` to select Dark mode and Arabic (`ar`), reload `/`, and assert `data-theme="dark"`, `dir="rtl"`, and zero React hydration console warnings.
+    Why: verifies the static pre-paint script and `useSyncExternalStore` handoff stays flash-free and hydration-clean across Next.js and React upgrades.
+    How: add a test step in `verify-portal.js` capturing `page.on("console")` errors/warnings while toggling theme/locale and reloading.
+    Status: ⏳ Unimplemented. Reason deferred: separate verification-harness enhancement outside this fix.
+
+67. Add a Vercel Firewall rate-limit rule on `/api/*` and audit unused team projects — Priority 52% (Nice to have) [Professionalism]
+    What: configure a Vercel Firewall rate-limit rule for `/api/releases` and `/api/sync`, and review whether CLI-created `deepsec-huh7` is still needed.
+    Why: 186 DDoS mitigation events hit `iypm` in 12 hours; explicit API rate limits prevent origin bursts from eating Hobby quotas.
+    How: add a rate-limit rule under Vercel Project → Firewall → Rules for `/api/*`, and remove `deepsec-huh7` if it was a temporary test.
+    Status: ⏳ Unimplemented. Reason deferred: dashboard/account-level configuration requiring owner approval.

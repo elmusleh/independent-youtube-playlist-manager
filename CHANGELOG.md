@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Web Portal Vercel usage optimization (`apps/web-portal/src/app/layout.tsx`, `PreferencesProvider.tsx`, `lib/releases.ts`, `lib/site.ts`): removed `cookies()` from `RootLayout` and `generateMetadata()` in favor of a pre-paint preference init script and `useSyncExternalStore`, converting `/` from dynamic SSR to a 100% static CDN-cached route (`0` function invocations per visit); raised `/api/releases` and `/api/firefox-beta-updates` edge cache TTL from 5 min to 15 min (`s-maxage=900, stale-while-revalidate=1800`); and sampled Vercel Speed Insights at 25% (`SPEED_INSIGHTS_SAMPLE_RATE = 0.25`).
+
 ## [1.4.0] - 2026-12-25
 
 ### Added

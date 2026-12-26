@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_LOCALE, getLocaleMeta, parseLocale, SUPPORTED_LOCALES } from "./i18n";
 import { DEFAULT_THEME, parseTheme, themeChoiceToAttribute } from "./theme";
+import { SPEED_INSIGHTS_SAMPLE_RATE } from "./site";
 import { formatReleaseNotesLabel, getPortalMessages, PORTAL_MESSAGES } from "./translations";
 
 describe("web-portal theme helpers", () => {
@@ -19,6 +20,11 @@ describe("web-portal theme helpers", () => {
     expect(themeChoiceToAttribute("light")).toBe("light");
     expect(themeChoiceToAttribute("dark")).toBe("dark");
     expect(themeChoiceToAttribute("system")).toBeUndefined();
+  });
+
+  it("samples Speed Insights conservatively to stay within Hobby team limits", () => {
+    expect(SPEED_INSIGHTS_SAMPLE_RATE).toBeGreaterThan(0);
+    expect(SPEED_INSIGHTS_SAMPLE_RATE).toBeLessThanOrEqual(0.25);
   });
 });
 
