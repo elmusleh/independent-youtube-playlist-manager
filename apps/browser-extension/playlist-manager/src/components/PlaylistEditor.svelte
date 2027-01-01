@@ -52,6 +52,7 @@
   import SimpleButton from "../components/SimpleButton.svelte";
   import UndoToast from "./UndoToast.svelte";
   import * as utils from "../utils/playlist-utils";
+  import { isYouTubePlaylistId } from "../utils/playlist-id";
   import { dbGetMetadataBatch, dbPutMetadataBatch } from "../services/db-service.js";
   import { builderAdditions } from "../utils/builder-capture";
   import { hasChannel, hasCompleteMetadata, hasTitle } from "../utils/metadata-completeness";
@@ -715,7 +716,7 @@
           }
 
           const id = await window.savePlaylist(data, { syncToYoutube: sync });
-          const wasLocal = data.isLocal;
+          const wasLocal = Boolean(data.isLocal || !isYouTubePlaylistId(data.id));
           playlist = {
             ...data,
             id,
