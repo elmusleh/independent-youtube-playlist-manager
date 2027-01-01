@@ -46,7 +46,7 @@ export const GITHUB_REPO_API =
   "https://api.github.com/repos/elmusleh/independent-youtube-playlist-manager";
 export const GITHUB_RELEASES_API = `${GITHUB_REPO_API}/releases?per_page=30`;
 export const GITHUB_LATEST_RELEASE_API = `${GITHUB_REPO_API}/releases/latest`;
-export const RELEASES_REVALIDATE_SECONDS = 300;
+export const RELEASES_REVALIDATE_SECONDS = 900;
 export const GITHUB_FETCH_TIMEOUT_MS = 5000;
 export const FIREFOX_BETA_GECKO_ID = "independent-yt-playlist-manager-beta@elmusleh.github.io";
 

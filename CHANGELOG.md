@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Automated static-route guard (`packages/build-tools/verify-portal-static.js`, wired into `npm run check`) ensuring `apps/web-portal/src/app/layout.tsx` and `page.tsx` never introduce dynamic request APIs (`cookies`, `headers`, `connection`, `force-dynamic`) that would revert `/` from static CDN caching to per-request SSR.
+- Static-compatible `Content-Security-Policy` and `Strict-Transport-Security` headers (`apps/web-portal/src/lib/csp.ts`, `next.config.ts`), plus Playwright Dark mode + Arabic RTL reload persistence and zero hydration/CSP error assertions in `packages/build-tools/verify-portal.js`.
+
+### Changed
+
+- Web Portal Vercel usage optimization (`apps/web-portal/src/app/layout.tsx`, `PreferencesProvider.tsx`, `lib/releases.ts`, `lib/site.ts`): removed `cookies()` from `RootLayout` and `generateMetadata()` in favor of a pre-paint preference init script and `useSyncExternalStore`, converting `/` from dynamic SSR to a 100% static CDN-cached route (`0` function invocations per visit); raised `/api/releases` and `/api/firefox-beta-updates` edge cache TTL from 5 min to 15 min (`s-maxage=900, stale-while-revalidate=1800`); and sampled Vercel Speed Insights at 25% (`SPEED_INSIGHTS_SAMPLE_RATE = 0.25`).
+
 ## [1.4.0] - 2026-12-25
 
 ### Added

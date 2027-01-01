@@ -14,12 +14,26 @@ async function main() {
   try {
     const page = await browser.newPage();
     const errors = [];
+    const hydrationOrCspErrors = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      const text = message.text();
+      if (/hydrat|content security policy|refused to (load|execute|connect)/i.test(text)) {
+        // Local `next start` does not mount Vercel's edge-injected /_vercel/* scripts.
+        if (!text.includes("/_vercel/")) {
+          hydrationOrCspErrors.push(text);
+        }
+      }
+    });
     await page.route("https://**/*", (route) => route.abort());
     const report = [];
+    let cspHeaderPresent = false;
     for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
-      await page.goto(portalUrl + "/");
+      const res = await page.goto(portalUrl + "/");
+      if (res && res.headers()["content-security-policy"]) {
+        cspHeaderPresent = true;
+      }
       await page.getByRole("heading", { level: 1 }).waitFor();
       assert(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -36,6 +50,26 @@ async function main() {
       if (width === 390 || width === 1440)
         await page.screenshot({ path: path.join(output, `portal-${width}.png`), fullPage: true });
     }
+    assert(cspHeaderPresent, "Expected Content-Security-Policy header on portal /");
+
+    // Verify cookie-backed Dark theme and Arabic RTL persist across full reload without hydration errors.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(portalUrl + "/", { waitUntil: "networkidle" });
+    await page.getByTestId("theme-option-dark").click();
+    await page.getByTestId("language-toggle-button").click();
+    await page.getByTestId("language-option-ar").click();
+    await page.reload({ waitUntil: "networkidle" });
+    const persisted = await page.evaluate(() => ({
+      theme: document.documentElement.getAttribute("data-theme"),
+      lang: document.documentElement.lang,
+      dir: document.documentElement.dir,
+    }));
+    assert.deepEqual(
+      persisted,
+      { theme: "dark", lang: "ar", dir: "rtl" },
+      "Dark theme and Arabic RTL must persist across reload"
+    );
+
     for (const method of ["get", "post"]) {
       const response = await page.request[method](portalUrl + "/api/sync", {
         headers: { authorization: "Bearer yph_invalid_release_test" },
@@ -47,12 +81,22 @@ async function main() {
       );
     }
     assert.deepEqual(errors, []);
+    assert.deepEqual(hydrationOrCspErrors, []);
     fs.writeFileSync(
       path.join(output, "portal-report.json"),
-      JSON.stringify({ layouts: report, syncFailsClosed: true }, null, 2)
+      JSON.stringify(
+        {
+          layouts: report,
+          cspHeaderPresent,
+          preferencesPersistAcrossReload: true,
+          syncFailsClosed: true,
+        },
+        null,
+        2
+      )
     );
     console.log(
-      `PASS: portal at ${sizes.length} viewport sizes, reachable footer, no runtime errors, unauthorized/unconfigured sync rejected.`
+      `PASS: portal at ${sizes.length} viewport sizes, CSP header active, dark+RTL reload persistence verified, no hydration/runtime errors, unauthorized/unconfigured sync rejected.`
     );
   } finally {
     await browser.close();
