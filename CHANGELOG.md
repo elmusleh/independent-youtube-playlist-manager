@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- New empty playlist creation and local-to-YouTube sync now create playlists via `playlists.insert` (POST) instead of `PUT /playlists?part=snippet` with a local ID, fixing "This playlist type is not supported in this API" (issue #208).
+
 ## [1.4.0] - 2026-12-25
 
 ### Added
