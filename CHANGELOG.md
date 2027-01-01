@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - Bumped dev dependency `ws` from 7.5.15 to 7.5.16 in the playlist manager tree to clear the high-severity advisories GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (DoS via WebSocket frame parsing), keeping `npm audit --audit-level=high` and CI dependency checks green.
+- Bumped `js-yaml` from 4.3.2 to 4.3.3 in the web portal tree to clear the high-severity advisory GHSA-2xrw-5p2q-h55j (uncontrolled resource consumption), keeping the portal dependency audit green.
 
 ## [1.4.0] - 2026-12-25
 
