@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - New empty playlist creation and local-to-YouTube sync now create playlists via `playlists.insert` (POST) instead of `PUT /playlists?part=snippet` with a local ID, fixing "This playlist type is not supported in this API" (issue #208).
 
+### Security
+
+- Bumped dev dependency `ws` from 7.5.15 to 7.5.16 in the playlist manager tree to clear the high-severity advisories GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (DoS via WebSocket frame parsing), keeping `npm audit --audit-level=high` and CI dependency checks green.
+
 ## [1.4.0] - 2026-12-25
 
 ### Added
