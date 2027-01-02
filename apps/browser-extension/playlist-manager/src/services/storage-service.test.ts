@@ -105,4 +105,61 @@ it("deduplicates repeated Manage playlist imports and preserves local-* IDs", as
   ]);
 });
 
+it("creates a new YouTube playlist via POST (not PUT) when saving a new empty playlist while signed in", async () => {
+  window.isSignedIn = vi.fn().mockResolvedValue(true);
+  window.getSettings = vi.fn().mockResolvedValue({ defaultPrivacy: "private" });
+  window.ytCreatePlaylist = vi.fn().mockResolvedValue("PLNEWID");
+  window.ytUpdatePlaylist = vi.fn();
+  window.initializeSyncState = vi.fn().mockResolvedValue(undefined);
+
+  // A brand-new playlist carries a numeric Date.now() id and no isLocal flag.
+  const playlist = { id: "1730000000000", title: "TEST API", videos: [], timestamp: 1 } as Playlist;
+
+  const result = await window.savePlaylist(playlist, { syncToYoutube: true });
+
+  expect(result).toBe("PLNEWID");
+  expect(window.ytCreatePlaylist).toHaveBeenCalledTimes(1);
+  expect(window.ytCreatePlaylist).toHaveBeenCalledWith("TEST API", "private");
+  expect(window.ytUpdatePlaylist).not.toHaveBeenCalled();
+});
+
+it("creates a YouTube playlist when syncing a local playlist that lacks the isLocal flag", async () => {
+  window.isSignedIn = vi.fn().mockResolvedValue(true);
+  window.getSettings = vi.fn().mockResolvedValue({ defaultPrivacy: "private" });
+  window.ytCreatePlaylist = vi.fn().mockResolvedValue("PLLOCAL");
+  window.ytUpdatePlaylist = vi.fn();
+  window.initializeSyncState = vi.fn().mockResolvedValue(undefined);
+
+  // A playlist persisted by saveLocalPlaylist gets id local-<uuid> without isLocal.
+  const playlist = {
+    id: "local-11111111-1111-1111-1111-111111111111",
+    title: "Local List",
+    videos: [],
+    timestamp: 1,
+  } as Playlist;
+
+  const result = await window.savePlaylist(playlist, { syncToYoutube: true });
+
+  expect(result).toBe("PLLOCAL");
+  expect(window.ytCreatePlaylist).toHaveBeenCalledTimes(1);
+  expect(window.ytUpdatePlaylist).not.toHaveBeenCalled();
+});
+
+it("updates an existing YouTube playlist via PUT instead of creating a new one", async () => {
+  window.isSignedIn = vi.fn().mockResolvedValue(true);
+  window.getSettings = vi.fn().mockResolvedValue({ defaultPrivacy: "private" });
+  window.ytCreatePlaylist = vi.fn();
+  window.ytUpdatePlaylist = vi.fn().mockResolvedValue(undefined);
+  window.ytGetPlaylistItems = vi.fn().mockResolvedValue([]);
+
+  const playlist = { id: "PLexisting123", title: "Existing", videos: [], timestamp: 1 } as Playlist;
+
+  const result = await window.savePlaylist(playlist, { syncToYoutube: true });
+
+  expect(result).toBe("PLexisting123");
+  expect(window.ytUpdatePlaylist).toHaveBeenCalledTimes(1);
+  expect(window.ytUpdatePlaylist).toHaveBeenCalledWith("PLexisting123", "Existing");
+  expect(window.ytCreatePlaylist).not.toHaveBeenCalled();
+});
+
 afterEach(() => vi.unstubAllGlobals());

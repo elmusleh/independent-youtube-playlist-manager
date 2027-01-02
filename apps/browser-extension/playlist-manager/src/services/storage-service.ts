@@ -6,6 +6,7 @@ import { planPlaylistImport } from "./playlist-dedup.js";
 import { SystemLogger } from "./logger-service.js";
 import { pruneDeletedFavorites } from "./favorites.js";
 import type { SyncState } from "./sync-state-service.js";
+import { isYouTubePlaylistId } from "../utils/playlist-id.js";
 
 // Guard to prevent duplicate declarations on SPA navigation
 if (window._storageServiceLoaded) {
@@ -275,8 +276,6 @@ window.getSyncSnapshot = async (id: string): Promise<string[]> => {
   return snapshots[id] || [];
 };
 
-// ─── Playlist CRUD ────────────────────────────────────────
-
 let _isSyncing = false;
 
 window.savePlaylist = async (
@@ -311,7 +310,7 @@ window.savePlaylist = async (
     if (shouldSync) {
       const settings = await window.getSettings();
 
-      if (playlist.isLocal || syncState) {
+      if (playlist.isLocal || syncState || !isYouTubePlaylistId(playlist.id)) {
         let ytId: string;
         let videosToSync: string[];
 
